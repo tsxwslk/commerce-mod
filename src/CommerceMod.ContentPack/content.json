@@ -1,0 +1,72 @@
+{
+  "Format": "2.9.0",
+  "Changes": [
+    {
+      "Action": "EditData",
+      "Target": "Data/AdditionalFarms",
+      "Entries": {
+        "tsxwslk.CommerceMod_Farm": {
+          "Id": "tsxwslk.CommerceMod_Farm",
+          "MapName": "PelicanTownFarmCommerce/CommerceFarm",
+          "IconTexture": "Mods/tsxwslk.CommerceMod/FarmIcon",
+          "TooltipStringPath": "Strings/UI:tsxwslk.CommerceMod_FarmDescription",
+          "SpawnMonstersByDefault": false
+        }
+      }
+    },
+    {
+      "Action": "EditData",
+      "Target": "Strings/UI",
+      "Entries": {
+        "tsxwslk.CommerceMod_FarmDescription": "{{i18n:farm-description}}"
+      }
+    },
+    {
+      "Action": "Load",
+      "Target": "Maps/PelicanTownFarmCommerce/CommerceFarm",
+      "FromFile": "assets/CommerceFarm.tmx"
+    },
+    {
+      "Action": "Load",
+      "Target": "Mods/tsxwslk.CommerceMod/FarmIcon",
+      "FromFile": "assets/CommerceFarmIcon.png"
+    },
+    {
+      "Action": "Load",
+      "Target": "Mods/tsxwslk.CommerceMod/MarketStall",
+      "FromFile": "assets/MarketStall.png"
+    },
+    {
+      "Action": "EditData",
+      "Target": "Data/Furniture",
+      "Entries": {
+        "tsxwslk.CommerceMod_MarketStall": "Market Stall/table/2 1/2 1/1/500/2/{{i18n:market-stall-name}}/0/Mods\\tsxwslk.CommerceMod\\MarketStall"
+      }
+    },
+    {
+      "Action": "EditData",
+      "Target": "Data/Mail",
+      "Entries": {
+        "tsxwslk.CommerceMod_StarterStall": "{{i18n:starter-stall-letter}} %item id (F)tsxwslk.CommerceMod_MarketStall %%[#]{{i18n:starter-stall-title}}"
+      }
+    },
+    {
+      "Action": "Load",
+      "Target": "Maps/PelicanTownFarmCommerce/StallPrototype",
+      "FromFile": "assets/StallPrototype.tmx"
+    },
+    {
+      "Action": "EditData",
+      "Target": "Data/Locations",
+      "Entries": {
+        "{{ModId}}_StallPrototype": {
+          "DisplayName": "销售区试作",
+          "CreateOnLoad": {
+            "MapPath": "Maps/PelicanTownFarmCommerce/StallPrototype"
+          },
+          "CanHaveGreenRainSpawns": false
+        }
+      }
+    }
+  ]
+}

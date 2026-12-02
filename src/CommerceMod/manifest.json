@@ -1,0 +1,10 @@
+{
+  "Name": "Pelican Town Farm Commerce",
+  "Author": "tsxwslk",
+  "Version": "0.1.0",
+  "Description": "Farm commerce gameplay for Stardew Valley.",
+  "UniqueID": "tsxwslk.CommerceMod",
+  "EntryDll": "CommerceMod.dll",
+  "MinimumApiVersion": "4.5.2",
+  "UpdateKeys": []
+}

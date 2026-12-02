@@ -1,0 +1,12 @@
+{
+  "Name": "Pelican Town Farm Commerce Maps",
+  "Author": "tsxwslk",
+  "Version": "0.1.0",
+  "Description": "Maps for Pelican Town Farm Commerce.",
+  "UniqueID": "tsxwslk.CommerceMod.Maps",
+  "ContentPackFor": {
+    "UniqueID": "Pathoschild.ContentPatcher",
+    "MinimumVersion": "2.9.1"
+  },
+  "UpdateKeys": []
+}

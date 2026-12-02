@@ -1,0 +1,6 @@
+.DS_Store
+bin/
+obj/
+.vs/
+*.user
+src/CommerceMod.ContentPack/assets/.*.png
