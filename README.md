@@ -2,7 +2,7 @@
 
 [模组设计案](星露谷经营模组设计案.md)
 
-项目由两部分组成。`src/CommerceMod` 是以 `net6.0` 为目标的 SMAPI C# 项目，`src/CommerceMod.ContentPack` 是 Content Patcher 内容包。新建存档时可以选择 224 × 144 格的「商会农场」。
+项目由两部分组成。`src/CommerceMod` 是以 `net6.0` 为目标的 SMAPI C# 项目，`src/CommerceMod.ContentPack` 是 Content Patcher 内容包。新建存档时可以选择 240 × 144 格的「商会农场」。
 
 ## 第一次打开 Tiled
 
@@ -14,12 +14,42 @@ Tiled 使用地图旁的 `.paths.png`、`.spring_outdoorTileSheet_extra.png`、`
 
 ## 编译和进游戏测试
 
-在仓库根目录执行 `dotnet build` 就可以编译 C# 项目。Mac 上可用以下命令编译并启动独立测试环境。
+在仓库根目录执行 `dotnet build` 可以编译 C# 项目。用下面的脚本启动游戏时，会先编译，再加载测试模组和独立存档。
+
+### Windows
+
+在 PowerShell 中进入仓库根目录并运行：
+
+```powershell
+.\scripts\playtest-windows.ps1
+```
+
+脚本从 Steam 库查找已安装 SMAPI 的《星露谷物语》。如果游戏装在其他位置，可以加 `-GamePath '游戏目录'`。脚本会把商会模组、地图内容包、Console Commands 和 Content Patcher 装到仓库的 `bin/playtest-windows/Mods`，并把测试存档和游戏设置写到 `bin/playtest-windows/config/StardewValley`。
+
+首次进入时选择「创建」，新建「商会农场」测试档。以后从同一脚本启动，再点「加载」即可继续测试。PowerShell 窗口是 SMAPI 控制台，日志在 `bin/playtest-windows/config/StardewValley/ErrorLogs/SMAPI-latest.txt`。修改代码或地图后，退出测试游戏，再运行脚本。
+
+### macOS
 
 ```zsh
 bash scripts/playtest-macos.sh
 ```
 
-建档、传送命令、检查项和日志位置见 [Mac 测试流程](docs/playtest-macos.md)。
+[Mac 测试流程](docs/playtest-macos.md)中的建档、传送命令和游戏内检查项也适用于 Windows。
 
 商会农场的主人会从刘易斯的信里收到一张农场摊位。用原版家具操作摆放、搬动摊位，或把一件物品放在台面上展示。镇民到访和交易功能仍待接入。
+
+## 视野缩放和农场全图
+
+- 行走时按 `-` 拉远视野，按 `+`（主键盘的 `=`／`+` 键）拉近，也可用数字小键盘。每次调整 5 个百分点，范围为 50%～125%。此快捷键调整游戏的世界视野设置。
+- 在室外的商会农场按 `F8` 打开全图。画面会自动适应窗口，黄色标记表示你的当前位置。地图上滚动鼠标滚轮可以放大或缩小，放大后按住左键拖动查看。再次按 `F8`、按 `Esc` 或点击右上角关闭。
+- 首次加载模组后，可以在模组文件夹的 `config.json` 中修改 `ZoomIn`、`ZoomOut` 和 `FarmOverview`。改键后重启游戏。
+
+## 商会服务
+
+在可以自由行动时按 `Q` 打开商会服务。菜单提供日历、每日求助、已解锁的特别订单和齐先生挑战，以及皮埃尔、罗宾、克林特、玛妮、威利和格斯的远程商店。远程商店使用游戏里的商品、价格和库存规则。
+
+- 村民喜好与送礼提供最爱礼物列表和原版送礼记录。选中要送的礼物后打开菜单，可以给已认识的村民送出一份他们喜欢或最爱的礼物。送礼次数沿用原版规则。
+- 金核桃提示显示收集进度和当天的原版鹦鹉提示。
+- 工具附魔前先选中工具或武器，再从可用附魔中选一项。确认后花费 5,000 金币，遵循原版主附魔替换规则。
+
+可在 `config.json` 修改 `CommerceServices` 快捷键。菜单由商会模组独立提供。

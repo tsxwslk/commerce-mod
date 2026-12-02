@@ -26,6 +26,7 @@ done
 dotnet build "$repo_dir/src/CommerceMod/CommerceMod.csproj" -p:GamePath="$game_dir"
 cp "$repo_dir/src/CommerceMod/manifest.json" \
     "$repo_dir/src/CommerceMod/bin/Debug/net6.0/CommerceMod.dll" "$mods_dir/CommerceMod/"
+ditto "$repo_dir/src/CommerceMod/i18n" "$mods_dir/CommerceMod/i18n"
 
 map_pack="$repo_dir/src/CommerceMod.ContentPack"
 cp "$map_pack/manifest.json" "$map_pack/content.json" "$mods_dir/CommerceModMaps/"

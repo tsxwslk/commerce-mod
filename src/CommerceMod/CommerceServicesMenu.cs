@@ -1,0 +1,122 @@
+using System;
+using System.Collections.Generic;
+using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework.Graphics;
+using Microsoft.Xna.Framework.Input;
+using StardewValley;
+using StardewValley.BellsAndWhistles;
+using StardewValley.Menus;
+
+namespace CommerceMod;
+
+internal sealed class CommerceServicesMenu : IClickableMenu
+{
+    private const int Columns = 2;
+    private const int Gap = 10;
+    private const int Margin = 20;
+    private const int Header = 62;
+    private const int ButtonHeight = 56;
+
+    internal sealed record Option(string Label, Action Select);
+
+    private readonly string title;
+    private readonly Option[] options;
+    private readonly Action? back;
+    private readonly List<ClickableComponent> buttons = new();
+
+    public CommerceServicesMenu(string title, string backLabel, Action? back, Option[] options)
+    {
+        this.title = title;
+        this.back = back;
+        this.options = back is null ? options : new List<Option>(options) { new(backLabel, back) }.ToArray();
+        for (int i = 0; i < this.options.Length; i++)
+        {
+            buttons.Add(new ClickableComponent(Rectangle.Empty, this.options[i].Label)
+            {
+                myID = i,
+                leftNeighborID = i % Columns == 0 ? -1 : i - 1,
+                rightNeighborID = i % Columns == 0 && i + 1 < this.options.Length ? i + 1 : -1,
+                upNeighborID = i >= Columns ? i - Columns : -1,
+                downNeighborID = i + Columns < this.options.Length ? i + Columns : -1
+            });
+        }
+
+        PositionButtons();
+        initializeUpperRightCloseButton();
+        allClickableComponents = buttons;
+        Game1.mouseCursorTransparency = 1f;
+        if (Game1.options.SnappyMenus)
+            snapToDefaultClickableComponent();
+    }
+
+    public override void draw(SpriteBatch b)
+    {
+        b.Draw(Game1.staminaRect, new Rectangle(0, 0, Game1.uiViewport.Width, Game1.uiViewport.Height), Color.Black * 0.65f);
+        drawTextureBox(b, xPositionOnScreen, yPositionOnScreen, width, height, Color.White);
+        SpriteText.drawStringHorizontallyCenteredAt(b, title, xPositionOnScreen + width / 2, yPositionOnScreen + 16);
+
+        Point cursor = Game1.getMousePosition(ui_scale: true);
+        foreach (ClickableComponent button in buttons)
+        {
+            Rectangle box = button.bounds;
+            Color fill = box.Contains(cursor) ? new Color(255, 238, 174) : Color.White;
+            drawTextureBox(b, Game1.menuTexture, new Rectangle(0, 256, 60, 60), box.X, box.Y, box.Width, box.Height, fill, 0.55f, drawShadow: false);
+            SpriteText.drawStringHorizontallyCenteredAt(b, button.name, box.Center.X, box.Y + 13);
+        }
+
+        upperRightCloseButton.draw(b);
+        drawMouse(b);
+    }
+
+    public override void receiveLeftClick(int x, int y, bool playSound = true)
+    {
+        foreach (ClickableComponent button in buttons)
+        {
+            if (!button.containsPoint(x, y))
+                continue;
+
+            options[button.myID].Select();
+            return;
+        }
+
+        base.receiveLeftClick(x, y, playSound);
+    }
+
+    public override void receiveKeyPress(Keys key)
+    {
+        if (key == Keys.Escape && back is not null)
+            back();
+        else if (key == Keys.Escape)
+            exitThisMenu();
+        else
+            base.receiveKeyPress(key);
+    }
+
+    public override void snapToDefaultClickableComponent()
+    {
+        currentlySnappedComponent = buttons[0];
+        snapCursorToCurrentSnappedComponent();
+    }
+
+    public override void gameWindowSizeChanged(Rectangle oldBounds, Rectangle newBounds)
+    {
+        PositionButtons();
+        initializeUpperRightCloseButton();
+    }
+
+    private void PositionButtons()
+    {
+        width = Math.Max(240, Math.Min(760, Game1.uiViewport.Width - 2 * Margin));
+        height = Header + Margin + (options.Length + Columns - 1) / Columns * (ButtonHeight + Gap) - Gap;
+        xPositionOnScreen = (Game1.uiViewport.Width - width) / 2;
+        yPositionOnScreen = (Game1.uiViewport.Height - height) / 2;
+        int buttonWidth = (width - 2 * Margin - Gap) / Columns;
+
+        for (int i = 0; i < buttons.Count; i++)
+        {
+            int x = xPositionOnScreen + Margin + i % Columns * (buttonWidth + Gap);
+            int y = yPositionOnScreen + Header + i / Columns * (ButtonHeight + Gap);
+            buttons[i].bounds = new Rectangle(x, y, buttonWidth, ButtonHeight);
+        }
+    }
+}

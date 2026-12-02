@@ -1,0 +1,248 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using StardewModdingAPI;
+using StardewValley;
+using StardewValley.Enchantments;
+using StardewValley.Extensions;
+using StardewValley.Locations;
+using StardewValley.Menus;
+using StardewValley.SpecialOrders;
+using Object = StardewValley.Object;
+
+namespace CommerceMod;
+
+internal sealed class CommerceServices
+{
+    private const int EnchantmentPrice = 5000;
+    private const int VillagersPerPage = 6;
+    private readonly ITranslationHelper translation;
+
+    public CommerceServices(ITranslationHelper translation) => this.translation = translation;
+
+    public void Open()
+    {
+        ShowMenu("title", null,
+            Option("calendar", () => Game1.activeClickableMenu = new Billboard()),
+            Option("boards", OpenBoards),
+            Option("shops", OpenShops),
+            Option("villagers", () => OpenVillagers(0)),
+            Option("walnuts", ShowWalnutHint),
+            Option("enchant", OpenEnchantments));
+    }
+
+    private void OpenBoards()
+    {
+        ShowMenu("boards", Open,
+            Option("daily", () =>
+            {
+                Game1.RefreshQuestOfTheDay();
+                Game1.activeClickableMenu = new Billboard(dailyQuest: true);
+            }),
+            Option("special", () => OpenOrders("", SpecialOrder.IsSpecialOrdersBoardUnlocked())),
+            Option("qi", () => OpenOrders("Qi", Game1.netWorldState.Value.GoldenWalnutsFound >= 100)));
+    }
+
+    private void OpenShops()
+    {
+        ShowMenu("shops", Open,
+            Shop("pierre", "SeedShop", "Pierre"),
+            Shop("robin", "Carpenter", "Robin"),
+            Shop("clint", "Blacksmith", "Clint"),
+            Shop("marnie", "AnimalShop", "Marnie"),
+            Shop("willy", "FishShop", "Willy"),
+            Shop("gus", "Saloon", "Gus"));
+    }
+
+    private void OpenOrders(string board, bool unlocked)
+    {
+        if (unlocked)
+            Game1.activeClickableMenu = new SpecialOrdersBoard(board);
+        else
+            Game1.showGlobalMessage(Text("board-locked"));
+    }
+
+    private void OpenVillagers(int page)
+    {
+        List<SocialPage.SocialEntry> villagers = new SocialPage(0, 0, 800, 600).SocialEntries
+            .Where(entry => entry.IsMet && entry.Character is NPC npc && npc.CanReceiveGifts())
+            .OrderBy(entry => entry.DisplayName, StringComparer.CurrentCulture)
+            .ToList();
+        if (villagers.Count == 0)
+        {
+            Game1.showGlobalMessage(Text("no-villagers"));
+            return;
+        }
+
+        page = Math.Clamp(page, 0, (villagers.Count - 1) / VillagersPerPage);
+        var options = villagers.Skip(page * VillagersPerPage).Take(VillagersPerPage)
+            .Select(entry => new CommerceServicesMenu.Option(entry.DisplayName, () => OpenVillager(entry, villagers, page)))
+            .ToList();
+        if (page > 0)
+            options.Add(Option("previous-page", () => OpenVillagers(page - 1)));
+        if ((page + 1) * VillagersPerPage < villagers.Count)
+            options.Add(Option("next-page", () => OpenVillagers(page + 1)));
+
+        ShowMenu("villagers", Open, options.ToArray());
+    }
+
+    private void OpenVillager(SocialPage.SocialEntry entry, List<SocialPage.SocialEntry> villagers, int page)
+    {
+        var npc = (NPC)entry.Character;
+        Object? gift = Game1.player.ActiveObject;
+        var giftLabel = gift is not null && IsOrdinaryGift(gift)
+            ? translation.Get("services.send-taste", new { taste = Text($"taste-{npc.getGiftTasteForThisItem(gift)}") }).ToString()
+            : Text("send-gift");
+        ShowTitledMenu(entry.DisplayName, () => OpenVillagers(page),
+            Option("gift-history", () => Game1.activeClickableMenu = new ProfileMenu(entry, villagers)
+            {
+                exitFunction = () => OpenVillager(entry, villagers, page)
+            }),
+            Option("loved-gifts", () => ShowLovedGifts(npc)),
+            new(giftLabel, () => ConfirmGift(entry, villagers, page, gift)));
+    }
+
+    private void ShowLovedGifts(NPC npc)
+    {
+        string[] names = ItemRegistry.GetObjectTypeDefinition().GetAllData()
+            .Where(item => !item.IsErrorItem)
+            .Select(item => ItemRegistry.Create(item.QualifiedItemId)).OfType<Object>()
+            .Where(item => IsOrdinaryGift(item) && npc.getGiftTasteForThisItem(item) == NPC.gift_taste_love)
+            .Select(item => item.DisplayName).Distinct().OrderBy(name => name, StringComparer.CurrentCulture).ToArray();
+        List<string> pages = names.Chunk(8).Select(items => string.Join(Text("gift-separator"), items)).ToList();
+        if (pages.Count == 0)
+            pages.Add(Text("no-loved-gifts"));
+        ShowDialogue(pages);
+    }
+
+    private void ConfirmGift(SocialPage.SocialEntry entry, List<SocialPage.SocialEntry> villagers, int page, Object? gift)
+    {
+        var npc = (NPC)entry.Character;
+        if (gift is null || !ReferenceEquals(gift, Game1.player.ActiveObject) || !IsOrdinaryGift(gift))
+        {
+            Game1.showGlobalMessage(Text("hold-gift"));
+            return;
+        }
+
+        int taste = npc.getGiftTasteForThisItem(gift);
+        if (taste is not (NPC.gift_taste_love or NPC.gift_taste_like))
+        {
+            Game1.showGlobalMessage(Text("gift-disliked"));
+            return;
+        }
+
+        ShowTitledMenu(translation.Get("services.confirm-gift", new { npc = entry.DisplayName, item = gift.DisplayName }),
+            () => OpenVillager(entry, villagers, page), Option("confirm", () => SendGift(npc, gift)));
+    }
+
+    private void SendGift(NPC npc, Object gift)
+    {
+        Farmer player = Game1.player;
+        if (!ReferenceEquals(gift, player.ActiveObject) || !npc.CanReceiveGifts())
+        {
+            Game1.showGlobalMessage(Text("unavailable"));
+            return;
+        }
+
+        Game1.activeClickableMenu = null;
+        if (!npc.tryToReceiveActiveObject(player))
+            Game1.showGlobalMessage(Text("unavailable"));
+    }
+
+    private static bool IsOrdinaryGift(Object gift) => gift.canBeGivenAsGift()
+        && !gift.IsBreakableStone()
+        && !ItemContextTagManager.HasBaseTag(gift.QualifiedItemId, "not_giftable")
+        && gift.QualifiedItemId is not ("(O)458" or "(O)460" or "(O)808" or "(O)809");
+
+    private void ShowWalnutHint()
+    {
+        if (Game1.getLocationFromName("IslandHut") is not IslandHut hut)
+        {
+            Game1.showGlobalMessage(Text("unavailable"));
+            return;
+        }
+
+        hut.ShowNutHint();
+        int found = Game1.netWorldState.Value.GoldenWalnutsFound;
+        string status = translation.Get("services.walnut-progress", new { found = Math.Min(found, 130) });
+        string hint = hut.hintDialogues.Count > 1 ? hut.hintDialogues[1] : Text("no-walnut-hint");
+        ShowDialogue(new List<string> { status + "^" + hint });
+    }
+
+    private void OpenEnchantments()
+    {
+        if (Game1.player.CurrentTool is not Tool tool)
+        {
+            Game1.showGlobalMessage(Text("enchant-unavailable"));
+            return;
+        }
+
+        CommerceServicesMenu.Option[] options = BaseEnchantment.GetAvailableEnchantmentsForItem(tool)
+            .Where(enchantment => !enchantment.IsForge() && !enchantment.IsSecondaryEnchantment())
+            .Select(enchantment => new CommerceServicesMenu.Option(enchantment.GetDisplayName(), () => ConfirmEnchantment(tool, enchantment)))
+            .ToArray();
+        if (options.Length == 0)
+        {
+            Game1.showGlobalMessage(Text("enchant-unavailable"));
+            return;
+        }
+
+        ShowTitledMenu(tool.DisplayName, Open, options);
+    }
+
+    private void ConfirmEnchantment(Tool tool, BaseEnchantment enchantment)
+    {
+        ShowTitledMenu(translation.Get("services.enchant-price", new { enchantment = enchantment.GetDisplayName(), price = EnchantmentPrice }),
+            OpenEnchantments, Option("confirm", () => ApplyEnchantment(tool, enchantment)));
+    }
+
+    private void ApplyEnchantment(Tool tool, BaseEnchantment enchantment)
+    {
+        Farmer player = Game1.player;
+        if (player.Money < EnchantmentPrice)
+        {
+            Game1.showGlobalMessage(Text("enchant-no-money"));
+            return;
+        }
+
+        if (!ReferenceEquals(player.CurrentTool, tool) || !enchantment.CanApplyTo(tool) || !tool.CanAddEnchantment(enchantment) || !tool.AddEnchantment(enchantment))
+        {
+            Game1.showGlobalMessage(Text("enchant-unavailable"));
+            return;
+        }
+
+        player.Money -= EnchantmentPrice;
+        tool.previousEnchantments.Insert(0, enchantment.GetName());
+        while (tool.previousEnchantments.Count > 2)
+            tool.previousEnchantments.RemoveAt(tool.previousEnchantments.Count - 1);
+        Game1.stats.Increment("timesEnchanted");
+        Open();
+        Game1.playSound("discoverMineral");
+        Game1.showGlobalMessage(Text("enchanted"));
+    }
+
+    private static void ShowDialogue(List<string> pages)
+    {
+        Game1.activeClickableMenu = null;
+        Game1.drawObjectDialogue(pages);
+    }
+
+    private CommerceServicesMenu.Option Shop(string label, string shopId, string owner) => Option(label, () =>
+    {
+        if (!Utility.TryOpenShopMenu(shopId, owner))
+            Game1.showGlobalMessage(Text("unavailable"));
+    });
+
+    private CommerceServicesMenu.Option Option(string label, Action action) => new(Text(label), action);
+
+    private string Text(string key) => translation.Get($"services.{key}");
+
+    private void ShowMenu(string title, Action? back, params CommerceServicesMenu.Option[] options)
+        => ShowTitledMenu(Text(title), back, options);
+
+    private void ShowTitledMenu(string title, Action? back, params CommerceServicesMenu.Option[] options)
+    {
+        Game1.activeClickableMenu = new CommerceServicesMenu(title, Text("back"), back, options);
+        Game1.playSound("bigSelect");
+    }
+}
