@@ -17,7 +17,7 @@ internal sealed class CommerceServicesMenu : IClickableMenu
     private const int Header = 62;
     private const int ButtonHeight = 56;
 
-    internal sealed record Option(string Label, Action Select);
+    internal sealed record Option(string Label, Action Select, Color? Tint = null);
 
     private readonly string title;
     private readonly Option[] options;
@@ -59,7 +59,13 @@ internal sealed class CommerceServicesMenu : IClickableMenu
         foreach (ClickableComponent button in buttons)
         {
             Rectangle box = button.bounds;
-            Color fill = box.Contains(cursor) ? new Color(255, 238, 174) : Color.White;
+            Color? tint = options[button.myID].Tint;
+            Color fill = tint ?? Color.White;
+            if (box.Contains(cursor))
+            {
+                var highlight = new Color(255, 238, 174);
+                fill = tint.HasValue ? Color.Lerp(fill, highlight, 0.35f) : highlight;
+            }
             drawTextureBox(b, Game1.menuTexture, new Rectangle(0, 256, 60, 60), box.X, box.Y, box.Width, box.Height, fill, 0.55f, drawShadow: false);
             SpriteText.drawStringHorizontallyCenteredAt(b, button.name, box.Center.X, box.Y + 13);
         }

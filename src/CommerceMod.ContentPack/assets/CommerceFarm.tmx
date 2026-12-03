@@ -2,13 +2,13 @@
 <map version="1.10" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" compressionlevel="0" width="240" height="144" tilewidth="16" tileheight="16" infinite="0" nextlayerid="13" nextobjectid="92">
  <properties>
   <property name="AllowGrassSurviveInWinter" value="T"/>
-  <property name="BusStopEntry" value="222 36"/>
+  <property name="BusStopEntry" value="238 36"/>
   <property name="FarmHouseEntry" value="60 13"/>
   <property name="ForestEntry" value="41 142"/>
   <property name="Outdoors" value="T"/>
   <property name="PetBowlLocation" value="51 15"/>
   <property name="SpouseAreaLocation" value="66 8"/>
-  <property name="Warp" value="40 -1 Backwoods 14 39 41 -1 Backwoods 14 39 34 5 FarmCave 8 11 224 35 BusStop 11 23 224 36 BusStop 11 23 224 37 BusStop 11 23 224 38 BusStop 11 24 40 144 Forest 68 0 41 144 Forest 68 0 42 144 Forest 68 0"/>
+  <property name="Warp" value="40 -1 Backwoods 14 39 41 -1 Backwoods 14 39 34 5 FarmCave 8 11 240 35 BusStop 11 23 240 36 BusStop 11 23 240 37 BusStop 11 23 240 38 BusStop 11 24 40 144 Forest 68 0 41 144 Forest 68 0 42 144 Forest 68 0"/>
  </properties>
  <tileset firstgid="1" name="extra_tiles" tilewidth="16" tileheight="16" tilecount="64" columns="8">
   <image source=".spring_outdoorTileSheet_extra.png" width="128" height="128"/>

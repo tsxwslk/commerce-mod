@@ -19,6 +19,7 @@ public sealed class ModEntry : Mod
         var services = new CommerceServices(helper.Translation, new MarketRetail(helper));
         new MarketStock(helper, Monitor).Register(ModManifest.UniqueID);
         helper.Events.GameLoop.SaveLoaded += (_, _) => FarmhouseLayout.UpdateExistingSave(Monitor);
+        helper.Events.GameLoop.DayStarted += (_, _) => FarmhouseLayout.FurnishStarterHouse();
         helper.Events.GameLoop.DayStarted += InitializeTileIndicators;
         helper.Events.Input.ButtonsChanged += (_, _) => HandleShortcuts(config, services);
         helper.Events.Display.MenuChanged += (_, e) => (e.OldMenu as FarmOverviewMenu)?.Dispose();
@@ -40,13 +41,13 @@ public sealed class ModEntry : Mod
             return;
         }
 
-        if (!Context.CanPlayerMove || Game1.eventUp || Game1.IsChatting)
+        if (!Context.CanPlayerMove || Game1.eventUp || Game1.IsChatting || Game1.globalFade)
             return;
 
         if (config.CommerceServices.JustPressed())
         {
             Helper.Input.SuppressActiveKeybinds(config.CommerceServices);
-            services.Open();
+            services.OpenFromShortcut();
         }
         else if (config.FarmOverview.JustPressed() && Game1.currentLocation is Farm && Game1.GetFarmTypeID() == CommerceFarmId)
         {

@@ -5,12 +5,54 @@ using StardewModdingAPI;
 using StardewValley;
 using StardewValley.Buildings;
 using StardewValley.Extensions;
+using StardewValley.Locations;
+using StardewValley.Objects;
 
 namespace CommerceMod;
 
 internal static class FarmhouseLayout
 {
     private const string UpdatedKey = "tsxwslk.CommerceMod/FarmhouseLayoutUpdated";
+    private const string FurnishedKey = "tsxwslk.CommerceMod/StarterFarmhouseFurnished";
+
+    internal static void FurnishStarterHouse()
+    {
+        if (!MarketStock.IsCommerceFarmHost() || Utility.getHomeOfFarmer(Game1.player) is not FarmHouse house
+            || house.upgradeLevel != 0 || house.modData.ContainsKey(FurnishedKey))
+            return;
+
+        // The game adds the bed and seed gift to custom farmhouses. These are the standard farm's other furnishings.
+        var furnishings = new (string Id, Point Tile)[]
+        {
+            ("(F)1120", new Point(5, 4)),
+            ("(F)1376", new Point(1, 10)),
+            ("(F)0", new Point(4, 4)),
+            ("(F)1466", new Point(1, 4)),
+            ("(F)1614", new Point(3, 1)),
+            ("(F)1618", new Point(6, 8)),
+            ("(F)1602", new Point(5, 1)),
+            ("(F)1792", house.getFireplacePoint())
+        };
+
+        foreach (var (id, tile) in furnishings)
+        {
+            if (house.furniture.Any(item => item.QualifiedItemId == id || item.heldObject.Value?.QualifiedItemId == id))
+                continue;
+
+            Furniture furniture = ItemRegistry.Create<Furniture>(id).SetPlacement(tile);
+            var footprint = new Rectangle(tile.X, tile.Y, furniture.getTilesWide(), furniture.getTilesHigh());
+            if (footprint.GetPoints().Any(point => !house.isTileOnMap(point)
+                || house.IsTileOccupiedBy(point.ToVector2(), CollisionMask.Objects | CollisionMask.Furniture)))
+                continue;
+
+            if (id == "(F)1120" && !house.furniture.Any(item => item.QualifiedItemId == "(F)1364"
+                || item.heldObject.Value?.QualifiedItemId == "(F)1364"))
+                furniture.SetHeldObject(ItemRegistry.Create<Furniture>("(F)1364"));
+            house.furniture.Add(furniture);
+        }
+
+        house.modData[FurnishedKey] = "1";
+    }
 
     internal static void UpdateExistingSave(IMonitor monitor)
     {

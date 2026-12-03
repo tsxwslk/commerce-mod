@@ -16,6 +16,8 @@ namespace CommerceMod;
 internal sealed class FarmOverviewMenu : IClickableMenu, IDisposable
 {
     private const float CaptureScale = 0.125f;
+    private const float TeleportFadeSpeed = 0.065f;
+    private const int TeleportEffectDuration = 700;
     private const int Border = 20;
     private const int HeaderHeight = 64;
 
@@ -73,6 +75,7 @@ internal sealed class FarmOverviewMenu : IClickableMenu, IDisposable
         Viewport previousGraphicsViewport = device.Viewport;
         Rectangle previousScissor = device.ScissorRectangle;
         TileRectangle previousViewport = Game1.viewport;
+        SpriteBatch previousBatch = Game1.spriteBatch;
         using var batch = new SpriteBatch(device);
         Matrix transform = Matrix.CreateScale(scale, scale, 1f);
 
@@ -86,6 +89,8 @@ internal sealed class FarmOverviewMenu : IClickableMenu, IDisposable
         try
         {
             Game1.viewport = mapArea;
+            // The game draws held items and tools through its global batch during farm.draw.
+            Game1.spriteBatch = batch;
             device.SetRenderTarget(target);
             device.Clear(Color.Black);
             Game1.mapDisplayDevice.BeginScene(batch);
@@ -110,7 +115,8 @@ internal sealed class FarmOverviewMenu : IClickableMenu, IDisposable
         finally
         {
             Game1.mapDisplayDevice.EndScene();
-            Game1.mapDisplayDevice.BeginScene(Game1.spriteBatch);
+            Game1.spriteBatch = previousBatch;
+            Game1.mapDisplayDevice.BeginScene(previousBatch);
             Game1.viewport = previousViewport;
             device.SetRenderTargets(previousTargets);
             device.Viewport = previousGraphicsViewport;
@@ -161,19 +167,16 @@ internal sealed class FarmOverviewMenu : IClickableMenu, IDisposable
 
     public override void receiveRightClick(int x, int y, bool playSound = true)
     {
-        if (!mapBounds.Contains(x, y) || dragPosition.HasValue || Game1.currentLocation != farm || Game1.isWarping)
+        if (!mapBounds.Contains(x, y) || dragPosition.HasValue || Game1.currentLocation != farm || Game1.isWarping || Game1.globalFade)
             return;
 
         Rectangle source = MapSource;
         var mapLayer = farm.Map.Layers[0];
         int tileX = (int)((source.X + (x - mapBounds.X + 0.5) * source.Width / mapBounds.Width) * mapLayer.LayerWidth / map.Width);
         int tileY = (int)((source.Y + (y - mapBounds.Y + 0.5) * source.Height / mapBounds.Height) * mapLayer.LayerHeight / map.Height);
-        var tile = new Vector2(tileX, tileY);
+        var tile = new Point(tileX, tileY);
 
-        if (!farm.isTileOnMap(tile)
-            || farm.isOpenWater(tileX, tileY)
-            || farm.IsTileBlockedBy(tile, ignorePassables: CollisionMask.All & ~CollisionMask.Characters)
-            || farm.getWarpPointTarget(new Point(tileX, tileY)) != Point.Zero)
+        if (!CanTeleportTo(tile))
         {
             invalidDestinationTime = 1800;
             if (playSound)
@@ -182,15 +185,70 @@ internal sealed class FarmOverviewMenu : IClickableMenu, IDisposable
         }
 
         exitThisMenu(playSound: false);
-        // This is a move within the current location. Farm entry warps offset tiles along the map edges.
         Farmer player = Game1.player;
         player.Halt();
-        player.setTileLocation(tile);
-        player.mount?.SyncPositionToRider();
-        Game1.forceSnapOnNextViewportUpdate = true;
+        player.CanMove = false;
+        player.freezePause = TeleportEffectDuration;
+        PlayTeleportParticles(player);
         if (playSound)
             Game1.playSound("wand");
+        DelayedAction.functionAfterDelay(() => FadeToDestination(player, tile), TeleportEffectDuration);
     }
+
+    private static void PlayTeleportParticles(Farmer player)
+    {
+        var sprites = new List<TemporaryAnimatedSprite>();
+        var random = Random.Shared;
+        for (int i = 0; i < 12; i++)
+        {
+            Vector2 position = player.Position + new Vector2(random.Next(-256, 192), random.Next(-256, 192));
+            sprites.Add(new TemporaryAnimatedSprite(354, random.Next(25, 75), 6, 1, position, flicker: false, flipped: random.Next(2) == 0));
+        }
+
+        Point origin = player.TilePoint;
+        for (int offset = 8; offset >= -8; offset--)
+        {
+            var position = new Vector2(origin.X + offset, origin.Y) * Game1.tileSize;
+            sprites.Add(new TemporaryAnimatedSprite(6, position, Color.White, 8, flipped: false, 50f)
+            {
+                layerDepth = 1f,
+                delayBeforeAnimationStart = (8 - offset) * 25,
+                motion = new Vector2(-0.25f, 0f)
+            });
+        }
+        Game1.Multiplayer.broadcastSprites(player.currentLocation, sprites.ToArray());
+    }
+
+    private void FadeToDestination(Farmer player, Point tile)
+    {
+        if (Game1.currentLocation != farm || Game1.eventUp || Game1.isWarping || Game1.globalFade)
+            return;
+
+        Game1.globalFadeToBlack(() =>
+        {
+            if (Game1.isWarping)
+                return;
+
+            // Move within the current location to avoid the game's warp offsets near map edges.
+            if (Game1.currentLocation == farm && !Game1.eventUp)
+            {
+                if (CanTeleportTo(tile))
+                {
+                    player.setTileLocation(tile.ToVector2());
+                    player.mount?.SyncPositionToRider();
+                    Game1.forceSnapOnNextViewportUpdate = true;
+                }
+                else
+                    Game1.showGlobalMessage(invalidDestinationMessage);
+            }
+            Game1.globalFadeToClear(fadeSpeed: TeleportFadeSpeed);
+        }, TeleportFadeSpeed);
+    }
+
+    private bool CanTeleportTo(Point tile) => farm.isTileOnMap(tile.ToVector2())
+        && !farm.isOpenWater(tile.X, tile.Y)
+        && !farm.IsTileBlockedBy(tile.ToVector2(), ignorePassables: CollisionMask.All & ~CollisionMask.Characters)
+        && farm.getWarpPointTarget(tile) == Point.Zero;
 
     public override void leftClickHeld(int x, int y)
     {

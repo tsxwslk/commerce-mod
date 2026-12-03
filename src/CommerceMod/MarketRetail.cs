@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Text.Json;
 using Microsoft.Xna.Framework;
 using StardewModdingAPI;
 using StardewValley;
@@ -13,10 +12,9 @@ namespace CommerceMod;
 internal sealed class MarketRetail
 {
     private const string OpenKey = "tsxwslk.CommerceMod/StallOpen";
-    private const string VisitDayKey = "tsxwslk.CommerceMod/MarketVisitDay";
-    private const string SaleKey = "tsxwslk.CommerceMod/LastMarketSale";
     private const int OpeningTime = 1200;
     private const int LastArrivalTime = 1500;
+    private const int MinutesBetweenArrivals = 30;
     private const int MaxVisitMinutes = 150;
 
     private static readonly string[] Buyers = { "Lewis", "Linus" };
@@ -25,13 +23,15 @@ internal sealed class MarketRetail
     private Visit? visit;
     private int lastCheckTime = -1;
 
-    private sealed record Sale(int Year, int Season, int Day, string Buyer, string ItemId, string ItemName, int Quality, int Price);
+    internal MarketLedger Ledger { get; }
+
     private sealed record Visit(Farm Farm, NPC Buyer, GameLocation Origin, Vector2 OriginPosition, int OriginFacing,
         Point Entrance, int Deadline, Furniture Table, Point Counter, PathFindController Movement, bool Leaving = false);
 
     internal MarketRetail(IModHelper helper)
     {
         translation = helper.Translation;
+        Ledger = new MarketLedger(translation);
         helper.Events.GameLoop.OneSecondUpdateTicked += (_, _) => Update();
         helper.Events.GameLoop.DayStarted += (_, _) => lastCheckTime = -1;
         helper.Events.GameLoop.DayEnding += (_, _) => FinishVisit();
@@ -53,33 +53,12 @@ internal sealed class MarketRetail
 
     internal void Toggle(Furniture table)
     {
-        if (GetFacingTable() == table)
-            table.modData[OpenKey] = IsOpen(table) ? "0" : "1";
-    }
+        if (GetFacingTable() != table)
+            return;
 
-    internal string GetLastSaleText()
-    {
-        if (Game1.getFarm().modData.TryGetValue(SaleKey, out string? data))
-        {
-            try
-            {
-                if (JsonSerializer.Deserialize<Sale>(data) is Sale sale)
-                {
-                    string date = Utility.getDateStringFor(sale.Day, sale.Season, sale.Year);
-                    string buyer = Game1.getCharacterFromName(sale.Buyer)?.displayName ?? sale.Buyer;
-                    return translation.Get("market-retail.receipt", new
-                    {
-                        date, buyer, item = sale.ItemName,
-                        quality = translation.Get($"market-retail.quality-{sale.Quality}").ToString(), sale.Price
-                    });
-                }
-            }
-            catch (JsonException)
-            {
-                // The next successful sale will replace an unreadable receipt.
-            }
-        }
-        return translation.Get("market-retail.no-sales");
+        bool open = !IsOpen(table);
+        table.modData[OpenKey] = open ? "1" : "0";
+        Game1.showGlobalMessage(translation.Get(open ? "market-retail.opened" : "market-retail.closed"));
     }
 
     private void Update()
@@ -102,26 +81,29 @@ internal sealed class MarketRetail
             return;
 
         Farm farm = Game1.getFarm();
-        string day = Game1.Date.TotalDays.ToString();
-        if (farm.modData.TryGetValue(VisitDayKey, out string? lastVisit) && lastVisit == day)
+        MarketLedger.Day day = Ledger.GetToday(farm);
+        int now = Utility.ConvertTimeToMinutes(Game1.timeOfDay);
+        if (Buyers.All(day.Visitors.Contains)
+            || (day.LastArrivalMinute is int lastArrival && now - lastArrival < MinutesBetweenArrivals))
             return;
 
-        if (TryStartVisit(farm))
-            farm.modData[VisitDayKey] = day;
+        TryStartVisit(farm, now, day.Visitors);
     }
 
-    private bool TryStartVisit(Farm farm)
+    private void TryStartVisit(Farm farm, int now, IReadOnlyCollection<string> visitors)
     {
         if (!farm.TryGetMapPropertyAs("BusStopEntry", out Point entrance, false))
-            return false;
+            return;
 
         Dictionary<Point, Furniture> counters = GetCounters(farm);
         if (counters.Count == 0 || !IsWalkable(farm, entrance))
-            return false;
+            return;
 
-        int now = Utility.ConvertTimeToMinutes(Game1.timeOfDay);
         foreach (string name in Buyers)
         {
+            if (visitors.Contains(name))
+                continue;
+
             NPC? buyer = Game1.getCharacterFromName(name);
             if (buyer?.currentLocation is not GameLocation origin || origin == farm || buyer.IsInvisible
                 || buyer.isMarried() || buyer.isSleeping.Value || buyer.ignoreScheduleToday || buyer.isMoving()
@@ -137,7 +119,7 @@ internal sealed class MarketRetail
 
             Stack<Point>? route = FindRoute(farm, entrance, counters.Keys, out Point counter);
             if (route is null)
-                return false;
+                return;
 
             Vector2 startPosition = buyer.Position;
             int startFacing = buyer.FacingDirection;
@@ -150,9 +132,9 @@ internal sealed class MarketRetail
             buyer.controller = movement;
             buyer.speed = 4;
             visit = new Visit(farm, buyer, origin, startPosition, startFacing, entrance, deadline, table, counter, movement);
-            return true;
+            Ledger.RecordArrival(farm, buyer.Name, now);
+            return;
         }
-        return false;
     }
 
     private void UpdateVisit(Visit active)
@@ -207,14 +189,13 @@ internal sealed class MarketRetail
             return;
 
         int price = MarketStock.GetPrice(item!);
-        var sale = new Sale(Game1.year, Game1.seasonIndex, Game1.dayOfMonth, active.Buyer.Name,
+        var sale = new MarketLedger.Sale(Game1.year, Game1.seasonIndex, Game1.dayOfMonth, active.Buyer.Name,
             item!.QualifiedItemId, item.DisplayName, item.Quality, price);
-        string receipt = JsonSerializer.Serialize(sale);
         if (MarketStock.TakeForSale(active.Farm, table) is null)
             return;
 
         Game1.MasterPlayer.Money += price;
-        active.Farm.modData[SaleKey] = receipt;
+        Ledger.RecordSale(active.Farm, sale);
         Game1.showGlobalMessage(translation.Get("market-retail.sold", new
         {
             buyer = active.Buyer.displayName, item = sale.ItemName, sale.Price

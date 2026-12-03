@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Microsoft.Xna.Framework;
 using StardewModdingAPI;
 using StardewValley;
 using StardewValley.Enchantments;
@@ -25,6 +26,14 @@ internal sealed class CommerceServices
         this.marketRetail = marketRetail;
     }
 
+    public void OpenFromShortcut()
+    {
+        if (marketRetail.GetFacingTable() is not null)
+            OpenMarket();
+        else
+            Open();
+    }
+
     public void Open()
     {
         var options = new List<CommerceServicesMenu.Option>
@@ -44,19 +53,26 @@ internal sealed class CommerceServices
 
     private void OpenMarket()
     {
-        var options = new List<CommerceServicesMenu.Option>
-        {
-            Option("market-receipt", () => ShowDialogue(new List<string> { marketRetail.GetLastSaleText() }))
-        };
+        var options = new List<CommerceServicesMenu.Option>();
         if (marketRetail.GetFacingTable() is StardewValley.Objects.Furniture table)
         {
-            options.Add(Option(MarketRetail.IsOpen(table) ? "market-close" : "market-open", () =>
+            bool open = MarketRetail.IsOpen(table);
+            options.Add(new(Text(open ? "market-close" : "market-open"), () =>
             {
                 marketRetail.Toggle(table);
                 OpenMarket();
-            }));
+            }, open ? new Color(166, 222, 155) : new Color(244, 170, 159)));
         }
+        options.Add(Option("market-receipt", () => ShowDialogue(new List<string> { marketRetail.Ledger.GetLastSaleText() })));
+        options.Add(Option("market-ledger", OpenMarketLedger));
         ShowMenu("market-retail", Open, options.ToArray());
+    }
+
+    private void OpenMarketLedger()
+    {
+        ShowMenu("market-ledger", OpenMarket,
+            Option("market-today", () => ShowDialogue(marketRetail.Ledger.GetDailyPages(yesterday: false))),
+            Option("market-yesterday", () => ShowDialogue(marketRetail.Ledger.GetDailyPages(yesterday: true))));
     }
 
     private void OpenBoards()
