@@ -16,7 +16,7 @@ public sealed class ModEntry : Mod
         TreeDrawPatch.Apply(ModManifest.UniqueID, Monitor);
         MapControlsConfig config = MapControlsConfig.Load(helper);
 
-        var services = new CommerceServices(helper.Translation);
+        var services = new CommerceServices(helper.Translation, new MarketRetail(helper));
         new MarketStock(helper, Monitor).Register(ModManifest.UniqueID);
         helper.Events.GameLoop.SaveLoaded += (_, _) => FarmhouseLayout.UpdateExistingSave(Monitor);
         helper.Events.GameLoop.DayStarted += InitializeTileIndicators;

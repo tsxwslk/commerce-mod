@@ -17,18 +17,46 @@ internal sealed class CommerceServices
     private const int EnchantmentPrice = 5000;
     private const int VillagersPerPage = 6;
     private readonly ITranslationHelper translation;
+    private readonly MarketRetail marketRetail;
 
-    public CommerceServices(ITranslationHelper translation) => this.translation = translation;
+    public CommerceServices(ITranslationHelper translation, MarketRetail marketRetail)
+    {
+        this.translation = translation;
+        this.marketRetail = marketRetail;
+    }
 
     public void Open()
     {
-        ShowMenu("title", null,
+        var options = new List<CommerceServicesMenu.Option>
+        {
             Option("calendar", () => Game1.activeClickableMenu = new Billboard()),
             Option("boards", OpenBoards),
             Option("shops", OpenShops),
             Option("villagers", () => OpenVillagers(0)),
             Option("walnuts", ShowWalnutHint),
-            Option("enchant", OpenEnchantments));
+            Option("enchant", OpenEnchantments)
+        };
+        if (Game1.GetFarmTypeID() == ModEntry.CommerceFarmId)
+            options.Add(Option("market-retail", OpenMarket));
+
+        ShowMenu("title", null, options.ToArray());
+    }
+
+    private void OpenMarket()
+    {
+        var options = new List<CommerceServicesMenu.Option>
+        {
+            Option("market-receipt", () => ShowDialogue(new List<string> { marketRetail.GetLastSaleText() }))
+        };
+        if (marketRetail.GetFacingTable() is StardewValley.Objects.Furniture table)
+        {
+            options.Add(Option(MarketRetail.IsOpen(table) ? "market-close" : "market-open", () =>
+            {
+                marketRetail.Toggle(table);
+                OpenMarket();
+            }));
+        }
+        ShowMenu("market-retail", Open, options.ToArray());
     }
 
     private void OpenBoards()

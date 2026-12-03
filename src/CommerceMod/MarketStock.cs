@@ -14,6 +14,7 @@ internal sealed class MarketStock
     private const string StarterKitMailId = "tsxwslk.CommerceMod_StarterMarketKit";
     private const string OldStallMailId = "tsxwslk.CommerceMod_StarterStall";
     private const string MarketEndTableId = "(F)tsxwslk.CommerceMod_MarketEndTable";
+    private const string MarketStallId = "(F)tsxwslk.CommerceMod_MarketStall";
     private const string PendingItemKey = "tsxwslk.CommerceMod/PendingRestock";
 
     private readonly IModHelper helper;
@@ -42,7 +43,7 @@ internal sealed class MarketStock
             postfix: new HarmonyMethod(typeof(MarketStock), nameof(OnItemPlaced)));
     }
 
-    private static bool IsCommerceFarmHost() =>
+    internal static bool IsCommerceFarmHost() =>
         Context.IsWorldReady && Context.IsMainPlayer && Game1.GetFarmTypeID() == ModEntry.CommerceFarmId;
 
     private static void DeliverStarterKit()
@@ -85,17 +86,20 @@ internal sealed class MarketStock
     internal static Object? TakeForSale(Farm farm, Furniture table)
     {
         Object? display = table.heldObject.Value;
-        if (!IsCommerceFarmHost() || !farm.furniture.Contains(table) || !table.IsTable() || display is null
-            || display.Stack != 1 || GetPrice(display) <= 0)
+        if (!IsCommerceFarmHost() || !farm.furniture.Contains(table) || !table.IsTable() || !CanSell(display))
             return null;
 
         table.SetHeldObject(null);
-        display.performRemoveAction();
+        display!.performRemoveAction();
         table.modData[PendingItemKey] = display.QualifiedItemId;
         return display;
     }
 
-    private static int GetPrice(Object item) => item is Furniture ? item.salePrice() : item.sellToStorePrice();
+    internal static bool IsMarketFurniture(Furniture table) => table.QualifiedItemId is MarketEndTableId or MarketStallId;
+
+    internal static bool CanSell(Object? item) => item is { Stack: 1 } && GetPrice(item) > 0;
+
+    internal static int GetPrice(Object item) => item is Furniture ? item.salePrice() : item.sellToStorePrice();
 
     private static void RefillTables(Farm farm)
     {
