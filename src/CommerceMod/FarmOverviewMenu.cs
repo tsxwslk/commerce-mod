@@ -19,25 +19,32 @@ internal sealed class FarmOverviewMenu : IClickableMenu, IDisposable
     private const int Border = 20;
     private const int HeaderHeight = 64;
 
+    private readonly GameLocation farm;
     private readonly Texture2D map;
     private readonly Vector2 playerPosition;
     private readonly string title;
+    private readonly string invalidDestinationMessage;
     private Rectangle mapBounds;
     private float zoom = 1f;
     private Vector2 mapOrigin;
     private Point? dragPosition;
+    private double invalidDestinationTime;
 
-    private FarmOverviewMenu(Texture2D map, Vector2 playerPosition, string title)
+    private Rectangle MapSource => new((int)mapOrigin.X, (int)mapOrigin.Y, (int)(map.Width / zoom), (int)(map.Height / zoom));
+
+    private FarmOverviewMenu(GameLocation farm, Texture2D map, Vector2 playerPosition, string title, string invalidDestinationMessage)
     {
+        this.farm = farm;
         this.map = map;
         this.playerPosition = playerPosition;
         this.title = title;
+        this.invalidDestinationMessage = invalidDestinationMessage;
         Reposition();
         initializeUpperRightCloseButton();
         Game1.mouseCursorTransparency = 1f;
     }
 
-    internal static FarmOverviewMenu Capture(string title)
+    internal static FarmOverviewMenu Capture(string title, string invalidDestinationMessage)
     {
         GameLocation farm = Game1.currentLocation;
         var mapArea = new TileRectangle(0, 0, farm.Map.DisplayWidth, farm.Map.DisplayHeight);
@@ -50,7 +57,7 @@ internal sealed class FarmOverviewMenu : IClickableMenu, IDisposable
         try
         {
             DrawFarm(farm, mapArea, texture, scale);
-            return new FarmOverviewMenu(texture, playerPosition, title);
+            return new FarmOverviewMenu(farm, texture, playerPosition, title, invalidDestinationMessage);
         }
         catch
         {
@@ -118,8 +125,9 @@ internal sealed class FarmOverviewMenu : IClickableMenu, IDisposable
 
         b.Draw(Game1.staminaRect, new Rectangle(0, 0, Game1.uiViewport.Width, Game1.uiViewport.Height), Color.Black * 0.7f);
         drawTextureBox(b, xPositionOnScreen, yPositionOnScreen, width, height, Color.White);
-        SpriteText.drawStringHorizontallyCenteredAt(b, title, xPositionOnScreen + width / 2, yPositionOnScreen + 18);
-        var source = new Rectangle((int)mapOrigin.X, (int)mapOrigin.Y, (int)(map.Width / zoom), (int)(map.Height / zoom));
+        string heading = invalidDestinationTime > 0 ? invalidDestinationMessage : title;
+        SpriteText.drawStringHorizontallyCenteredAt(b, heading, xPositionOnScreen + width / 2, yPositionOnScreen + 18);
+        Rectangle source = MapSource;
         b.Draw(map, mapBounds, source, Color.White);
 
         var playerPixel = new Point((int)(playerPosition.X * map.Width), (int)(playerPosition.Y * map.Height));
@@ -137,12 +145,51 @@ internal sealed class FarmOverviewMenu : IClickableMenu, IDisposable
 
     public override void receiveScrollWheelAction(int direction) => ZoomAt(Game1.getMousePosition(ui_scale: true), direction);
 
+    public override void update(GameTime time)
+    {
+        base.update(time);
+        invalidDestinationTime = Math.Max(0, invalidDestinationTime - time.ElapsedGameTime.TotalMilliseconds);
+    }
+
     public override void receiveLeftClick(int x, int y, bool playSound = true)
     {
         if (mapBounds.Contains(x, y))
             dragPosition = new Point(x, y);
         else
             base.receiveLeftClick(x, y, playSound);
+    }
+
+    public override void receiveRightClick(int x, int y, bool playSound = true)
+    {
+        if (!mapBounds.Contains(x, y) || dragPosition.HasValue || Game1.currentLocation != farm || Game1.isWarping)
+            return;
+
+        Rectangle source = MapSource;
+        var mapLayer = farm.Map.Layers[0];
+        int tileX = (int)((source.X + (x - mapBounds.X + 0.5) * source.Width / mapBounds.Width) * mapLayer.LayerWidth / map.Width);
+        int tileY = (int)((source.Y + (y - mapBounds.Y + 0.5) * source.Height / mapBounds.Height) * mapLayer.LayerHeight / map.Height);
+        var tile = new Vector2(tileX, tileY);
+
+        if (!farm.isTileOnMap(tile)
+            || farm.isOpenWater(tileX, tileY)
+            || farm.IsTileBlockedBy(tile, ignorePassables: CollisionMask.All & ~CollisionMask.Characters)
+            || farm.getWarpPointTarget(new Point(tileX, tileY)) != Point.Zero)
+        {
+            invalidDestinationTime = 1800;
+            if (playSound)
+                Game1.playSound("cancel");
+            return;
+        }
+
+        exitThisMenu(playSound: false);
+        // This is a move within the current location. Farm entry warps offset tiles along the map edges.
+        Farmer player = Game1.player;
+        player.Halt();
+        player.setTileLocation(tile);
+        player.mount?.SyncPositionToRider();
+        Game1.forceSnapOnNextViewportUpdate = true;
+        if (playSound)
+            Game1.playSound("wand");
     }
 
     public override void leftClickHeld(int x, int y)

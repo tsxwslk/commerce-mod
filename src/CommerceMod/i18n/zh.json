@@ -2,6 +2,7 @@
   "zoom-level": "视野缩放 {{percent}}%",
   "farm-overview.title": "商会农场全图",
   "farm-overview.unavailable": "暂时无法生成农场全图。",
+  "farm-overview.invalid-destination": "请选择可通行的农场地块。",
   "services.title": "商会服务",
   "services.calendar": "日历",
   "services.boards": "任务板",

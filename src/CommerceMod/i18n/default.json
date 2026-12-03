@@ -2,6 +2,7 @@
   "zoom-level": "World zoom {{percent}}%",
   "farm-overview.title": "Commerce Farm",
   "farm-overview.unavailable": "The farm overview couldn't be generated.",
+  "farm-overview.invalid-destination": "Choose a clear tile on the farm.",
   "services.title": "Commerce Services",
   "services.calendar": "Calendar",
   "services.boards": "Quest Boards",

@@ -8,14 +8,26 @@ namespace CommerceMod;
 
 public sealed class ModEntry : Mod
 {
-    private const string CommerceFarmId = "tsxwslk.CommerceMod_Farm";
+    internal const string CommerceFarmId = "tsxwslk.CommerceMod_Farm";
     private const string StarterStallMailId = "tsxwslk.CommerceMod_StarterStall";
+    private const string TileIndicatorsInitializedKey = "tsxwslk.CommerceMod/TileIndicatorsInitialized";
 
     public override void Entry(IModHelper helper)
     {
+        TreeDrawPatch.Apply(ModManifest.UniqueID, Monitor);
         MapControlsConfig config = helper.ReadConfig<MapControlsConfig>();
+        if (config.FarmOverviewBindingVersion == 0)
+        {
+            if (config.FarmOverview.ToString() == nameof(SButton.F8))
+                config.FarmOverview = new KeybindList(SButton.V);
+
+            config.FarmOverviewBindingVersion = 1;
+            helper.WriteConfig(config);
+        }
+
         var services = new CommerceServices(helper.Translation);
         helper.Events.GameLoop.DayStarted += DeliverStarterStall;
+        helper.Events.GameLoop.DayStarted += InitializeTileIndicators;
         helper.Events.Input.ButtonsChanged += (_, _) => HandleShortcuts(config, services);
         helper.Events.Display.MenuChanged += (_, e) => (e.OldMenu as FarmOverviewMenu)?.Dispose();
     }
@@ -73,7 +85,9 @@ public sealed class ModEntry : Mod
     {
         try
         {
-            Game1.activeClickableMenu = FarmOverviewMenu.Capture(Helper.Translation.Get("farm-overview.title"));
+            Game1.activeClickableMenu = FarmOverviewMenu.Capture(
+                Helper.Translation.Get("farm-overview.title"),
+                Helper.Translation.Get("farm-overview.invalid-destination"));
             Game1.playSound("bigSelect");
         }
         catch (Exception ex)
@@ -81,6 +95,18 @@ public sealed class ModEntry : Mod
             Monitor.Log($"Couldn't open the farm overview. {ex}", LogLevel.Warn);
             Game1.showGlobalMessage(Helper.Translation.Get("farm-overview.unavailable"));
         }
+    }
+
+    private void InitializeTileIndicators(object? sender, DayStartedEventArgs e)
+    {
+        if (Game1.GetFarmTypeID() != CommerceFarmId || Game1.player.modData.ContainsKey(TileIndicatorsInitializedKey))
+            return;
+
+        Game1.options.alwaysShowToolHitLocation = true;
+        Game1.options.hideToolHitLocationWhenInMotion = false;
+        Game1.options.showPlacementTileForGamepad = true;
+        Game1.options.optionsDirty = true;
+        Game1.player.modData[TileIndicatorsInitializedKey] = "1";
     }
 
     private void DeliverStarterStall(object? sender, DayStartedEventArgs e)
