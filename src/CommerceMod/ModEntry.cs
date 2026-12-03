@@ -26,6 +26,7 @@ public sealed class ModEntry : Mod
         }
 
         var services = new CommerceServices(helper.Translation);
+        helper.Events.GameLoop.SaveLoaded += (_, _) => FarmhouseLayout.UpdateExistingSave(Monitor);
         helper.Events.GameLoop.DayStarted += DeliverStarterStall;
         helper.Events.GameLoop.DayStarted += InitializeTileIndicators;
         helper.Events.Input.ButtonsChanged += (_, _) => HandleShortcuts(config, services);
