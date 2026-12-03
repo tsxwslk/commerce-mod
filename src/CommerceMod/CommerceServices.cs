@@ -8,6 +8,7 @@ using StardewValley.Enchantments;
 using StardewValley.Extensions;
 using StardewValley.Locations;
 using StardewValley.Menus;
+using StardewValley.Objects;
 using StardewValley.SpecialOrders;
 using Object = StardewValley.Object;
 
@@ -17,6 +18,7 @@ internal sealed class CommerceServices
 {
     private const int EnchantmentPrice = 5000;
     private const int VillagersPerPage = 6;
+    private const int MarketQuotesPerPage = 4;
     private readonly ITranslationHelper translation;
     private readonly MarketRetail marketRetail;
 
@@ -47,6 +49,8 @@ internal sealed class CommerceServices
         };
         if (Game1.GetFarmTypeID() == ModEntry.CommerceFarmId)
             options.Add(Option("market-retail", OpenMarket));
+        if (MarketStock.IsCommerceFarmHost())
+            options.Add(Option("merchant-orders", OpenGusOrder));
 
         ShowMenu("title", null, options.ToArray());
     }
@@ -54,7 +58,7 @@ internal sealed class CommerceServices
     private void OpenMarket()
     {
         var options = new List<CommerceServicesMenu.Option>();
-        if (marketRetail.GetFacingTable() is StardewValley.Objects.Furniture table)
+        if (marketRetail.GetFacingTable() is Furniture table)
         {
             bool open = MarketRetail.IsOpen(table);
             options.Add(new(Text(open ? "market-close" : "market-open"), () =>
@@ -63,9 +67,48 @@ internal sealed class CommerceServices
                 OpenMarket();
             }, open ? new Color(166, 222, 155) : new Color(244, 170, 159)));
         }
+        options.Add(Option("market-prices", () => OpenMarketPrices(0)));
         options.Add(Option("market-receipt", () => ShowDialogue(new List<string> { marketRetail.Ledger.GetLastSaleText() })));
         options.Add(Option("market-ledger", OpenMarketLedger));
         ShowMenu("market-retail", Open, options.ToArray());
+    }
+
+    private void OpenMarketPrices(int page)
+    {
+        var quotes = Game1.player.Items.OfType<Object>()
+            .Concat(MarketStock.GetStockForQuotes(Game1.getFarm()))
+            .Where(MarketStock.CanDisplay)
+            .Select(item => new { Name = item.DisplayName, item.QualifiedItemId, item.Quality, Quote = MarketPrice.GetQuote(item) })
+            .Distinct()
+            .OrderByDescending(entry => entry.Quote.Percent)
+            .ThenBy(entry => entry.Name, StringComparer.CurrentCulture)
+            .ThenBy(entry => entry.Quality)
+            .ToArray();
+
+        string title = Text("market-prices");
+        if (quotes.Length == 0)
+        {
+            ShowDetailedMenu(title, translation.Get("market-prices.empty"), OpenMarket);
+            return;
+        }
+
+        int pages = (quotes.Length + MarketQuotesPerPage - 1) / MarketQuotesPerPage;
+        page = Math.Clamp(page, 0, pages - 1);
+        var rows = quotes.Skip(page * MarketQuotesPerPage).Take(MarketQuotesPerPage)
+            .Select(entry => translation.Get("market-prices.row", new
+            {
+                item = entry.Name,
+                quality = translation.Get($"market-retail.quality-{entry.Quality}").ToString(),
+                entry.Quote.BasePrice, entry.Quote.SalePrice, entry.Quote.Percent
+            }).ToString());
+
+        var options = new List<CommerceServicesMenu.Option>();
+        if (page > 0)
+            options.Add(Option("previous-page", () => OpenMarketPrices(page - 1)));
+        if (page + 1 < pages)
+            options.Add(Option("next-page", () => OpenMarketPrices(page + 1)));
+        string description = string.Join("^", rows);
+        ShowDetailedMenu(title, description, OpenMarket, options.ToArray());
     }
 
     private void OpenMarketLedger()
@@ -73,6 +116,63 @@ internal sealed class CommerceServices
         ShowMenu("market-ledger", OpenMarket,
             Option("market-today", () => ShowDialogue(marketRetail.Ledger.GetDailyPages(yesterday: false))),
             Option("market-yesterday", () => ShowDialogue(marketRetail.Ledger.GetDailyPages(yesterday: true))));
+    }
+
+    private void OpenGusOrder()
+    {
+        string title = Text("merchant-orders");
+        GusOrder.Order? order = GusOrder.GetOrder();
+        if (order is { Delivered: true })
+        {
+            ShowDetailedMenu(title, translation.Get("gus-order.receipt", new
+            {
+                item = ItemRegistry.GetDataOrErrorItem(order.ItemId).DisplayName, GusOrder.Quantity, order.Reward
+            }), Open);
+            return;
+        }
+
+        if (order is { IsExpired: false })
+        {
+            var due = new WorldDate { TotalDays = order.DueDay };
+            string description = translation.Get("gus-order.active", new
+            {
+                item = ItemRegistry.GetDataOrErrorItem(order.ItemId).DisplayName, GusOrder.Quantity, order.Reward,
+                due = Utility.getDateStringFor(due.DayOfMonth, due.SeasonIndex, due.Year),
+                held = Game1.player.Items.CountId(order.ItemId)
+            });
+            ShowDetailedMenu(title, description, Open, Option("order-deliver", DeliverGusOrder));
+            return;
+        }
+
+        if (!GusOrder.HasInvitation())
+        {
+            ShowDetailedMenu(title, translation.Get("gus-order.locked"), Open);
+            return;
+        }
+
+        GusOrder.Offer offer = GusOrder.GetOffer();
+        string details = translation.Get("gus-order.offer", new
+        {
+            item = ItemRegistry.GetDataOrErrorItem(offer.ItemId).DisplayName, GusOrder.Quantity, offer.Reward
+        });
+        if (order is { IsExpired: true })
+            details = translation.Get("gus-order.expired") + "^" + details;
+        ShowDetailedMenu(title, details, Open, Option("order-accept", () =>
+        {
+            if (GusOrder.TryAccept(offer))
+                Game1.showGlobalMessage(translation.Get("gus-order.accepted"));
+            OpenGusOrder();
+        }));
+    }
+
+    private void DeliverGusOrder()
+    {
+        GusOrder.DeliveryResult result = GusOrder.Deliver();
+        if (result == GusOrder.DeliveryResult.Delivered)
+            Game1.playSound("coin");
+        else
+            Game1.showGlobalMessage(translation.Get($"gus-order.delivery-{result}"));
+        OpenGusOrder();
     }
 
     private void OpenBoards()
@@ -285,8 +385,11 @@ internal sealed class CommerceServices
         => ShowTitledMenu(Text(title), back, options);
 
     private void ShowTitledMenu(string title, Action? back, params CommerceServicesMenu.Option[] options)
+        => ShowDetailedMenu(title, null, back, options);
+
+    private void ShowDetailedMenu(string title, string? description, Action? back, params CommerceServicesMenu.Option[] options)
     {
-        Game1.activeClickableMenu = new CommerceServicesMenu(title, Text("back"), back, options);
+        Game1.activeClickableMenu = new CommerceServicesMenu(title, Text("back"), back, options, description);
         Game1.playSound("bigSelect");
     }
 }

@@ -20,13 +20,15 @@ internal sealed class CommerceServicesMenu : IClickableMenu
     internal sealed record Option(string Label, Action Select, Color? Tint = null);
 
     private readonly string title;
+    private readonly string? description;
     private readonly Option[] options;
     private readonly Action? back;
     private readonly List<ClickableComponent> buttons = new();
 
-    public CommerceServicesMenu(string title, string backLabel, Action? back, Option[] options)
+    public CommerceServicesMenu(string title, string backLabel, Action? back, Option[] options, string? description = null)
     {
         this.title = title;
+        this.description = description;
         this.back = back;
         this.options = back is null ? options : new List<Option>(options) { new(backLabel, back) }.ToArray();
         for (int i = 0; i < this.options.Length; i++)
@@ -54,6 +56,8 @@ internal sealed class CommerceServicesMenu : IClickableMenu
         b.Draw(Game1.staminaRect, new Rectangle(0, 0, Game1.uiViewport.Width, Game1.uiViewport.Height), Color.Black * 0.65f);
         drawTextureBox(b, xPositionOnScreen, yPositionOnScreen, width, height, Color.White);
         SpriteText.drawStringHorizontallyCenteredAt(b, title, xPositionOnScreen + width / 2, yPositionOnScreen + 16);
+        if (description is not null)
+            SpriteText.drawString(b, description, xPositionOnScreen + Margin, yPositionOnScreen + Header, width: width - 2 * Margin);
 
         Point cursor = Game1.getMousePosition(ui_scale: true);
         foreach (ClickableComponent button in buttons)
@@ -113,7 +117,10 @@ internal sealed class CommerceServicesMenu : IClickableMenu
     private void PositionButtons()
     {
         width = Math.Max(240, Math.Min(760, Game1.uiViewport.Width - 2 * Margin));
-        height = Header + Margin + (options.Length + Columns - 1) / Columns * (ButtonHeight + Gap) - Gap;
+        int contentOffset = Header;
+        if (description is not null)
+            contentOffset += SpriteText.getHeightOfString(description, width - 2 * Margin) + Gap;
+        height = contentOffset + Margin + (options.Length + Columns - 1) / Columns * (ButtonHeight + Gap) - Gap;
         xPositionOnScreen = (Game1.uiViewport.Width - width) / 2;
         yPositionOnScreen = (Game1.uiViewport.Height - height) / 2;
         int buttonWidth = (width - 2 * Margin - Gap) / Columns;
@@ -121,7 +128,7 @@ internal sealed class CommerceServicesMenu : IClickableMenu
         for (int i = 0; i < buttons.Count; i++)
         {
             int x = xPositionOnScreen + Margin + i % Columns * (buttonWidth + Gap);
-            int y = yPositionOnScreen + Header + i / Columns * (ButtonHeight + Gap);
+            int y = yPositionOnScreen + contentOffset + i / Columns * (ButtonHeight + Gap);
             buttons[i].bounds = new Rectangle(x, y, buttonWidth, ButtonHeight);
         }
     }

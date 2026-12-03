@@ -18,6 +18,7 @@ public sealed class ModEntry : Mod
 
         var services = new CommerceServices(helper.Translation, new MarketRetail(helper));
         new MarketStock(helper, Monitor).Register(ModManifest.UniqueID);
+        GusOrder.Register(helper, ModManifest.UniqueID);
         helper.Events.GameLoop.SaveLoaded += (_, _) => FarmhouseLayout.UpdateExistingSave(Monitor);
         helper.Events.GameLoop.DayStarted += (_, _) => FarmhouseLayout.FurnishStarterHouse();
         helper.Events.GameLoop.DayStarted += InitializeTileIndicators;

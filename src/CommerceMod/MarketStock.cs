@@ -99,6 +99,10 @@ internal sealed class MarketStock
 
     internal static bool CanSell(Object? item) => item is { Stack: 1 } && GetPrice(item) > 0;
 
+    internal static bool CanDisplay(Object item) => !item.bigCraftable.Value && item is not Wallpaper
+        && (item is not Furniture furniture || (furniture.getTilesWide() == 1 && furniture.getTilesHigh() == 1))
+        && GetPrice(item) > 0;
+
     internal static int GetPrice(Object item) => item is Furniture ? item.salePrice() : item.sellToStorePrice();
 
     private static void RefillTables(Farm farm)
@@ -134,6 +138,31 @@ internal sealed class MarketStock
                     && obj is Chest { SpecialChestType: Chest.SpecialChestTypes.None or Chest.SpecialChestTypes.BigChest } chest
                     && chest.playerChest.Value && !chest.giftbox.Value && chest.GlobalInventoryId is null)
                     yield return chest;
+            }
+        }
+    }
+
+    internal static IEnumerable<Object> GetStockForQuotes(Farm farm)
+    {
+        var chests = new HashSet<Chest>();
+        foreach (Furniture table in farm.furniture)
+        {
+            if (!table.IsTable())
+                continue;
+
+            if (table.heldObject.Value is Object display)
+                yield return display;
+
+            foreach (Chest chest in GetSupplyChests(farm, table))
+            {
+                if (!chests.Add(chest))
+                    continue;
+
+                foreach (Item item in chest.GetItemsForPlayer())
+                {
+                    if (item is Object stock)
+                        yield return stock;
+                }
             }
         }
     }

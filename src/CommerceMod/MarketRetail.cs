@@ -92,11 +92,11 @@ internal sealed class MarketRetail
 
     private void TryStartVisit(Farm farm, int now, IReadOnlyCollection<string> visitors)
     {
-        if (!farm.TryGetMapPropertyAs("BusStopEntry", out Point entrance, false))
+        if (!farm.TryGetMapPropertyAs("BusStopEntry", out Point entrance, false) || !IsWalkable(farm, entrance))
             return;
 
         Dictionary<Point, Furniture> counters = GetCounters(farm);
-        if (counters.Count == 0 || !IsWalkable(farm, entrance))
+        if (counters.Count == 0)
             return;
 
         foreach (string name in Buyers)
@@ -188,7 +188,7 @@ internal sealed class MarketRetail
         if (!IsOpen(table) || !CounterTiles(table).Contains(active.Counter) || !MarketStock.CanSell(item))
             return;
 
-        int price = MarketStock.GetPrice(item!);
+        int price = MarketPrice.GetQuote(item!).SalePrice;
         var sale = new MarketLedger.Sale(Game1.year, Game1.seasonIndex, Game1.dayOfMonth, active.Buyer.Name,
             item!.QualifiedItemId, item.DisplayName, item.Quality, price);
         if (MarketStock.TakeForSale(active.Farm, table) is null)
