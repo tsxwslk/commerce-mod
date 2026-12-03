@@ -13,6 +13,7 @@ internal sealed class MarketStock
 {
     private const string StarterKitMailId = "tsxwslk.CommerceMod_StarterMarketKit";
     private const string OldStallMailId = "tsxwslk.CommerceMod_StarterStall";
+    private const string MarketEndTableId = "(F)tsxwslk.CommerceMod_MarketEndTable";
     private const string PendingItemKey = "tsxwslk.CommerceMod/PendingRestock";
 
     private readonly IModHelper helper;
@@ -27,12 +28,13 @@ internal sealed class MarketStock
     internal void Register(string modId)
     {
         helper.Events.GameLoop.DayStarted += (_, _) => DeliverStarterKit();
+        helper.Events.GameLoop.SaveLoaded += (_, _) => RefreshMarketTableSprites();
         helper.Events.GameLoop.OneSecondUpdateTicked += (_, _) =>
         {
             if (IsCommerceFarmHost())
                 RefillTables(Game1.getFarm());
         };
-        helper.ConsoleCommands.Add("commerce_test_sale", "Simulate a sale to test restocking. Usage: commerce_test_sale <tile-x> <tile-y>",
+        helper.ConsoleCommands.Add("commerce_test_sale", "Simulate a sale at the table you face, or supply integer tile coordinates. Usage: commerce_test_sale [tile-x tile-y]",
             SimulateSale);
 
         new Harmony(modId).Patch(
@@ -51,6 +53,25 @@ internal sealed class MarketStock
 
         Game1.player.mailbox.Remove(OldStallMailId);
         Game1.player.mailbox.Add(StarterKitMailId);
+    }
+
+    private static void RefreshMarketTableSprites()
+    {
+        if (!IsCommerceFarmHost())
+            return;
+
+        var data = ItemRegistry.GetDataOrErrorItem(MarketEndTableId);
+        if (data.IsErrorItem)
+            return;
+
+        Rectangle sprite = data.GetSourceRect();
+        // Furniture keeps its source rectangle in the save, including pieces stored in chests.
+        Utility.ForEachItem(item =>
+        {
+            if (item is Furniture table && table.QualifiedItemId == MarketEndTableId && table.defaultSourceRect.Value != sprite)
+                table.InitializeAtTile(table.TileLocation);
+            return true;
+        });
     }
 
     // A manual placement fills the table even when it was waiting for stock of a different item.
@@ -139,15 +160,26 @@ internal sealed class MarketStock
 
     private void SimulateSale(string command, string[] args)
     {
-        if (!IsCommerceFarmHost() || Game1.currentLocation is not Farm farm
-            || args.Length != 2 || !int.TryParse(args[0], out int x) || !int.TryParse(args[1], out int y))
+        if (!IsCommerceFarmHost() || Game1.currentLocation is not Farm farm)
         {
-            monitor.Log("On Commerce Farm as the host, use commerce_test_sale <tile-x> <tile-y>.", LogLevel.Info);
+            monitor.Log(helper.Translation.Get("market-test.farm-required"), LogLevel.Info);
             return;
         }
 
-        Object? sold = farm.GetFurnitureAt(new Vector2(x, y)) is Furniture table ? TakeForSale(farm, table) : null;
-        monitor.Log(sold is not null ? $"Simulated a sale of {sold.DisplayName} without payment."
-            : "No sellable item on that table.", LogLevel.Info);
+        Vector2 tile;
+        if (args.Length == 0)
+            tile = Utility.getTranslatedVector2(Game1.player.Tile, Game1.player.FacingDirection, 1f);
+        else if (args.Length == 2 && int.TryParse(args[0], out int x) && int.TryParse(args[1], out int y))
+            tile = new Vector2(x, y);
+        else
+        {
+            monitor.Log(helper.Translation.Get("market-test.tile-coordinates"), LogLevel.Info);
+            return;
+        }
+
+        Object? sold = farm.GetFurnitureAt(tile) is Furniture table ? TakeForSale(farm, table) : null;
+        monitor.Log(sold is not null
+            ? helper.Translation.Get("market-test.sold", new { item = sold.DisplayName, x = (int)tile.X, y = (int)tile.Y })
+            : helper.Translation.Get("market-test.empty", new { x = (int)tile.X, y = (int)tile.Y }), LogLevel.Info);
     }
 }

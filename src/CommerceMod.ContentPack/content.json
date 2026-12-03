@@ -37,16 +37,11 @@
       "FromFile": "assets/MarketStall.png"
     },
     {
-      "Action": "Load",
-      "Target": "Mods/tsxwslk.CommerceMod/MarketEndTable",
-      "FromFile": "assets/MarketEndTable.png"
-    },
-    {
       "Action": "EditData",
       "Target": "Data/Furniture",
       "Entries": {
         "tsxwslk.CommerceMod_MarketStall": "Market Stall/table/2 1/2 1/1/500/2/{{i18n:market-stall-name}}/0/Mods\\tsxwslk.CommerceMod\\MarketStall",
-        "tsxwslk.CommerceMod_MarketEndTable": "Market End Table/table/1 1/1 1/1/250/2/{{i18n:market-end-table-name}}/0/Mods\\tsxwslk.CommerceMod\\MarketEndTable"
+        "tsxwslk.CommerceMod_MarketEndTable": "Market End Table/table/1 2/1 1/1/250/2/{{i18n:market-end-table-name}}/1391"
       }
     },
     {

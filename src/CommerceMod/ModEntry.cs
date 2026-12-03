@@ -14,15 +14,7 @@ public sealed class ModEntry : Mod
     public override void Entry(IModHelper helper)
     {
         TreeDrawPatch.Apply(ModManifest.UniqueID, Monitor);
-        MapControlsConfig config = helper.ReadConfig<MapControlsConfig>();
-        if (config.FarmOverviewBindingVersion == 0)
-        {
-            if (config.FarmOverview.ToString() == nameof(SButton.F8))
-                config.FarmOverview = new KeybindList(SButton.V);
-
-            config.FarmOverviewBindingVersion = 1;
-            helper.WriteConfig(config);
-        }
+        MapControlsConfig config = MapControlsConfig.Load(helper);
 
         var services = new CommerceServices(helper.Translation);
         new MarketStock(helper, Monitor).Register(ModManifest.UniqueID);
