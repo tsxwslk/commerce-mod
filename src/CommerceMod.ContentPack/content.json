@@ -37,17 +37,24 @@
       "FromFile": "assets/MarketStall.png"
     },
     {
+      "Action": "Load",
+      "Target": "Mods/tsxwslk.CommerceMod/MarketEndTable",
+      "FromFile": "assets/MarketEndTable.png"
+    },
+    {
       "Action": "EditData",
       "Target": "Data/Furniture",
       "Entries": {
-        "tsxwslk.CommerceMod_MarketStall": "Market Stall/table/2 1/2 1/1/500/2/{{i18n:market-stall-name}}/0/Mods\\tsxwslk.CommerceMod\\MarketStall"
+        "tsxwslk.CommerceMod_MarketStall": "Market Stall/table/2 1/2 1/1/500/2/{{i18n:market-stall-name}}/0/Mods\\tsxwslk.CommerceMod\\MarketStall",
+        "tsxwslk.CommerceMod_MarketEndTable": "Market End Table/table/1 1/1 1/1/250/2/{{i18n:market-end-table-name}}/0/Mods\\tsxwslk.CommerceMod\\MarketEndTable"
       }
     },
     {
       "Action": "EditData",
       "Target": "Data/Mail",
       "Entries": {
-        "tsxwslk.CommerceMod_StarterStall": "{{i18n:starter-stall-letter}} %item id (F)tsxwslk.CommerceMod_MarketStall %%[#]{{i18n:starter-stall-title}}"
+        "tsxwslk.CommerceMod_StarterStall": "{{i18n:starter-stall-letter}} %item id (F)tsxwslk.CommerceMod_MarketStall %%[#]{{i18n:starter-stall-title}}",
+        "tsxwslk.CommerceMod_StarterMarketKit": "{{i18n:starter-market-kit-letter}} %item id (F)tsxwslk.CommerceMod_MarketEndTable %% %item id (F)tsxwslk.CommerceMod_MarketEndTable %% %item id (F)tsxwslk.CommerceMod_MarketEndTable %% %item id (BC)130 %%[#]{{i18n:starter-market-kit-title}}"
       }
     },
     {
