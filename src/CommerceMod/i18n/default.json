@@ -1,4 +1,7 @@
 {
+  "services.produce-shop": "Produce Shop",
+  "services.produce-shop-open": "Open for business",
+  "services.produce-shop-close": "Close shop",
   "zoom-level": "World zoom {{percent}}%",
   "farm-overview.title": "Commerce Farm",
   "farm-overview.unavailable": "The farm overview couldn't be generated.",
@@ -41,7 +44,7 @@
   "market-retail.closed": "This stand is now closed.",
   "market-retail.no-sales": "Your farm stand hasn't made a sale yet.",
   "market-ledger.before-start": "There is no ledger for the day before you arrived.",
-  "market-ledger.summary": "{{date}}^^Stand visitors: {{visitors}}^Stand items sold: {{sales}}^Stand revenue: {{retailRevenue}}g^Order revenue: {{orderRevenue}}g",
+  "market-ledger.summary": "{{date}}^^Visitors: {{visitors}}^Retail items sold: {{sales}}^Retail revenue: {{retailRevenue}}g^Order revenue: {{orderRevenue}}g",
   "market-ledger.gus-delivery": "{{date}}^^Gus's order^Items: {{item}} ×{{Quantity}}^Payment: {{Reward}}g",
   "market-retail.sold": "{{buyer}} bought {{item}} for {{Price}}g.",
   "market-retail.receipt": "{{date}}^^Buyer: {{buyer}}^Item: {{item}} ({{quality}})^Quantity: 1^Revenue: {{Price}}g",

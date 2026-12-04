@@ -29,7 +29,7 @@ internal sealed class CommerceServices
 
     public void OpenFromShortcut()
     {
-        if (marketRetail.GetFacingTable() is not null)
+        if (GetCurrentProduceShop() is not null || marketRetail.GetFacingTable() is not null)
             OpenMarket();
         else
             Open();
@@ -57,7 +57,17 @@ internal sealed class CommerceServices
     private void OpenMarket()
     {
         var options = new List<CommerceServicesMenu.Option>();
-        if (marketRetail.GetFacingTable() is Furniture table)
+        GameLocation? shop = GetCurrentProduceShop();
+        if (shop is not null)
+        {
+            bool open = ProduceShop.IsOpen(shop);
+            options.Add(new(Text(open ? "produce-shop-close" : "produce-shop-open"), () =>
+            {
+                ProduceShop.Toggle(shop);
+                OpenMarket();
+            }, open ? new Color(166, 222, 155) : new Color(244, 170, 159)));
+        }
+        else if (marketRetail.GetFacingTable() is Furniture table)
         {
             bool open = MarketRetail.IsOpen(table);
             options.Add(new(Text(open ? "market-close" : "market-open"), () =>
@@ -69,13 +79,16 @@ internal sealed class CommerceServices
         options.Add(Option("market-prices", OpenMarketPrices));
         options.Add(Option("market-receipt", () => ShowDialogue(new List<string> { marketRetail.Ledger.GetLastSaleText() })));
         options.Add(Option("market-ledger", OpenMarketLedger));
-        ShowMenu("market-retail", Open, options.ToArray());
+        ShowMenu(shop is null ? "market-retail" : "produce-shop", Open, options.ToArray());
     }
+
+    private static GameLocation? GetCurrentProduceShop() => MarketStock.IsCommerceFarmHost()
+        && ProduceShop.GetInterior(Game1.getFarm()) == Game1.currentLocation ? Game1.currentLocation : null;
 
     private void OpenMarketPrices()
     {
         var cards = Game1.player.Items.OfType<Object>()
-            .Concat(MarketStock.GetStockForQuotes(Game1.getFarm()))
+            .Concat(MarketStock.GetStockForQuotes(GetCurrentProduceShop() ?? Game1.getFarm()))
             .Where(MarketStock.CanDisplay)
             .GroupBy(item => item.QualifiedItemId)
             .Select(items =>

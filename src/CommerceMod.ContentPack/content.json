@@ -27,6 +27,39 @@
       "FromFile": "assets/CommerceFarm.tmx"
     },
     {
+      "Action": "EditData",
+      "Target": "Data/Buildings",
+      "Entries": {
+        "tsxwslk.CommerceMod_ProduceShop": {
+          "Name": "{{i18n:produce-shop-name}}",
+          "Description": "{{i18n:produce-shop-description}}",
+          "Texture": "Buildings/Plank Cabin",
+          "SourceRect": { "X": 0, "Y": 0, "Width": 80, "Height": 112 },
+          "Size": { "X": 5, "Y": 3 },
+          "HumanDoor": { "X": 2, "Y": 1 },
+          "CollisionMap": "XXXXX\nXXXXX\nOOOOX",
+          "IndoorMap": "Shed",
+          "IndoorMapType": "StardewValley.Shed",
+          "Builder": "Robin",
+          "BuildCondition": "tsxwslk.CommerceMod_ProduceShopUnlocked",
+          "BuildDays": 2,
+          "BuildCost": 5000,
+          "BuildMaterials": [
+            { "ItemId": "(O)388", "Amount": 100 },
+            { "ItemId": "(O)390", "Amount": 50 }
+          ],
+          "AdditionalPlacementTiles": [
+            { "TileArea": { "X": 2, "Y": 3, "Width": 1, "Height": 1 }, "OnlyNeedsToBePassable": true }
+          ],
+          "IndoorItems": [
+            { "ItemId": "(F)tsxwslk.CommerceMod_MarketEndTable", "Tile": { "X": 4, "Y": 5 } },
+            { "ItemId": "(F)tsxwslk.CommerceMod_MarketEndTable", "Tile": { "X": 5, "Y": 4 } },
+            { "ItemId": "(F)tsxwslk.CommerceMod_MarketEndTable", "Tile": { "X": 6, "Y": 5 } }
+          ]
+        }
+      }
+    },
+    {
       "Action": "Load",
       "Target": "Mods/tsxwslk.CommerceMod/FarmIcon",
       "FromFile": "assets/CommerceFarmIcon.png"

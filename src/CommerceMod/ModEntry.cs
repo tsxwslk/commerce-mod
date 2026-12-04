@@ -15,6 +15,7 @@ public sealed class ModEntry : Mod
     {
         TreeDrawPatch.Apply(ModManifest.UniqueID, Monitor);
         MapControlsConfig config = MapControlsConfig.Load(helper);
+        ProduceShop.Register(helper);
 
         var retail = new MarketRetail(helper);
         var services = new CommerceServices(helper.Translation, retail);

@@ -1,4 +1,7 @@
 {
+  "services.produce-shop": "农产品店",
+  "services.produce-shop-open": "开门营业",
+  "services.produce-shop-close": "打烊",
   "zoom-level": "视野缩放 {{percent}}%",
   "farm-overview.title": "商会农场全图",
   "farm-overview.unavailable": "暂时无法生成农场全图。",
@@ -41,7 +44,7 @@
   "market-retail.closed": "摊位已收摊。",
   "market-retail.no-sales": "摊位还没有成交记录。",
   "market-ledger.before-start": "到达农场前一天没有营业记录。",
-  "market-ledger.summary": "{{date}}^^摊位到访：{{visitors}} 人^摊位售出：{{sales}} 件^摊位收入：{{retailRevenue}} 金币^订单收入：{{orderRevenue}} 金币",
+  "market-ledger.summary": "{{date}}^^顾客到访：{{visitors}} 人^零售售出：{{sales}} 件^零售收入：{{retailRevenue}} 金币^订单收入：{{orderRevenue}} 金币",
   "market-ledger.gus-delivery": "{{date}}^^格斯采购订单^货品：{{item}} ×{{Quantity}}^收入：{{Reward}} 金币",
   "market-retail.sold": "{{buyer}}花了 {{Price}} 金币买走一件{{item}}。",
   "market-retail.receipt": "{{date}}^^顾客：{{buyer}}^商品：{{item}}（{{quality}}）^数量：1^收入：{{Price}} 金币",

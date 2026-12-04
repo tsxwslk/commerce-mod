@@ -32,8 +32,12 @@ internal sealed class MarketStock
         helper.Events.GameLoop.SaveLoaded += (_, _) => RefreshMarketTableSprites();
         helper.Events.GameLoop.OneSecondUpdateTicked += (_, _) =>
         {
-            if (IsCommerceFarmHost())
-                RefillTables(Game1.getFarm());
+            if (!IsCommerceFarmHost())
+                return;
+            Farm farm = Game1.getFarm();
+            RefillTables(farm);
+            if (ProduceShop.GetInterior(farm) is GameLocation shop)
+                RefillTables(shop);
         };
         helper.ConsoleCommands.Add("commerce_test_sale", "Simulate a sale at the table you face, or supply integer tile coordinates. Usage: commerce_test_sale [tile-x tile-y]",
             SimulateSale);
@@ -83,10 +87,10 @@ internal sealed class MarketStock
     }
 
     // Buyers take the displayed item. Only a sale puts an empty table in the refill queue.
-    internal static Object? TakeForSale(Farm farm, Furniture table)
+    internal static Object? TakeForSale(GameLocation location, Furniture table)
     {
         Object? display = table.heldObject.Value;
-        if (!IsCommerceFarmHost() || !farm.furniture.Contains(table) || !table.IsTable() || !CanSell(display))
+        if (!IsCommerceFarmHost() || !location.furniture.Contains(table) || !table.IsTable() || !CanSell(display))
             return null;
 
         table.SetHeldObject(null);
@@ -105,9 +109,9 @@ internal sealed class MarketStock
 
     internal static int GetPrice(Object item) => item is Furniture ? item.salePrice() : item.sellToStorePrice();
 
-    private static void RefillTables(Farm farm)
+    private static void RefillTables(GameLocation location)
     {
-        foreach (Furniture table in farm.furniture)
+        foreach (Furniture table in location.furniture)
         {
             if (!table.modData.TryGetValue(PendingItemKey, out string? itemId))
                 continue;
@@ -118,7 +122,7 @@ internal sealed class MarketStock
                 continue;
             }
 
-            foreach (Chest chest in GetSupplyChests(farm, table))
+            foreach (Chest chest in GetSupplyChests(location, table))
             {
                 if (TryRefill(table, chest, itemId))
                     break;
@@ -126,7 +130,7 @@ internal sealed class MarketStock
         }
     }
 
-    private static IEnumerable<Chest> GetSupplyChests(Farm farm, Furniture table)
+    private static IEnumerable<Chest> GetSupplyChests(GameLocation location, Furniture table)
     {
         var bounds = new Rectangle(table.TileLocation.ToPoint(), new Point(table.getTilesWide(), table.getTilesHigh()));
         for (int y = bounds.Top - 1; y <= bounds.Bottom; y++)
@@ -134,7 +138,7 @@ internal sealed class MarketStock
             for (int x = bounds.Left - 1; x <= bounds.Right; x++)
             {
                 if (!bounds.Contains(x, y)
-                    && farm.objects.TryGetValue(new Vector2(x, y), out Object? obj)
+                    && location.objects.TryGetValue(new Vector2(x, y), out Object? obj)
                     && obj is Chest { SpecialChestType: Chest.SpecialChestTypes.None or Chest.SpecialChestTypes.BigChest } chest
                     && chest.playerChest.Value && !chest.giftbox.Value && chest.GlobalInventoryId is null)
                     yield return chest;
@@ -142,10 +146,10 @@ internal sealed class MarketStock
         }
     }
 
-    internal static IEnumerable<Object> GetStockForQuotes(Farm farm)
+    internal static IEnumerable<Object> GetStockForQuotes(GameLocation location)
     {
         var chests = new HashSet<Chest>();
-        foreach (Furniture table in farm.furniture)
+        foreach (Furniture table in location.furniture)
         {
             if (!table.IsTable())
                 continue;
@@ -153,7 +157,7 @@ internal sealed class MarketStock
             if (table.heldObject.Value is Object display)
                 yield return display;
 
-            foreach (Chest chest in GetSupplyChests(farm, table))
+            foreach (Chest chest in GetSupplyChests(location, table))
             {
                 if (!chests.Add(chest))
                     continue;

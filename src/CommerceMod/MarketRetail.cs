@@ -25,8 +25,11 @@ internal sealed class MarketRetail
 
     internal MarketLedger Ledger { get; }
 
+    private enum VisitStage { ToShop, ToCounter, ToShopExit, ToFarmExit }
+
     private sealed record Visit(Farm Farm, NPC Buyer, GameLocation Origin, Vector2 OriginPosition, int OriginFacing,
-        Point Entrance, int Deadline, Furniture Table, Point Counter, PathFindController Movement, bool Leaving = false);
+        Point Entrance, int Deadline, GameLocation Location, Point Destination, VisitStage Stage,
+        PathFindController? Movement, GameLocation? Shop, Furniture? Table);
 
     internal MarketRetail(IModHelper helper)
     {
@@ -95,8 +98,23 @@ internal sealed class MarketRetail
         if (!farm.TryGetMapPropertyAs("BusStopEntry", out Point entrance, false) || !IsWalkable(farm, entrance))
             return;
 
-        Dictionary<Point, Furniture> counters = GetCounters(farm);
-        if (counters.Count == 0)
+        GameLocation? shop = ProduceShop.GetInterior(farm);
+        Stack<Point>? route = null;
+        Point destination = default;
+        Furniture? table = null;
+        if (shop is not null && ProduceShop.IsOpen(shop) && ProduceShop.GetInsideDoor(shop) is Point insideDoor
+            && IsWalkable(shop, insideDoor) && FindRoute(shop, insideDoor, GetCounters(shop).Keys, out _) is not null)
+            route = FindRoute(farm, entrance, new[] { ProduceShop.GetOutsideDoor(farm) }, out destination);
+
+        if (route is null)
+        {
+            shop = null;
+            Dictionary<Point, Furniture> counters = GetCounters(farm);
+            route = FindRoute(farm, entrance, counters.Keys, out destination);
+            if (route is not null)
+                table = counters[destination];
+        }
+        if (route is null)
             return;
 
         foreach (string name in Buyers)
@@ -117,21 +135,13 @@ internal sealed class MarketRetail
             if (deadline - now < 60)
                 continue;
 
-            Stack<Point>? route = FindRoute(farm, entrance, counters.Keys, out Point counter);
-            if (route is null)
-                return;
-
             Vector2 startPosition = buyer.Position;
             int startFacing = buyer.FacingDirection;
-            Furniture table = counters[counter];
-            var movement = CreateMovement(route, buyer, farm, FaceTable(counter, table));
-
             buyer.ignoreScheduleToday = true;
-            Game1.warpCharacter(buyer, farm, entrance.ToVector2());
-            buyer.setTileLocation(entrance.ToVector2());
-            buyer.controller = movement;
-            buyer.speed = 4;
-            visit = new Visit(farm, buyer, origin, startPosition, startFacing, entrance, deadline, table, counter, movement);
+            WarpBuyer(buyer, farm, entrance);
+            var arrival = new Visit(farm, buyer, origin, startPosition, startFacing, entrance, deadline, farm, destination,
+                shop is null ? VisitStage.ToCounter : VisitStage.ToShop, null, shop, table);
+            Move(arrival, farm, route, destination, arrival.Stage, table);
             Ledger.RecordArrival(farm, buyer.Name, now);
             return;
         }
@@ -139,42 +149,108 @@ internal sealed class MarketRetail
 
     private void UpdateVisit(Visit active)
     {
-        if (active.Buyer.currentLocation != active.Farm || active.Movement.pausedTimer >= 5000
+        if (active.Buyer.currentLocation != active.Location || active.Movement?.pausedTimer >= 5000
             || Utility.ConvertTimeToMinutes(Game1.timeOfDay) >= active.Deadline)
         {
             FinishVisit();
             return;
         }
 
-        if (active.Buyer.controller == active.Movement || Game1.eventUp || !Game1.shouldTimePass())
+        if ((active.Movement is not null && active.Buyer.controller == active.Movement) || Game1.eventUp || !Game1.shouldTimePass())
             return;
 
-        Point target = active.Leaving ? active.Entrance : active.Counter;
-        if (active.Movement.pathToEndPoint.Count != 0 || active.Buyer.TilePoint != target || active.Leaving)
+        if (active.Movement?.pathToEndPoint.Count > 0 || active.Buyer.TilePoint != active.Destination)
         {
             FinishVisit();
             return;
         }
 
-        visit = active with { Leaving = true };
-        SellAtCounter(active);
-        Stack<Point>? route = FindRoute(active.Farm, active.Buyer.TilePoint, new[] { active.Entrance }, out _);
+        switch (active.Stage)
+        {
+            case VisitStage.ToShop:
+                EnterShop(active);
+                break;
+            case VisitStage.ToCounter:
+                SellAtCounter(active);
+                if (active.Shop is null)
+                    WalkToExit(active, active.Farm, active.Entrance, VisitStage.ToFarmExit);
+                else if (ProduceShop.GetInsideDoor(active.Shop) is Point insideDoor)
+                    WalkToExit(active, active.Shop, insideDoor, VisitStage.ToShopExit);
+                else
+                    FinishVisit();
+                break;
+            case VisitStage.ToShopExit:
+                if (ProduceShop.GetInterior(active.Farm) != active.Shop)
+                {
+                    FinishVisit();
+                    break;
+                }
+                Point outsideDoor = ProduceShop.GetOutsideDoor(active.Farm);
+                if (!IsWalkable(active.Farm, outsideDoor))
+                {
+                    FinishVisit();
+                    break;
+                }
+                WarpBuyer(active.Buyer, active.Farm, outsideDoor);
+                visit = active with { Location = active.Farm };
+                WalkToExit(visit, active.Farm, active.Entrance, VisitStage.ToFarmExit);
+                break;
+            case VisitStage.ToFarmExit:
+                FinishVisit();
+                break;
+        }
+    }
+
+    private void EnterShop(Visit active)
+    {
+        if (active.Shop is GameLocation shop && ProduceShop.GetInterior(active.Farm) == shop && ProduceShop.IsOpen(shop)
+            && active.Destination == ProduceShop.GetOutsideDoor(active.Farm)
+            && ProduceShop.GetInsideDoor(shop) is Point insideDoor && IsWalkable(shop, insideDoor))
+        {
+            Dictionary<Point, Furniture> counters = GetCounters(shop);
+            if (FindRoute(shop, insideDoor, counters.Keys, out Point counter) is Stack<Point> route)
+            {
+                WarpBuyer(active.Buyer, shop, insideDoor);
+                Move(active, shop, route, counter, VisitStage.ToCounter, counters[counter]);
+                return;
+            }
+        }
+        WalkToExit(active, active.Farm, active.Entrance, VisitStage.ToFarmExit);
+    }
+
+    private void WalkToExit(Visit active, GameLocation location, Point exit, VisitStage stage)
+    {
+        Stack<Point>? route = FindRoute(location, active.Buyer.TilePoint, new[] { exit }, out _);
         if (route is null)
         {
             FinishVisit();
             return;
         }
 
-        var movement = CreateMovement(route, active.Buyer, active.Farm, 1);
-        visit = active with { Leaving = true, Movement = movement };
-        active.Buyer.controller = movement;
-        active.Buyer.speed = 4;
+        Move(active, location, route, exit, stage);
     }
 
-    private static PathFindController CreateMovement(Stack<Point> path, NPC buyer, Farm farm, int facing)
+    private void Move(Visit active, GameLocation location, Stack<Point> route, Point destination, VisitStage stage, Furniture? table = null)
     {
-        // A zero endpoint keeps the game from skipping the walk when nobody is on the farm.
-        return new PathFindController(path, farm, buyer, Point.Zero)
+        int facing = table is not null ? FaceTable(destination, table) : 1;
+        PathFindController? movement = route.Count > 0 ? CreateMovement(route, active.Buyer, location, facing) : null;
+        visit = active with { Location = location, Destination = destination, Stage = stage, Movement = movement, Table = table };
+        active.Buyer.controller = movement;
+        active.Buyer.speed = 4;
+        if (movement is null)
+            active.Buyer.faceDirection(facing);
+    }
+
+    private static void WarpBuyer(NPC buyer, GameLocation location, Point destination)
+    {
+        Game1.warpCharacter(buyer, location, destination.ToVector2());
+        buyer.setTileLocation(destination.ToVector2());
+    }
+
+    private static PathFindController CreateMovement(Stack<Point> path, NPC buyer, GameLocation location, int facing)
+    {
+        // A zero endpoint keeps the game from skipping the walk when nobody is present.
+        return new PathFindController(path, location, buyer, Point.Zero)
         {
             finalFacingDirection = facing,
             nonDestructivePathing = true
@@ -183,15 +259,19 @@ internal sealed class MarketRetail
 
     private void SellAtCounter(Visit active)
     {
-        Furniture table = active.Table;
+        if (active.Table is not Furniture table || !CounterTiles(table).Contains(active.Destination))
+            return;
         var item = table.heldObject.Value;
-        if (!IsOpen(table) || !CounterTiles(table).Contains(active.Counter) || !MarketStock.CanSell(item))
+        bool open = active.Shop is GameLocation shop
+            ? ProduceShop.GetInterior(active.Farm) == shop && ProduceShop.IsOpen(shop)
+            : IsOpen(table);
+        if (!open || !MarketStock.CanSell(item))
             return;
 
         int price = MarketPrice.GetSalePrice(item!);
         var sale = new MarketLedger.Sale(Game1.year, Game1.seasonIndex, Game1.dayOfMonth, active.Buyer.Name,
             item!.QualifiedItemId, item.DisplayName, item.Quality, price);
-        if (MarketStock.TakeForSale(active.Farm, table) is null)
+        if (MarketStock.TakeForSale(active.Location, table) is null)
             return;
 
         Game1.MasterPlayer.Money += price;
@@ -212,7 +292,7 @@ internal sealed class MarketRetail
         buyer.ignoreScheduleToday = false;
         if (buyer.controller == active.Movement)
             buyer.controller = null;
-        if (buyer.currentLocation != active.Farm)
+        if (buyer.currentLocation != active.Location)
             return;
 
         buyer.Halt();
@@ -221,12 +301,12 @@ internal sealed class MarketRetail
         buyer.faceDirection(active.OriginFacing);
     }
 
-    private static Dictionary<Point, Furniture> GetCounters(Farm farm)
+    private static Dictionary<Point, Furniture> GetCounters(GameLocation location)
     {
         var counters = new Dictionary<Point, Furniture>();
-        foreach (Furniture table in farm.furniture)
+        foreach (Furniture table in location.furniture)
         {
-            if (!IsOpen(table) || !MarketStock.CanSell(table.heldObject.Value))
+            if (!table.IsTable() || (location is Farm && !IsOpen(table)) || !MarketStock.CanSell(table.heldObject.Value))
                 continue;
             foreach (Point tile in CounterTiles(table))
                 counters.TryAdd(tile, table);
@@ -261,21 +341,21 @@ internal sealed class MarketRetail
         return counter.Y < origin.Y ? 2 : 0;
     }
 
-    private static bool IsWalkable(Farm farm, Point tile)
+    private static bool IsWalkable(GameLocation location, Point tile)
     {
-        return farm.isTileOnMap(tile) && !farm.isOpenWater(tile.X, tile.Y)
-            && farm.doesTileHaveProperty(tile.X, tile.Y, "NPCBarrier", "Back") is null
-            && !farm.IsTileBlockedBy(tile.ToVector2(), CollisionMask.All & ~CollisionMask.Farmers, CollisionMask.All);
+        return location.isTileOnMap(tile) && !location.isOpenWater(tile.X, tile.Y)
+            && location.doesTileHaveProperty(tile.X, tile.Y, "NPCBarrier", "Back") is null
+            && !location.IsTileBlockedBy(tile.ToVector2(), CollisionMask.All & ~CollisionMask.Farmers, CollisionMask.All);
     }
 
-    private static Stack<Point>? FindRoute(Farm farm, Point start, IEnumerable<Point> destinations, out Point destination)
+    private static Stack<Point>? FindRoute(GameLocation location, Point start, IEnumerable<Point> destinations, out Point destination)
     {
-        HashSet<Point> targets = destinations.Where(tile => IsWalkable(farm, tile)).ToHashSet();
+        var exits = location.warps.Select(warp => new Point(warp.X, warp.Y)).ToHashSet();
+        HashSet<Point> targets = destinations.Where(tile => !exits.Contains(tile) && IsWalkable(location, tile)).ToHashSet();
         destination = default;
         if (targets.Count == 0)
             return null;
 
-        var exits = farm.warps.Select(warp => new Point(warp.X, warp.Y)).ToHashSet();
         var previous = new Dictionary<Point, Point> { [start] = start };
         var visited = new HashSet<Point> { start };
         var queue = new Queue<Point>();
@@ -293,7 +373,7 @@ internal sealed class MarketRetail
             foreach (Point step in Steps)
             {
                 Point next = tile + step;
-                if (visited.Add(next) && !exits.Contains(next) && IsWalkable(farm, next))
+                if (visited.Add(next) && !exits.Contains(next) && IsWalkable(location, next))
                 {
                     previous[next] = tile;
                     queue.Enqueue(next);

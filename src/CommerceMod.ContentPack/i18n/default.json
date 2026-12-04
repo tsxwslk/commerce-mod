@@ -1,4 +1,6 @@
 {
+  "produce-shop-name": "Produce Shop",
+  "produce-shop-description": "A small shop with three displays and a restock chest. Leave the entrance clear for customers when building on the north side of Market Street.",
   "farm-description": "Commerce Farm_A large farm with open land and a northeast market linked by two bridges.",
   "market-stall-name": "Market Stall",
   "starter-stall-title": "Your first market stall",
