@@ -14,7 +14,11 @@ internal sealed class MarketLedger
     private readonly ITranslationHelper translation;
 
     internal sealed record Sale(int Year, int Season, int Day, string Buyer, string ItemId, string ItemName, int Quality, int Price);
-    internal sealed record Day(int TotalDays, List<string> Visitors, List<Sale> Sales, int? LastArrivalMinute = null);
+    internal sealed record OrderDelivery(string ItemId, int Quantity, int Reward);
+    internal sealed record Day(int TotalDays, List<string> Visitors, List<Sale> Sales, int? LastArrivalMinute = null)
+    {
+        public List<OrderDelivery> OrderDeliveries { get; init; } = new();
+    }
     private sealed record Ledger(List<Day> Days, Sale? LastSale);
 
     internal MarketLedger(ITranslationHelper translation) => this.translation = translation;
@@ -37,6 +41,14 @@ internal sealed class MarketLedger
         Write(farm, ledger with { LastSale = sale }, day);
     }
 
+    internal void RecordOrderDelivery(Farm farm, OrderDelivery delivery)
+    {
+        Ledger ledger = Read(farm);
+        Day day = GetDay(ledger, Game1.Date.TotalDays);
+        day.OrderDeliveries.Add(delivery);
+        Write(farm, ledger, day);
+    }
+
     internal string GetLastSaleText() => Read(Game1.getFarm()).LastSale is Sale sale
         ? FormatSale(sale)
         : translation.Get("market-retail.no-sales");
@@ -50,17 +62,23 @@ internal sealed class MarketLedger
             date.TotalDays--;
 
         Day day = GetDay(Read(Game1.getFarm()), date.TotalDays);
+        string dateLabel = Utility.getDateStringFor(date.DayOfMonth, date.SeasonIndex, date.Year);
         var pages = new List<string>
         {
             translation.Get("market-ledger.summary", new
             {
-                date = Utility.getDateStringFor(date.DayOfMonth, date.SeasonIndex, date.Year),
+                date = dateLabel,
                 visitors = day.Visitors.Count,
                 sales = day.Sales.Count,
-                revenue = day.Sales.Sum(sale => (long)sale.Price)
+                retailRevenue = day.Sales.Sum(sale => (long)sale.Price),
+                orderRevenue = day.OrderDeliveries.Sum(delivery => (long)delivery.Reward)
             })
         };
         pages.AddRange(day.Sales.Select(FormatSale));
+        pages.AddRange(day.OrderDeliveries.Select(delivery => translation.Get("market-ledger.gus-delivery", new
+        {
+            date = dateLabel, item = GusOrder.GetItemName(delivery.ItemId), delivery.Quantity, delivery.Reward
+        }).ToString()));
         return pages;
     }
 

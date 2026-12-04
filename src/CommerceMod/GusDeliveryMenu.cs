@@ -18,12 +18,12 @@ internal sealed class GusDeliveryMenu : QuestContainerMenu
     private readonly string itemName;
 
     internal GusDeliveryMenu(GusOrder.Order order, ITranslationHelper translation)
-        : base(new Item[FridgeSlots], rows: FridgeRows, highlight_method: item => item?.QualifiedItemId == order.ItemId)
+        : base(new Item[FridgeSlots], rows: FridgeRows, highlight_method: order.Accepts)
     {
         this.order = order;
         this.translation = translation;
-        itemName = ItemRegistry.GetDataOrErrorItem(order.ItemId).DisplayName;
-        stackCapacityCheck = item => item.QualifiedItemId == order.ItemId ? GusOrder.Quantity - Deposited : 0;
+        itemName = GusOrder.GetItemName(order.ItemId);
+        stackCapacityCheck = item => order.Accepts(item) ? order.Quantity - Deposited : 0;
 
         int columns = FridgeSlots / FridgeRows;
         for (int column = 0; column < columns; column++)
@@ -44,7 +44,7 @@ internal sealed class GusDeliveryMenu : QuestContainerMenu
     {
         b.Draw(Game1.staminaRect, new Rectangle(0, 0, Game1.uiViewport.Width, Game1.uiViewport.Height), Color.Black * 0.65f);
         drawTextureBox(b, xPositionOnScreen, yPositionOnScreen, width, height, Color.White);
-        string label = translation.Get("gus-order.fridge-progress", new { item = itemName, count = Deposited, GusOrder.Quantity });
+        string label = translation.Get("gus-order.fridge-progress", new { item = itemName, count = Deposited, order.Quantity });
         SpriteText.drawStringHorizontallyCenteredAt(b, label, xPositionOnScreen + width / 2, yPositionOnScreen + 22);
         ItemsToGrabMenu.draw(b);
         inventory.draw(b);
@@ -79,7 +79,7 @@ internal sealed class GusDeliveryMenu : QuestContainerMenu
     protected override void cleanupBeforeExit()
     {
         int count = Deposited;
-        if (count == GusOrder.Quantity && GusOrder.TryCompleteDelivery(order))
+        if (count == order.Quantity && GusOrder.TryCompleteDelivery(order))
         {
             ClearDeposits();
             Game1.playSound("coin");
@@ -88,7 +88,7 @@ internal sealed class GusDeliveryMenu : QuestContainerMenu
         else if (count > 0)
         {
             ReturnItems();
-            Game1.showGlobalMessage(translation.Get("gus-order.delivery-returned"));
+            Game1.showGlobalMessage(translation.Get(count == order.Quantity ? "gus-order.delivery-unavailable" : "gus-order.delivery-returned"));
         }
         base.cleanupBeforeExit();
     }

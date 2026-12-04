@@ -16,9 +16,10 @@ public sealed class ModEntry : Mod
         TreeDrawPatch.Apply(ModManifest.UniqueID, Monitor);
         MapControlsConfig config = MapControlsConfig.Load(helper);
 
-        var services = new CommerceServices(helper.Translation, new MarketRetail(helper));
+        var retail = new MarketRetail(helper);
+        var services = new CommerceServices(helper.Translation, retail);
         new MarketStock(helper, Monitor).Register(ModManifest.UniqueID);
-        GusOrder.Register(helper, ModManifest.UniqueID);
+        GusOrder.Register(helper, ModManifest.UniqueID, retail.Ledger);
         helper.Events.GameLoop.SaveLoaded += (_, _) => FarmhouseLayout.UpdateExistingSave(Monitor);
         helper.Events.GameLoop.DayStarted += (_, _) => FarmhouseLayout.FurnishStarterHouse();
         helper.Events.GameLoop.DayStarted += InitializeTileIndicators;

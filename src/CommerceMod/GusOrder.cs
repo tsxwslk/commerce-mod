@@ -1,3 +1,5 @@
+using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json;
 using HarmonyLib;
@@ -11,26 +13,47 @@ namespace CommerceMod;
 internal static class GusOrder
 {
     private const string MailId = "tsxwslk.CommerceMod_GusStarterOrder";
-    private const string OrderKey = "tsxwslk.CommerceMod/GusStarterOrder";
+    private const string StarterOrderKey = "tsxwslk.CommerceMod/GusStarterOrder";
+    private const string WeeklyOrderKey = "tsxwslk.CommerceMod/GusWeeklyOrder";
     private const string FridgeId = "GusFridge";
-    private const int DeliveryDays = 7;
+    private const string Egg = "(O)176";
+    private const string Milk = "(O)184";
+    private const int DaysPerWeek = 7;
+    private const int StarterQuantity = 5;
     private static bool openingVanillaFridge;
     private static ITranslationHelper translation = null!;
-    internal const int Quantity = 5;
+    private static MarketLedger ledger = null!;
 
-    internal sealed record Offer(string ItemId, int Reward);
-    internal sealed record Order(string ItemId, int Reward, int DueDay, bool Delivered)
+    internal sealed record Offer(string ItemId, int Reward, int Quantity = StarterQuantity, int? WeekStartDay = null)
     {
-        internal bool IsExpired => !Delivered && Game1.Date.TotalDays > DueDay;
+        internal int DueDay => WeekStartDay is int start ? start + DaysPerWeek - 1 : Game1.Date.TotalDays + DaysPerWeek;
     }
 
-    internal static void Register(IModHelper helper, string modId)
+    internal sealed record Order(string ItemId, int Reward, int DueDay, bool Delivered,
+        int Quantity = StarterQuantity, int? DeliveredDay = null, int? WeekStartDay = null)
+    {
+        internal bool IsExpired => !Delivered && Game1.Date.TotalDays > DueDay;
+
+        internal bool Accepts(Item? item) => item is not null && MatchesItemId(ItemId, item.QualifiedItemId);
+    }
+
+    internal sealed record WeeklyOrders(Order? Current = null, Order? LastReceipt = null);
+
+    internal static void Register(IModHelper helper, string modId, MarketLedger marketLedger)
     {
         translation = helper.Translation;
+        ledger = marketLedger;
         helper.Events.GameLoop.SaveLoaded += (_, _) =>
         {
-            if (MarketStock.IsCommerceFarmHost() && Game1.player.experiencePoints[Farmer.farmingSkill] > 0)
+            if (!MarketStock.IsCommerceFarmHost())
+                return;
+
+            if (Game1.player.experiencePoints[Farmer.farmingSkill] > 0)
                 SendInvitation(tomorrow: false);
+
+            // Older receipts did not record a delivery date. Start their weekly cycle from this load.
+            if (GetStarterOrder() is { Delivered: true, DeliveredDay: null } starter)
+                Game1.getFarm().modData[StarterOrderKey] = JsonSerializer.Serialize(starter with { DeliveredDay = Game1.Date.TotalDays });
         };
 
         var harmony = new Harmony(modId);
@@ -69,14 +92,18 @@ internal static class GusOrder
 
     internal static bool HasInvitation() => MarketStock.IsCommerceFarmHost() && Game1.player.mailReceived.Contains(MailId);
 
-    internal static Order? GetOrder()
+    internal static Order? GetStarterOrder() => Read<Order>(StarterOrderKey);
+
+    internal static WeeklyOrders GetWeeklyOrders() => Read<WeeklyOrders>(WeeklyOrderKey) ?? new WeeklyOrders();
+
+    private static T? Read<T>(string key) where T : class
     {
-        if (!MarketStock.IsCommerceFarmHost() || !Game1.getFarm().modData.TryGetValue(OrderKey, out string? data))
+        if (!MarketStock.IsCommerceFarmHost() || !Game1.getFarm().modData.TryGetValue(key, out string? data))
             return null;
 
         try
         {
-            return JsonSerializer.Deserialize<Order>(data);
+            return JsonSerializer.Deserialize<T>(data);
         }
         catch (JsonException)
         {
@@ -84,24 +111,92 @@ internal static class GusOrder
         }
     }
 
-    internal static Offer GetOffer() => Game1.season switch
+    internal static Offer? GetOffer()
     {
-        Season.Summer => new Offer("(O)256", 330),
-        Season.Fall => new Offer("(O)272", 335),
-        _ => new Offer("(O)24", 190)
+        Order? starter = GetStarterOrder();
+        if (starter is not { Delivered: true })
+        {
+            if (starter is { IsExpired: false } || !HasInvitation())
+                return null;
+
+            return Game1.season switch
+            {
+                Season.Summer => new Offer("(O)256", 330),
+                Season.Fall => new Offer("(O)272", 335),
+                _ => new Offer("(O)24", 190)
+            };
+        }
+
+        int week = GetWeekStart(Game1.Date.TotalDays);
+        int firstWeek = GetFirstWeeklyDay(starter);
+        WeeklyOrders weekly = GetWeeklyOrders();
+        if (week < firstWeek || weekly.Current?.WeekStartDay >= week)
+            return null;
+
+        int rotation = (week - firstWeek) / DaysPerWeek % 3;
+        if (rotation == 1 && HasAnimalProducing(Egg))
+            return new Offer(Egg, 330, Quantity: 6, WeekStartDay: week);
+        if (rotation == 2 && HasAnimalProducing(Milk))
+            return new Offer(Milk, 560, Quantity: 4, WeekStartDay: week);
+
+        (string itemId, int unitPrice) = Game1.season switch
+        {
+            Season.Summer => ("(O)256", 66),
+            Season.Fall => ("(O)272", 67),
+            Season.Winter => ("(O)Powdermelon", 66),
+            _ => ("(O)24", 40)
+        };
+        const int quantity = 8;
+        return new Offer(itemId, unitPrice * quantity, quantity, week);
+    }
+
+    internal static int GetNextWeeklyDay(Order starter) =>
+        Math.Max(GetFirstWeeklyDay(starter), GetWeekStart(Game1.Date.TotalDays) + DaysPerWeek);
+
+    private static int GetFirstWeeklyDay(Order starter) => GetWeekStart(starter.DeliveredDay ?? Game1.Date.TotalDays) + DaysPerWeek;
+
+    private static int GetWeekStart(int day) => day - day % DaysPerWeek;
+
+    private static bool HasAnimalProducing(string itemId)
+    {
+        Farm farm = Game1.getFarm();
+        IEnumerable<FarmAnimal> animals = farm.Animals.Values.Concat(farm.buildings
+            .Select(building => building.GetIndoors()).OfType<AnimalHouse>().SelectMany(house => house.Animals.Values));
+        return animals.Any(animal => animal.GetAnimalData()?.ProduceItemIds?.Any(produce =>
+            MatchesItemId(itemId, ItemRegistry.QualifyItemId(produce.ItemId))) == true);
+    }
+
+    private static bool MatchesItemId(string expected, string? actual) => expected == actual || expected switch
+    {
+        Egg => actual is "(O)174" or "(O)180" or "(O)182",
+        Milk => actual == "(O)186",
+        _ => false
     };
+
+    internal static string GetItemName(string itemId) => itemId == Egg
+        ? translation.Get("gus-order.chicken-eggs").ToString()
+        : ItemRegistry.GetDataOrErrorItem(itemId).DisplayName;
 
     internal static bool TryAccept(Offer offer)
     {
-        if (!HasInvitation() || GetOrder() is { IsExpired: false } || offer != GetOffer())
+        if (offer != GetOffer())
             return false;
 
-        Game1.getFarm().modData[OrderKey] = JsonSerializer.Serialize(
-            new Order(offer.ItemId, offer.Reward, Game1.Date.TotalDays + DeliveryDays, Delivered: false));
+        var order = new Order(offer.ItemId, offer.Reward, offer.DueDay, Delivered: false, offer.Quantity, WeekStartDay: offer.WeekStartDay);
+        var data = Game1.getFarm().modData;
+        if (offer.WeekStartDay is null)
+            data[StarterOrderKey] = JsonSerializer.Serialize(order);
+        else
+            data[WeeklyOrderKey] = JsonSerializer.Serialize(GetWeeklyOrders() with { Current = order });
         return true;
     }
 
-    private static Order? GetActiveOrder() => GetOrder() is { IsExpired: false, Delivered: false } order ? order : null;
+    private static Order? GetActiveOrder()
+    {
+        Order? starter = GetStarterOrder();
+        Order? order = starter is { Delivered: true } ? GetWeeklyOrders().Current : starter;
+        return order is { IsExpired: false, Delivered: false } ? order : null;
+    }
 
     private static bool IsFridgeAction(GameLocation location, string[]? action, Farmer player) =>
         location.Name == "Saloon" && action is { Length: >= 2 }
@@ -159,8 +254,15 @@ internal static class GusOrder
         if (GetActiveOrder() != order || Game1.currentLocation?.Name != "Saloon")
             return false;
 
-        Game1.getFarm().modData[OrderKey] = JsonSerializer.Serialize(order with { Delivered = true });
+        Farm farm = Game1.getFarm();
+        Order receipt = order with { Delivered = true, DeliveredDay = Game1.Date.TotalDays };
+        if (order.WeekStartDay is null)
+            farm.modData[StarterOrderKey] = JsonSerializer.Serialize(receipt);
+        else
+            farm.modData[WeeklyOrderKey] = JsonSerializer.Serialize(new WeeklyOrders(receipt, receipt));
+
         Game1.player.Money += order.Reward;
+        ledger.RecordOrderDelivery(farm, new MarketLedger.OrderDelivery(order.ItemId, order.Quantity, order.Reward));
         return true;
     }
 }
