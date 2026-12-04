@@ -18,7 +18,6 @@ internal sealed class CommerceServices
 {
     private const int EnchantmentPrice = 5000;
     private const int VillagersPerPage = 6;
-    private const int MarketQuotesPerPage = 4;
     private readonly ITranslationHelper translation;
     private readonly MarketRetail marketRetail;
 
@@ -67,49 +66,44 @@ internal sealed class CommerceServices
                 OpenMarket();
             }, open ? new Color(166, 222, 155) : new Color(244, 170, 159)));
         }
-        options.Add(Option("market-prices", () => OpenMarketPrices(0)));
+        options.Add(Option("market-prices", OpenMarketPrices));
         options.Add(Option("market-receipt", () => ShowDialogue(new List<string> { marketRetail.Ledger.GetLastSaleText() })));
         options.Add(Option("market-ledger", OpenMarketLedger));
         ShowMenu("market-retail", Open, options.ToArray());
     }
 
-    private void OpenMarketPrices(int page)
+    private void OpenMarketPrices()
     {
-        var quotes = Game1.player.Items.OfType<Object>()
+        var cards = Game1.player.Items.OfType<Object>()
             .Concat(MarketStock.GetStockForQuotes(Game1.getFarm()))
             .Where(MarketStock.CanDisplay)
-            .Select(item => new { Name = item.DisplayName, item.QualifiedItemId, item.Quality, Quote = MarketPrice.GetQuote(item) })
-            .Distinct()
-            .OrderByDescending(entry => entry.Quote.Percent)
-            .ThenBy(entry => entry.Name, StringComparer.CurrentCulture)
-            .ThenBy(entry => entry.Quality)
+            .GroupBy(item => item.QualifiedItemId)
+            .Select(items =>
+            {
+                Object icon = items.First();
+                int percent = MarketPrice.GetPercent(items.Key);
+                var qualities = items.GroupBy(item => item.Quality).OrderBy(group => group.Key)
+                    .Select(quality =>
+                    {
+                        int[] prices = quality.Select(MarketStock.GetPrice).ToArray();
+                        int minimum = prices.Min();
+                        int maximum = prices.Max();
+                        return new MarketPricesMenu.QualityPrices(quality.Key,
+                            FormatPriceRange(minimum, maximum),
+                            FormatPriceRange(MarketPrice.GetSalePrice(minimum, percent), MarketPrice.GetSalePrice(maximum, percent)));
+                    }).ToArray();
+                string names = string.Join('\n', items.Select(item => item.DisplayName).Distinct());
+                return new MarketPricesMenu.Card((Object)icon.getOne(), names, percent - 100, qualities);
+            })
+            .OrderByDescending(card => card.Change)
+            .ThenBy(card => card.Names, StringComparer.CurrentCulture)
             .ToArray();
 
-        string title = Text("market-prices");
-        if (quotes.Length == 0)
-        {
-            ShowDetailedMenu(title, translation.Get("market-prices.empty"), OpenMarket);
-            return;
-        }
-
-        int pages = (quotes.Length + MarketQuotesPerPage - 1) / MarketQuotesPerPage;
-        page = Math.Clamp(page, 0, pages - 1);
-        var rows = quotes.Skip(page * MarketQuotesPerPage).Take(MarketQuotesPerPage)
-            .Select(entry => translation.Get("market-prices.row", new
-            {
-                item = entry.Name,
-                quality = translation.Get($"market-retail.quality-{entry.Quality}").ToString(),
-                entry.Quote.BasePrice, entry.Quote.SalePrice, entry.Quote.Percent
-            }).ToString());
-
-        var options = new List<CommerceServicesMenu.Option>();
-        if (page > 0)
-            options.Add(Option("previous-page", () => OpenMarketPrices(page - 1)));
-        if (page + 1 < pages)
-            options.Add(Option("next-page", () => OpenMarketPrices(page + 1)));
-        string description = string.Join("^", rows);
-        ShowDetailedMenu(title, description, OpenMarket, options.ToArray());
+        Game1.activeClickableMenu = new MarketPricesMenu(cards, translation, OpenMarket);
+        Game1.playSound("bigSelect");
     }
+
+    private static string FormatPriceRange(int minimum, int maximum) => minimum == maximum ? $"{minimum}" : $"{minimum}–{maximum}";
 
     private void OpenMarketLedger()
     {
@@ -140,7 +134,7 @@ internal sealed class CommerceServices
                 due = Utility.getDateStringFor(due.DayOfMonth, due.SeasonIndex, due.Year),
                 held = Game1.player.Items.CountId(order.ItemId)
             });
-            ShowDetailedMenu(title, description, Open, Option("order-deliver", DeliverGusOrder));
+            ShowDetailedMenu(title, description, Open);
             return;
         }
 
@@ -163,16 +157,6 @@ internal sealed class CommerceServices
                 Game1.showGlobalMessage(translation.Get("gus-order.accepted"));
             OpenGusOrder();
         }));
-    }
-
-    private void DeliverGusOrder()
-    {
-        GusOrder.DeliveryResult result = GusOrder.Deliver();
-        if (result == GusOrder.DeliveryResult.Delivered)
-            Game1.playSound("coin");
-        else
-            Game1.showGlobalMessage(translation.Get($"gus-order.delivery-{result}"));
-        OpenGusOrder();
     }
 
     private void OpenBoards()

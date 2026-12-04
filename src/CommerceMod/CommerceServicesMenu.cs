@@ -13,9 +13,9 @@ internal sealed class CommerceServicesMenu : IClickableMenu
 {
     private const int Columns = 2;
     private const int Gap = 10;
-    private const int Margin = 20;
-    private const int Header = 62;
-    private const int ButtonHeight = 56;
+    private const int Margin = 28;
+    private const int Header = 68;
+    private const int ButtonHeight = 64;
 
     internal sealed record Option(string Label, Action Select, Color? Tint = null);
 
@@ -71,7 +71,7 @@ internal sealed class CommerceServicesMenu : IClickableMenu
                 fill = tint.HasValue ? Color.Lerp(fill, highlight, 0.35f) : highlight;
             }
             drawTextureBox(b, Game1.menuTexture, new Rectangle(0, 256, 60, 60), box.X, box.Y, box.Width, box.Height, fill, 0.55f, drawShadow: false);
-            SpriteText.drawStringHorizontallyCenteredAt(b, button.name, box.Center.X, box.Y + 13);
+            SpriteText.drawStringHorizontallyCenteredAt(b, button.name, box.Center.X, box.Y + 17);
         }
 
         upperRightCloseButton.draw(b);
@@ -116,7 +116,7 @@ internal sealed class CommerceServicesMenu : IClickableMenu
 
     private void PositionButtons()
     {
-        width = Math.Max(240, Math.Min(760, Game1.uiViewport.Width - 2 * Margin));
+        width = Math.Max(240, Math.Min(960, Game1.uiViewport.Width - 2 * Margin));
         int contentOffset = Header;
         if (description is not null)
             contentOffset += SpriteText.getHeightOfString(description, width - 2 * Margin) + Gap;

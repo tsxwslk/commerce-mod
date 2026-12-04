@@ -28,10 +28,10 @@ public sealed class ModEntry : Mod
 
     private void HandleShortcuts(MapControlsConfig config, CommerceServices services)
     {
-        if (Game1.activeClickableMenu is CommerceServicesMenu menu && config.CommerceServices.JustPressed())
+        if (Game1.activeClickableMenu is (CommerceServicesMenu or MarketPricesMenu) && config.CommerceServices.JustPressed())
         {
             Helper.Input.SuppressActiveKeybinds(config.CommerceServices);
-            menu.exitThisMenu();
+            Game1.activeClickableMenu.exitThisMenu();
             return;
         }
 

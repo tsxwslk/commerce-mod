@@ -188,7 +188,7 @@ internal sealed class MarketRetail
         if (!IsOpen(table) || !CounterTiles(table).Contains(active.Counter) || !MarketStock.CanSell(item))
             return;
 
-        int price = MarketPrice.GetQuote(item!).SalePrice;
+        int price = MarketPrice.GetSalePrice(item!);
         var sale = new MarketLedger.Sale(Game1.year, Game1.seasonIndex, Game1.dayOfMonth, active.Buyer.Name,
             item!.QualifiedItemId, item.DisplayName, item.Quality, price);
         if (MarketStock.TakeForSale(active.Farm, table) is null)

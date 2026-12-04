@@ -1,8 +1,10 @@
+using System.Linq;
 using System.Text.Json;
 using HarmonyLib;
 using StardewModdingAPI;
 using StardewValley;
 using StardewValley.Characters;
+using xTile.Dimensions;
 
 namespace CommerceMod;
 
@@ -10,7 +12,10 @@ internal static class GusOrder
 {
     private const string MailId = "tsxwslk.CommerceMod_GusStarterOrder";
     private const string OrderKey = "tsxwslk.CommerceMod/GusStarterOrder";
+    private const string FridgeId = "GusFridge";
     private const int DeliveryDays = 7;
+    private static bool openingVanillaFridge;
+    private static ITranslationHelper translation = null!;
     internal const int Quantity = 5;
 
     internal sealed record Offer(string ItemId, int Reward);
@@ -19,19 +24,25 @@ internal static class GusOrder
         internal bool IsExpired => !Delivered && Game1.Date.TotalDays > DueDay;
     }
 
-    internal enum DeliveryResult { Unavailable, VisitGus, MissingItems, Delivered }
-
     internal static void Register(IModHelper helper, string modId)
     {
+        translation = helper.Translation;
         helper.Events.GameLoop.SaveLoaded += (_, _) =>
         {
             if (MarketStock.IsCommerceFarmHost() && Game1.player.experiencePoints[Farmer.farmingSkill] > 0)
                 SendInvitation(tomorrow: false);
         };
 
-        new Harmony(modId).Patch(AccessTools.Method(typeof(Crop), nameof(Crop.harvest)),
+        var harmony = new Harmony(modId);
+        harmony.Patch(AccessTools.Method(typeof(Crop), nameof(Crop.harvest)),
             prefix: new HarmonyMethod(typeof(GusOrder), nameof(BeforeHarvest)),
             postfix: new HarmonyMethod(typeof(GusOrder), nameof(AfterHarvest)));
+
+        helper.Events.Display.MenuChanged += (_, e) => (e.OldMenu as GusDeliveryMenu)?.ReturnItems();
+        harmony.Patch(AccessTools.Method(typeof(GameLocation), nameof(GameLocation.ShouldIgnoreAction)),
+            postfix: new HarmonyMethod(typeof(GusOrder), nameof(EnableFridgeAction)));
+        harmony.Patch(AccessTools.Method(typeof(GameLocation), nameof(GameLocation.performAction), new[] { typeof(string[]), typeof(Farmer), typeof(Location) }),
+            prefix: new HarmonyMethod(typeof(GusOrder), nameof(BeforeFridgeAction)));
     }
 
     private static void BeforeHarvest(Crop __instance, out int __state) => __state = __instance.dayOfCurrentPhase.Value;
@@ -90,32 +101,66 @@ internal static class GusOrder
         return true;
     }
 
-    internal static DeliveryResult Deliver()
+    private static Order? GetActiveOrder() => GetOrder() is { IsExpired: false, Delivered: false } order ? order : null;
+
+    private static bool IsFridgeAction(GameLocation location, string[]? action, Farmer player) =>
+        location.Name == "Saloon" && action is { Length: >= 2 }
+        && action[0] == "DropBox" && action[1] == FridgeId && player == Game1.player;
+
+    private static void EnableFridgeAction(GameLocation __instance, string[] action, Farmer who, ref bool __result)
     {
-        if (GetOrder() is not { IsExpired: false, Delivered: false } order)
-            return DeliveryResult.Unavailable;
-
-        if (!CanDeliverHere())
-            return DeliveryResult.VisitGus;
-
-        Farmer player = Game1.player;
-        if (player.Items.CountId(order.ItemId) < Quantity)
-            return DeliveryResult.MissingItems;
-
-        string receipt = JsonSerializer.Serialize(order with { Delivered = true });
-        player.Items.ReduceId(order.ItemId, Quantity);
-        player.Money += order.Reward;
-        Game1.getFarm().modData[OrderKey] = receipt;
-        return DeliveryResult.Delivered;
+        if (__result && !openingVanillaFridge && IsFridgeAction(__instance, action, who) && GetActiveOrder() is not null)
+            __result = false;
     }
 
-    private static bool CanDeliverHere()
+    private static bool BeforeFridgeAction(GameLocation __instance, string[] action, Farmer who, Location tileLocation, ref bool __result)
     {
-        if (Game1.currentLocation is not { Name: "Saloon" } saloon
-            || saloon.getCharacterFromName("Gus") is not { IsInvisible: false } gus || gus.isSleeping.Value)
+        if (openingVanillaFridge || !IsFridgeAction(__instance, action, who) || GetActiveOrder() is not Order order)
+            return true;
+
+        var vanillaOrder = who.team.specialOrders.FirstOrDefault(specialOrder => specialOrder.UsesDropBox(FridgeId));
+        if (vanillaOrder is null)
+        {
+            Game1.activeClickableMenu = new GusDeliveryMenu(order, translation);
+        }
+        else
+        {
+            __instance.createQuestionDialogue(translation.Get("gus-order.fridge-choice"), new[]
+            {
+                new Response("Commerce", translation.Get("services.merchant-orders")),
+                new Response("Vanilla", vanillaOrder.GetName()),
+                new Response("Cancel", translation.Get("gus-order.fridge-cancel"))
+            }, (_, response) =>
+            {
+                if (response == "Commerce" && GetActiveOrder() == order)
+                    Game1.activeClickableMenu = new GusDeliveryMenu(order, translation);
+                else if (response == "Vanilla")
+                {
+                    // Re-enter the game's action so the special order uses its own items and mutex.
+                    openingVanillaFridge = true;
+                    try
+                    {
+                        __instance.performAction(action, who, tileLocation);
+                    }
+                    finally
+                    {
+                        openingVanillaFridge = false;
+                    }
+                }
+            });
+        }
+
+        __result = true;
+        return false;
+    }
+
+    internal static bool TryCompleteDelivery(Order order)
+    {
+        if (GetActiveOrder() != order || Game1.currentLocation?.Name != "Saloon")
             return false;
 
-        var distance = Game1.player.TilePoint - gus.TilePoint;
-        return System.Math.Abs(distance.X) + System.Math.Abs(distance.Y) <= 3;
+        Game1.getFarm().modData[OrderKey] = JsonSerializer.Serialize(order with { Delivered = true });
+        Game1.player.Money += order.Reward;
+        return true;
     }
 }
