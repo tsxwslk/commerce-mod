@@ -31,7 +31,7 @@ internal sealed class CommerceServices
         {
             if (location != Game1.getFarm() || !who.IsLocalPlayer || !MarketStock.IsCommerceFarmHost())
                 return false;
-            commerceBoard.Open(OpenGusOrder);
+            commerceBoard.Open();
             return true;
         });
     }
@@ -165,73 +165,11 @@ internal sealed class CommerceServices
         ShowDetailedMenu(title, string.Join(separator, lines.Skip(page * pageSize).Take(pageSize)), back, options.ToArray());
     }
 
-    private void OpenGusOrder(Action back)
-    {
-        string title = Text("gus-board-entry");
-        GusOrder.Order? starter = GusOrder.GetStarterOrder();
-        GusOrder.Order? order = starter;
-        var options = new List<CommerceServicesMenu.Option>();
-
-        if (starter is { Delivered: true })
-        {
-            title = translation.Get("gus-order.weekly-title");
-            GusOrder.WeeklyOrders weekly = GusOrder.GetWeeklyOrders();
-            order = weekly.Current;
-            GusOrder.Order receipt = weekly.LastReceipt ?? starter;
-            string receiptTitle = translation.Get("services.completed-entry", new { title = Text("order-receipt") });
-            options.Add(new CommerceServicesMenu.Option(Text("order-receipt"), () => ShowDetailedMenu(receiptTitle, translation.Get("gus-order.receipt", new
-            {
-                item = GusOrder.GetItemName(receipt.ItemId), receipt.Quantity, receipt.Reward
-            }), () => OpenGusOrder(back)), Completed: true));
-        }
-
-        if (order is { IsExpired: false, Delivered: false })
-        {
-            string description = translation.Get("gus-order.active", new
-            {
-                item = GusOrder.GetItemName(order.ItemId), order.Quantity, order.Reward,
-                due = FormatDate(order.DueDay),
-                held = Game1.player.Items.Where(order.Accepts).Sum(item => item.Stack)
-            });
-            ShowDetailedMenu(title, description, back, options.ToArray());
-            return;
-        }
-
-        if (GusOrder.GetOffer() is not GusOrder.Offer offer)
-        {
-            string status = starter is { Delivered: true }
-                ? translation.Get("gus-order.weekly-wait", new { date = FormatDate(GusOrder.GetNextWeeklyDay(starter)) })
-                : translation.Get("gus-order.locked");
-            ShowDetailedMenu(title, status, back, options.ToArray());
-            return;
-        }
-
-        string details = translation.Get(offer.WeekStartDay is null ? "gus-order.offer" : "gus-order.weekly-offer", new
-        {
-            item = GusOrder.GetItemName(offer.ItemId), offer.Quantity, offer.Reward, due = FormatDate(offer.DueDay)
-        });
-        if (order is { IsExpired: true })
-            details = translation.Get("gus-order.expired") + "^" + details;
-        options.Insert(0, Option("order-accept", () =>
-        {
-            if (GusOrder.TryAccept(offer))
-                Game1.showGlobalMessage(translation.Get("gus-order.accepted"));
-            OpenGusOrder(back);
-        }));
-        ShowDetailedMenu(title, details, back, options.ToArray());
-    }
-
-    private static string FormatDate(int days)
-    {
-        var date = new WorldDate { TotalDays = days };
-        return Utility.getDateStringFor(date.DayOfMonth, date.SeasonIndex, date.Year);
-    }
-
     private void OpenBoards()
     {
         var options = new List<CommerceServicesMenu.Option>();
         if (MarketStock.IsCommerceFarmHost())
-            options.Add(Option("commerce-board", () => commerceBoard.Open(OpenGusOrder, OpenBoards)));
+            options.Add(Option("commerce-board", () => commerceBoard.Open(OpenBoards)));
         options.Add(Option("daily", () =>
             {
                 Game1.RefreshQuestOfTheDay();

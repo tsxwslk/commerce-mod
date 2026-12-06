@@ -3,6 +3,7 @@
  <properties>
   <property name="AllowGrassSurviveInWinter" value="T"/>
   <property name="BusStopEntry" value="238 36"/>
+  <property name="CommerceBoardRoof" value="235 34"/>
   <property name="FarmHouseEntry" value="60 13"/>
   <property name="ForestEntry" value="41 142"/>
   <property name="Outdoors" value="T"/>

@@ -28,6 +28,7 @@ public sealed class ModEntry : Mod
         helper.Events.GameLoop.DayStarted += (_, _) => FarmhouseLayout.FurnishStarterHouse();
         helper.Events.GameLoop.DayStarted += InitializeTileIndicators;
         helper.Events.Input.ButtonsChanged += (_, _) => HandleShortcuts(config, services);
+        helper.Events.Display.RenderedWorld += (_, e) => CommerceBoard.DrawAvailableMarker(e.SpriteBatch);
         helper.Events.Display.MenuChanged += (_, e) => (e.OldMenu as FarmOverviewMenu)?.Dispose();
     }
 

@@ -16,6 +16,7 @@ internal sealed class CommerceServicesMenu : IClickableMenu
     private const int Margin = 28;
     private const int Header = 68;
     private const int ButtonHeight = 64;
+    private const int TabHeight = 48;
 
     internal sealed record Option(string Label, Action Select, Color? Tint = null, bool Completed = false);
 
@@ -27,13 +28,19 @@ internal sealed class CommerceServicesMenu : IClickableMenu
     private readonly Option[] options;
     private readonly Action? back;
     private readonly List<ClickableComponent> buttons = new();
+    private readonly Option[] tabs;
+    private readonly int selectedTab;
+    private readonly List<ClickableComponent> tabButtons = new();
 
-    public CommerceServicesMenu(string title, string backLabel, Action? back, Option[] options, string? description = null, Texture2D? portrait = null)
+    public CommerceServicesMenu(string title, string backLabel, Action? back, Option[] options, string? description = null,
+        Texture2D? portrait = null, Option[]? tabs = null, int selectedTab = 0)
     {
         this.title = title;
         this.description = description;
         this.portrait = portrait;
         this.back = back;
+        this.tabs = tabs ?? Array.Empty<Option>();
+        this.selectedTab = selectedTab;
         this.options = back is null ? options : new List<Option>(options) { new(backLabel, back) }.ToArray();
         for (int i = 0; i < this.options.Length; i++)
         {
@@ -42,14 +49,25 @@ internal sealed class CommerceServicesMenu : IClickableMenu
                 myID = i,
                 leftNeighborID = i % Columns == 0 ? -1 : i - 1,
                 rightNeighborID = i % Columns == 0 && i + 1 < this.options.Length ? i + 1 : -1,
-                upNeighborID = i >= Columns ? i - Columns : -1,
+                upNeighborID = i >= Columns ? i - Columns : this.tabs.Length > 0 ? this.options.Length + selectedTab : -1,
                 downNeighborID = i + Columns < this.options.Length ? i + Columns : -1
+            });
+        }
+        for (int i = 0; i < this.tabs.Length; i++)
+        {
+            tabButtons.Add(new ClickableComponent(Rectangle.Empty, this.tabs[i].Label)
+            {
+                myID = this.options.Length + i,
+                leftNeighborID = i > 0 ? this.options.Length + i - 1 : -1,
+                rightNeighborID = i + 1 < this.tabs.Length ? this.options.Length + i + 1 : -1,
+                downNeighborID = this.options.Length > 0 ? Math.Min(i, Math.Min(Columns, this.options.Length) - 1) : -1
             });
         }
 
         PositionButtons();
         initializeUpperRightCloseButton();
-        allClickableComponents = buttons;
+        allClickableComponents = new List<ClickableComponent>(buttons);
+        allClickableComponents.AddRange(tabButtons);
         Game1.mouseCursorTransparency = 1f;
         if (Game1.options.SnappyMenus)
             snapToDefaultClickableComponent();
@@ -62,11 +80,19 @@ internal sealed class CommerceServicesMenu : IClickableMenu
         SpriteText.drawStringHorizontallyCenteredAt(b, title, xPositionOnScreen + width / 2, yPositionOnScreen + 16);
         if (description is not null)
             SpriteText.drawString(b, description, xPositionOnScreen + width - Margin - descriptionWidth,
-                yPositionOnScreen + Header, width: descriptionWidth);
+                yPositionOnScreen + ContentStart, width: descriptionWidth);
         if (portrait is not null)
             b.Draw(portrait, portraitBounds, Color.White);
 
         Point cursor = Game1.getMousePosition(ui_scale: true);
+        for (int i = 0; i < tabButtons.Count; i++)
+        {
+            Rectangle box = tabButtons[i].bounds;
+            Color fill = i == selectedTab ? new Color(255, 219, 133)
+                : box.Contains(cursor) ? new Color(255, 238, 174) : Color.White;
+            drawTextureBox(b, Game1.menuTexture, new Rectangle(0, 256, 60, 60), box.X, box.Y, box.Width, box.Height, fill, 0.55f, drawShadow: false);
+            SpriteText.drawStringHorizontallyCenteredAt(b, tabButtons[i].name, box.Center.X, box.Y + 8);
+        }
         foreach (ClickableComponent button in buttons)
         {
             Rectangle box = button.bounds;
@@ -114,6 +140,14 @@ internal sealed class CommerceServicesMenu : IClickableMenu
 
     public override void receiveLeftClick(int x, int y, bool playSound = true)
     {
+        for (int i = 0; i < tabButtons.Count; i++)
+        {
+            if (!tabButtons[i].containsPoint(x, y))
+                continue;
+            if (i != selectedTab)
+                tabs[i].Select();
+            return;
+        }
         foreach (ClickableComponent button in buttons)
         {
             if (!button.containsPoint(x, y))
@@ -138,8 +172,9 @@ internal sealed class CommerceServicesMenu : IClickableMenu
 
     public override void snapToDefaultClickableComponent()
     {
-        currentlySnappedComponent = buttons[0];
-        snapCursorToCurrentSnappedComponent();
+        currentlySnappedComponent = tabButtons.Count > 0 ? tabButtons[selectedTab] : buttons.Count > 0 ? buttons[0] : null;
+        if (currentlySnappedComponent is not null)
+            snapCursorToCurrentSnappedComponent();
     }
 
     public override void gameWindowSizeChanged(Rectangle oldBounds, Rectangle newBounds)
@@ -147,6 +182,8 @@ internal sealed class CommerceServicesMenu : IClickableMenu
         PositionButtons();
         initializeUpperRightCloseButton();
     }
+
+    private int ContentStart => Header + (tabs.Length > 0 ? TabHeight + Gap : 0);
 
     private void PositionButtons()
     {
@@ -163,14 +200,21 @@ internal sealed class CommerceServicesMenu : IClickableMenu
             portraitWidth = (int)(portrait.Width * scale);
             portraitHeight = (int)(portrait.Height * scale);
         }
-        int contentOffset = Header;
+        int contentOffset = ContentStart;
         if (description is not null || portrait is not null)
             contentOffset += Math.Max(description is null ? 0 : SpriteText.getHeightOfString(description, descriptionWidth), portraitHeight) + Gap;
         height = contentOffset + Margin + (options.Length + Columns - 1) / Columns * (ButtonHeight + Gap) - Gap;
         xPositionOnScreen = (Game1.uiViewport.Width - width) / 2;
         yPositionOnScreen = (Game1.uiViewport.Height - height) / 2;
         portraitBounds = new Rectangle(xPositionOnScreen + Margin + (portraitColumn - portraitWidth) / 2,
-            yPositionOnScreen + Header, portraitWidth, portraitHeight);
+            yPositionOnScreen + ContentStart, portraitWidth, portraitHeight);
+        if (tabButtons.Count > 0)
+        {
+            int tabWidth = (contentWidth - (tabButtons.Count - 1) * Gap) / tabButtons.Count;
+            for (int i = 0; i < tabButtons.Count; i++)
+                tabButtons[i].bounds = new Rectangle(xPositionOnScreen + Margin + i * (tabWidth + Gap),
+                    yPositionOnScreen + Header, tabWidth, TabHeight);
+        }
         int buttonWidth = (width - 2 * Margin - Gap) / Columns;
 
         for (int i = 0; i < buttons.Count; i++)

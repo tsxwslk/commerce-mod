@@ -154,9 +154,11 @@ internal static class GusOrder
     }
 
     internal static int GetNextWeeklyDay(Order starter) =>
-        Math.Max(GetFirstWeeklyDay(starter), GetWeekStart(Game1.Date.TotalDays) + DaysPerWeek);
+        Math.Max(GetFirstWeeklyDay(starter), GetNextWeekStart(Game1.Date.TotalDays));
 
-    private static int GetFirstWeeklyDay(Order starter) => GetWeekStart(starter.DeliveredDay ?? Game1.Date.TotalDays) + DaysPerWeek;
+    internal static int GetNextWeekStart(int day) => GetWeekStart(day) + DaysPerWeek;
+
+    private static int GetFirstWeeklyDay(Order starter) => GetNextWeekStart(starter.DeliveredDay ?? Game1.Date.TotalDays);
 
     private static int GetWeekStart(int day) => day - day % DaysPerWeek;
 
@@ -214,7 +216,7 @@ internal static class GusOrder
         CommerceJournal.Track(JournalId, title, objective, objective);
     }
 
-    private static Order? GetActiveOrder()
+    internal static Order? GetActiveOrder()
     {
         Order? starter = GetStarterOrder();
         Order? order = starter is { Delivered: true } ? GetWeeklyOrders().Current : starter;
