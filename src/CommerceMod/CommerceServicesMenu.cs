@@ -18,7 +18,7 @@ internal sealed class CommerceServicesMenu : IClickableMenu
     private const int ButtonHeight = 64;
     private const int TabHeight = 48;
 
-    internal sealed record Option(string Label, Action Select, Color? Tint = null, bool Completed = false);
+    internal sealed record Option(string Label, Action Select, Color? Tint = null, bool Completed = false, string? Subtitle = null);
 
     private readonly string title;
     private readonly string? description;
@@ -114,11 +114,25 @@ internal sealed class CommerceServicesMenu : IClickableMenu
                 labelX += (size + spacing) / 2;
                 DrawCheckMark(b, labelX - textWidth / 2 - spacing - size, box.Center.Y - size / 2, size);
             }
-            SpriteText.drawStringHorizontallyCenteredAt(b, button.name, labelX, box.Y + 17);
+            if (option.Subtitle is string subtitle)
+            {
+                DrawOptionText(b, button.name, box, box.Y + 21, Game1.textColor);
+                DrawOptionText(b, subtitle, box, box.Y + 44, Game1.textColor * 0.8f);
+            }
+            else
+                SpriteText.drawStringHorizontallyCenteredAt(b, button.name, labelX, box.Y + 17);
         }
 
         upperRightCloseButton.draw(b);
         drawMouse(b);
+    }
+
+    private static void DrawOptionText(SpriteBatch batch, string text, Rectangle box, int y, Color color)
+    {
+        Vector2 size = Game1.smallFont.MeasureString(text);
+        float scale = Math.Min(1f, (box.Width - 20f) / Math.Max(1f, size.X));
+        batch.DrawString(Game1.smallFont, text, new Vector2(box.Center.X, y), color, 0f, size / 2,
+            scale, SpriteEffects.None, 1f);
     }
 
     private static void DrawCheckMark(SpriteBatch batch, int x, int y, int size)

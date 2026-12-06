@@ -14,6 +14,62 @@
       "When": { "HasFile:assets/ExusiaiPortrait.png": true }
     },
     {
+      "Action": "Load",
+      "Target": "Mods/tsxwslk.CommerceMod/Quail",
+      "FromFile": "assets/Quail.png"
+    },
+    {
+      "Action": "Load",
+      "Target": "Mods/tsxwslk.CommerceMod/BabyQuail",
+      "FromFile": "assets/BabyQuail.png"
+    },
+    {
+      "Action": "Load",
+      "Target": "Mods/tsxwslk.CommerceMod/QuailShop",
+      "FromFile": "assets/QuailShop.png"
+    },
+    {
+      "Action": "Load",
+      "Target": "Mods/tsxwslk.CommerceMod/QuailEgg",
+      "FromFile": "assets/QuailEgg.png"
+    },
+    {
+      "Action": "EditData",
+      "Target": "Data/FarmAnimals",
+      "Entries": {
+        "tsxwslk.CommerceMod_Quail": {
+          "DisplayName": "{{i18n:quail-name}}",
+          "House": "Coop",
+          "Gender": "Female",
+          "RequiredBuilding": "Coop",
+          "UnlockCondition": "tsxwslk.CommerceMod_QuailUnlocked",
+          "PurchasePrice": 400,
+          "SellPrice": 800,
+          "ShopDisplayName": "{{i18n:quail-name}}",
+          "ShopDescription": "{{i18n:quail-shop-description}}",
+          "ShopTexture": "Mods/tsxwslk.CommerceMod/QuailShop",
+          "ShopSourceRect": { "X": 0, "Y": 0, "Width": 32, "Height": 16 },
+          "DaysToMature": 3,
+          "DaysToProduce": 1,
+          "HarvestType": "DropOvernight",
+          "ProduceItemIds": [
+            { "Id": "QuailEgg", "ItemId": "tsxwslk.CommerceMod_QuailEgg" }
+          ],
+          "CanEatGoldenCrackers": true,
+          "Sound": "cluck",
+          "Texture": "Mods/tsxwslk.CommerceMod/Quail",
+          "BabyTexture": "Mods/tsxwslk.CommerceMod/BabyQuail",
+          "SpriteWidth": 16,
+          "SpriteHeight": 16,
+          "UseFlippedRightForLeft": true,
+          "SleepFrame": 12,
+          "BabiesFollowAdults": true,
+          "ShadowWhenAdult": { "Scale": 2.75 },
+          "ShadowWhenBaby": { "Scale": 1.9 }
+        }
+      }
+    },
+    {
       "Action": "EditData",
       "Target": "Data/AdditionalFarms",
       "Entries": {
@@ -171,6 +227,17 @@
       "Action": "EditData",
       "Target": "Data/Objects",
       "Entries": {
+        "tsxwslk.CommerceMod_QuailEgg": {
+          "Name": "Quail Egg",
+          "DisplayName": "{{i18n:quail-egg-name}}",
+          "Description": "{{i18n:quail-egg-description}}",
+          "Type": "Basic",
+          "Category": -5,
+          "Price": 60,
+          "Edibility": 8,
+          "Texture": "Mods/tsxwslk.CommerceMod/QuailEgg",
+          "SpriteIndex": 0
+        },
         "tsxwslk.CommerceMod_PakChoiSeeds": {
           "Name": "Commerce Pak Choi Seeds",
           "DisplayName": "{{i18n:pak-choi-seeds-name}}",

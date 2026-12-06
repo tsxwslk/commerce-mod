@@ -17,10 +17,12 @@ public sealed class ModEntry : Mod
         MapControlsConfig config = MapControlsConfig.Load(helper);
         FarmShop.Register(helper, ModManifest.UniqueID);
         CommerceBoard.RegisterQueries();
+        new ChestBrowser(helper).Register(ModManifest.UniqueID);
 
         var retail = new MarketRetail(helper);
         var services = new CommerceServices(helper, retail);
         helper.Events.GameLoop.SaveLoaded += (_, _) => services.SyncCommissionJournal();
+        helper.Events.GameLoop.DayStarted += (_, _) => services.SyncCommissionJournal();
         BouquetWorkbench.Register(ModManifest.UniqueID, helper.Translation);
         new MarketStock(helper, Monitor).Register(ModManifest.UniqueID);
         GusOrder.Register(helper, ModManifest.UniqueID, retail.Ledger);

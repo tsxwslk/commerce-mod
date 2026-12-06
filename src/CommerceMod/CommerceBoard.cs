@@ -14,37 +14,69 @@ internal sealed class CommerceBoard
     internal const string WorkbenchId = "tsxwslk.CommerceMod_BouquetWorkbench";
     internal const string BouquetId = "(O)tsxwslk.CommerceMod_SpringBouquet";
     internal const string PakChoiId = "(O)tsxwslk.CommerceMod_PakChoi";
+    internal const string QuailId = "tsxwslk.CommerceMod_Quail";
+    internal const string QuailEggId = "(O)tsxwslk.CommerceMod_QuailEgg";
     private const string Accepted = "accepted";
     private const string Completed = "completed";
+    private const string Expired = "expired";
+    private const int ArknightsVisitDays = 2;
     private enum Tab { Available, Active, Completed }
     private static readonly Tab[] Tabs = Enum.GetValues<Tab>();
 
+    private sealed record Material(string Id, int Count, string[]? Alternatives = null, string? NameKey = null)
+    {
+        internal IEnumerable<string> AcceptedIds => Alternatives is null ? new[] { Id } : Alternatives.Prepend(Id);
+        internal int Held(Farmer player) => AcceptedIds.Sum(id => player.Items.CountId(id));
+
+        internal void TakeFrom(Farmer player)
+        {
+            int remaining = Count;
+            foreach (string id in AcceptedIds)
+            {
+                int taken = Math.Min(remaining, player.Items.CountId(id));
+                if (taken > 0)
+                    player.Items.ReduceId(id, taken);
+                remaining -= taken;
+                if (remaining == 0)
+                    break;
+            }
+        }
+    }
+
     private sealed record Commission(string TextKey, string SaveKey, string QuestId,
-        (string Id, int Count)[] Materials, Func<bool> RewardAvailable, Action? GrantReward = null,
-        int GoldReward = 0, string? PortraitAsset = null, bool Weekly = false)
+        Material[] Materials, Func<bool> RewardAvailable, Action? GrantReward = null,
+        int GoldReward = 0, string? PortraitAsset = null, bool Weekly = false, Func<Farm, bool>? Prerequisite = null)
     {
         internal string LastDeliveryKey => SaveKey + "LastDeliveredDay";
+        internal string DueDayKey => SaveKey + "DueDay";
     }
 
     private static readonly Commission Bouquet = new("bouquet", "tsxwslk.CommerceMod/BouquetCommission",
-        "tsxwslk.CommerceMod_BouquetCommission", new[] { ("(O)388", 20), ("(O)771", 10) },
+        "tsxwslk.CommerceMod_BouquetCommission", new Material[] { new("(O)388", 20), new("(O)771", 10) },
         () => ItemRegistry.GetData("(BC)" + WorkbenchId) is not null && CraftingRecipe.craftingRecipes.ContainsKey(WorkbenchId),
         () => Game1.player.craftingRecipes.TryAdd(WorkbenchId, 0));
 
     private static readonly Commission Pierre = new("pierre", "tsxwslk.CommerceMod/PierreCommission",
-        "tsxwslk.CommerceMod_PierreCommission", new[] { ("(O)24", 8), ("(O)188", 4) },
+        "tsxwslk.CommerceMod_PierreCommission", new Material[] { new("(O)24", 8), new("(O)188", 4) },
         () => ItemRegistry.GetData("(O)tsxwslk.CommerceMod_PakChoiSeeds") is not null && ItemRegistry.GetData(PakChoiId) is not null);
+
+    private static readonly Commission Marnie = new("marnie", "tsxwslk.CommerceMod/MarnieCommission",
+        "tsxwslk.CommerceMod_MarnieCommission",
+        new Material[] { new("(O)176", 8, new[] { "(O)180", "(O)174", "(O)182" }, "gus-order.chicken-eggs") },
+        () => Game1.farmAnimalData.ContainsKey(QuailId) && ItemRegistry.GetData(QuailEggId) is not null,
+        Prerequisite: farm => farm.buildings.Any(building => !building.isUnderConstruction()
+            && building.GetIndoors() is AnimalHouse && building.GetData()?.ValidOccupantTypes?.Contains("Coop") == true));
 
     private static readonly Commission[] ArknightsCommissions =
     {
         new("texas", "tsxwslk.CommerceMod/TexasCommission", "tsxwslk.CommerceMod_TexasCommission",
-            new[] { ("(O)424", 2), ("(O)24", 2) }, () => true,
+            new Material[] { new("(O)424", 2), new("(O)24", 2) }, () => true,
             GoldReward: 500, PortraitAsset: "Mods/tsxwslk.CommerceMod/TexasPortrait", Weekly: true),
         new("exusiai", "tsxwslk.CommerceMod/ExusiaiCommission", "tsxwslk.CommerceMod_ExusiaiCommission",
-            new[] { ("(O)613", 3), ("(O)340", 2) }, () => true,
+            new Material[] { new("(O)613", 3), new("(O)340", 2) }, () => true,
             GoldReward: 650, PortraitAsset: "Mods/tsxwslk.CommerceMod/ExusiaiPortrait", Weekly: true)
     };
-    private static readonly Commission[] Commissions = new[] { Bouquet, Pierre }.Concat(ArknightsCommissions).ToArray();
+    private static readonly Commission[] Commissions = new[] { Bouquet, Pierre, Marnie }.Concat(ArknightsCommissions).ToArray();
 
     private readonly ITranslationHelper translation;
     private readonly IGameContentHelper content;
@@ -55,10 +87,14 @@ internal sealed class CommerceBoard
         this.content = content;
     }
 
-    internal static void RegisterQueries() =>
+    internal static void RegisterQueries()
+    {
         GameStateQuery.Register("tsxwslk.CommerceMod_PakChoiInStock", (_, _) => Context.IsWorldReady
             && Game1.GetFarmTypeID() == ModEntry.CommerceFarmId && Game1.season == Season.Spring
             && HasUnlockedPakChoi(Game1.getFarm()));
+        GameStateQuery.Register("tsxwslk.CommerceMod_QuailUnlocked", (_, _) => Context.IsWorldReady
+            && Game1.GetFarmTypeID() == ModEntry.CommerceFarmId && GetState(Game1.getFarm(), Marnie) == Completed);
+    }
 
     internal static bool HasCompleted(Farm farm) => GetState(farm, Bouquet) == Completed;
     internal static bool HasUnlockedPakChoi(Farm farm) => GetState(farm, Pierre) == Completed;
@@ -117,6 +153,20 @@ internal sealed class CommerceBoard
         string? description = options.Count == 0 ? translation.Get($"commerce-board.empty-{TabKey(tab)}").ToString() : null;
         if (tab == Tab.Available)
         {
+            foreach (Commission commission in ArknightsCommissions)
+            {
+                if (GetState(farm, commission) != Expired || CanAccept(farm, commission)
+                    || GetNextOfferDay(farm, commission) is not int next)
+                    continue;
+
+                string status = translation.Get("commission.visit-expired", new
+                {
+                    title = Text(commission, "title"),
+                    date = FormatDate(next)
+                });
+                description = description is null ? status : description + "^" + status;
+            }
+
             string? gusStatus = starter is { Delivered: true } && offer is null && GusOrder.GetActiveOrder() is null
                 ? translation.Get("gus-order.weekly-wait", new { date = FormatDate(GusOrder.GetNextWeeklyDay(starter)) }).ToString()
                 : !GusOrder.HasInvitation() && offer is null ? translation.Get("gus-order.locked").ToString() : null;
@@ -207,24 +257,29 @@ internal sealed class CommerceBoard
             if (GetLastDelivery(farm, commission) is int day)
             {
                 description += "^" + translation.Get("commerce-board.last-delivery", new { date = FormatDate(day) });
-                int next = GusOrder.GetNextWeekStart(day);
-                if (Game1.Date.TotalDays < next)
+                if (GetNextOfferDay(farm, commission) is int next && Game1.Date.TotalDays < next)
                     description += "^" + translation.Get("commerce-board.next-commission", new { date = FormatDate(next) });
             }
             options = Array.Empty<CommerceServicesMenu.Option>();
         }
         else if (tab == Tab.Active && GetState(farm, commission) == Accepted)
         {
+            if (GetDueDay(farm, commission) is int due)
+                description += "^" + VisitDeadline(due);
             description += "^" + translation.Get("commission.held", new { materials = FormatMaterials(commission, showHeld: true) });
             options = new[] { new CommerceServicesMenu.Option(translation.Get("commission.deliver"), () => Deliver(commission, openPage)) };
         }
         else if (tab == Tab.Available && CanAccept(farm, commission))
         {
+            if (commission.Weekly)
+                description += "^" + translation.Get("commission.visit-duration");
             options = new[] { new CommerceServicesMenu.Option(translation.Get("commission.accept"), () =>
             {
                 if (MarketStock.IsCommerceFarmHost() && CanAccept(farm, commission))
                 {
                     farm.modData[commission.SaveKey] = Accepted;
+                    if (commission.Weekly)
+                        RecordDueDay(farm, commission);
                     SyncJournal(farm, commission);
                     OpenCommission(commission, Tab.Active, openPage);
                 }
@@ -247,6 +302,13 @@ internal sealed class CommerceBoard
         if (!MarketStock.IsCommerceFarmHost())
             return;
         Farm farm = Game1.getFarm();
+        if (GetState(farm, commission) == Expired)
+        {
+            SyncJournal(farm, commission);
+            Game1.showRedMessage(translation.Get("commission.visit-ended"));
+            openPage(Tab.Active);
+            return;
+        }
         if (GetState(farm, commission) != Accepted)
             return;
 
@@ -256,20 +318,28 @@ internal sealed class CommerceBoard
             Game1.showRedMessage(translation.Get("commission.unavailable"));
             return;
         }
-        if (commission.Materials.Any(material => player.Items.CountId(material.Id) < material.Count))
+        if (commission.Prerequisite?.Invoke(farm) == false)
+        {
+            Game1.showRedMessage(Text(commission, "prerequisite"));
+            return;
+        }
+        if (commission.Materials.Any(material => material.Held(player) < material.Count))
         {
             Game1.showRedMessage(translation.Get("commission.missing"));
             return;
         }
 
         foreach (var material in commission.Materials)
-            player.Items.ReduceId(material.Id, material.Count);
+            material.TakeFrom(player);
         commission.GrantReward?.Invoke();
         if (commission.GoldReward > 0)
             player.Money = (int)Math.Min(int.MaxValue, (long)player.Money + commission.GoldReward);
         farm.modData[commission.SaveKey] = Completed;
         if (commission.Weekly)
+        {
             RecordLastDelivery(farm, commission);
+            farm.modData.Remove(commission.DueDayKey);
+        }
         CommerceJournal.Complete(commission.QuestId);
         Game1.playSound("questcomplete");
         OpenCommission(commission, Tab.Completed, openPage);
@@ -280,13 +350,14 @@ internal sealed class CommerceBoard
         if (!MarketStock.IsCommerceFarmHost())
             return;
         Farm farm = Game1.getFarm();
-        SyncJournal(farm, Bouquet);
-        SyncJournal(farm, Pierre);
-        foreach (Commission commission in ArknightsCommissions)
+        foreach (Commission commission in Commissions)
         {
             // The old one-time orders saved completion without a delivery date.
-            if (GetState(farm, commission) == Completed && GetLastDelivery(farm, commission) is null)
+            if (commission.Weekly && GetState(farm, commission) == Completed && GetLastDelivery(farm, commission) is null)
                 RecordLastDelivery(farm, commission);
+            // Previously accepted Arknights commissions had no timer.
+            if (commission.Weekly && GetState(farm, commission) == Accepted && GetDueDay(farm, commission) is null)
+                RecordDueDay(farm, commission);
             SyncJournal(farm, commission);
         }
     }
@@ -296,6 +367,8 @@ internal sealed class CommerceBoard
         if (GetState(farm, commission) == Accepted)
         {
             string objective = Text(commission, "journal", Details(commission));
+            if (GetDueDay(farm, commission) is int due)
+                objective += " " + VisitDeadline(due);
             CommerceJournal.Track(commission.QuestId, Text(commission, "title"), objective, objective);
         }
         else
@@ -305,26 +378,52 @@ internal sealed class CommerceBoard
     private string Text(Commission commission, string key, object? tokens = null) =>
         translation.Get($"commission.{commission.TextKey}.{key}", tokens);
 
+    private string VisitDeadline(int due) =>
+        translation.Get("commission.visit-deadline", new { date = FormatDate(due) });
+
     private object Details(Commission commission) => new { materials = FormatMaterials(commission, showHeld: false), reward = commission.GoldReward };
 
     private string FormatMaterials(Commission commission, bool showHeld) => string.Join(
         translation.Get("commission.material-separator"), commission.Materials.Select(material =>
         {
-            string name = ItemRegistry.GetDataOrErrorItem(material.Id).DisplayName;
-            return showHeld ? $"{name} {Game1.player.Items.CountId(material.Id)}/{material.Count}" : $"{name} ×{material.Count}";
+            string name = material.NameKey is string key ? translation.Get(key) : ItemRegistry.GetDataOrErrorItem(material.Id).DisplayName;
+            return showHeld ? $"{name} {material.Held(Game1.player)}/{material.Count}" : $"{name} ×{material.Count}";
         }));
 
-    private static string? GetState(Farm farm, Commission commission) => farm.modData.GetValueOrDefault(commission.SaveKey);
+    private static string? GetState(Farm farm, Commission commission)
+    {
+        string? state = farm.modData.GetValueOrDefault(commission.SaveKey);
+        if (state == Accepted && commission.Weekly && GetDueDay(farm, commission) is int due && Game1.Date.TotalDays > due)
+            return Expired;
+        return state;
+    }
 
     private static bool CanAccept(Farm farm, Commission commission) => GetState(farm, commission) switch
     {
-        null => true,
-        Completed when commission.Weekly && GetLastDelivery(farm, commission) is int day => Game1.Date.TotalDays >= GusOrder.GetNextWeekStart(day),
+        null => commission.Prerequisite?.Invoke(farm) != false,
+        Completed or Expired => GetNextOfferDay(farm, commission) is int day && Game1.Date.TotalDays >= day,
         _ => false
     };
 
-    private static int? GetLastDelivery(Farm farm, Commission commission) =>
-        int.TryParse(farm.modData.GetValueOrDefault(commission.LastDeliveryKey), NumberStyles.None, CultureInfo.InvariantCulture, out int day) ? day : null;
+    private static int? GetNextOfferDay(Farm farm, Commission commission)
+    {
+        int? lastDay = GetState(farm, commission) switch
+        {
+            Completed when commission.Weekly => GetLastDelivery(farm, commission),
+            Expired => GetDueDay(farm, commission),
+            _ => null
+        };
+        return lastDay is int day ? GusOrder.GetNextWeekStart(day) : null;
+    }
+
+    private static int? GetDueDay(Farm farm, Commission commission) => ReadDay(farm, commission.DueDayKey);
+    private static int? GetLastDelivery(Farm farm, Commission commission) => ReadDay(farm, commission.LastDeliveryKey);
+
+    private static int? ReadDay(Farm farm, string key) =>
+        int.TryParse(farm.modData.GetValueOrDefault(key), NumberStyles.None, CultureInfo.InvariantCulture, out int day) ? day : null;
+
+    private static void RecordDueDay(Farm farm, Commission commission) =>
+        farm.modData[commission.DueDayKey] = (Game1.Date.TotalDays + ArknightsVisitDays - 1).ToString(CultureInfo.InvariantCulture);
 
     private static void RecordLastDelivery(Farm farm, Commission commission) =>
         farm.modData[commission.LastDeliveryKey] = Game1.Date.TotalDays.ToString(CultureInfo.InvariantCulture);
