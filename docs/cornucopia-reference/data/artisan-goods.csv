@@ -1,0 +1,82 @@
+﻿id,zh,en,price,category,edibility,is_drink,pack,desc
+Cornucopia_Applesauce,苹果酱,Applesauce,250,-26,15,True,,苹果磨碎而成甜美的酱汁。
+Cornucopia_Beeswax,蜂蜡,Beeswax,200,-26,,False,,用于粘连物品和制作各种产品的蜡。
+Cornucopia_Butter,黄油,Butter,200,-26,-300,False,,由各种奶制成。几乎在任何食物上添加都很美味！
+Cornucopia_Candles,香烛,Candles,250,-26,-300,False,,一捆香薰蜡烛。
+Cornucopia_CenturyEgg,世纪之蛋,Century Egg,400,-26,5,False,,有人说，这种蛋的制作需要一个世纪的时间......它还有个接地气的名字——皮蛋
+Cornucopia_ChiliOil,辣椒油,Chili Oil,120,-26,5,True,,一种辛辣的油，用于给食物增添辣味或作为配料。
+Cornucopia_ChiliPowder,辣椒粉,Chili Powder,150,-26,-300,False,,一罐磨碎的辣椒，常用于烹饪。
+Cornucopia_CoconutButter,椰子黄油,Coconut Butter,250,-26,-300,False,,带有热带香气的轻黄油。
+Cornucopia_CoconutMilk,椰奶,Coconut Milk,250,-6,20,True,,用椰肉粉碎制成的奶。味道香甜，口感细腻。
+Cornucopia_CoconutOil,椰子油,Coconut Oil,200,-26,5,True,,一种用于烹饪和家用产品的多功能油。
+Cornucopia_CookieButter,曲奇黄油,Cookie Butter,250,-26,-300,False,,饼干磨成光滑、美味的酱。这可不是自欺欺人，至少现在可以直接用勺子吃了。
+Cornucopia_DriedFlower,干花,Dried Flower,100,-26,-300,False,,一束干花。
+Cornucopia_DriedHerb,干草药,Dried Herb,100,-26,-300,False,,一束干草药。
+Cornucopia_DriedSquid,鱿鱼干,Dried Squid,200,-26,15,False,,一种有嚼劲的鱿鱼干。
+Cornucopia_DriedVegetable,蔬菜干,Dried Vegetable,120,-26,-300,False,,一包蔬菜干。
+Cornucopia_EssentialOil,精油,Essential Oil,100,-26,-300,False,,含有植物芳香化合物的浓缩液体。
+Cornucopia_FishOil,鱼油,Fish Oil,140,-26,5,True,,从鱼身上提取的油。
+Cornucopia_FishSauce,鱼酱,Fish Sauce,200,-26,-300,False,,这是调味之王！
+Cornucopia_FlavoredYogurt,风味酸奶,Flavored Yogurt,250,-26,15,True,,混合了美味食材的奶油酸奶。
+Cornucopia_GarlicMayonnaise,大蒜蛋黄酱,Garlic Mayonnaise,310,-26,20,True,,这是一种浓烈的黄色蛋黄酱。
+Cornucopia_Garum,鱼露,Garum,300,-26,-300,False,,这是一道古老的菜谱，味道浓郁而咸鲜。
+Cornucopia_GellingPowder,凝胶粉,Gelling Powder,150,-26,-300,False,,粉末细腻，可制成各种果冻甜点！
+Cornucopia_GlassNoodles,粉丝,Glass Noodles,200,-26,-300,False,,一捆用淀粉制成的透明面条。
+Cornucopia_HoneyButter,蜂蜜黄油,Honey Butter,250,-26,-300,False,,蜂蜜和黄油搅拌在一起，最适合涂在面包上。
+Cornucopia_MapleButter,枫糖黄油,Maple Butter,325,-26,-300,False,,这是一种将枫糖浆与黄油混合制成的调味品，具有浓郁的枫糖风味，常用于涂抹面包或作为烹饪时的调味料。
+Cornucopia_Margarine,人造黄油,Margarine,150,-26,-300,False,,你简直不能相信它是人造的黄油！
+Cornucopia_NutButter,坚果黄油,Nut Butter,230,-26,-300,False,,由坚果或种子制成的奶油状黄油。
+Cornucopia_NutCheese,坚果奶酪,Nut Cheese,150,-26,50,False,,用非乳制品压制而成的块状硬质奶酪。
+Cornucopia_NutMilk,坚果奶,Nut Milk,150,-6,20,True,,由捣碎的坚果或种子制成的奶。
+Cornucopia_PickledEggs,腌鸡蛋,Pickled Eggs,300,-26,-300,False,,一罐腌鸡蛋
+Cornucopia_PickledFish,腌鱼,Pickled Fish,100,-26,-300,False,,一罐腌鱼。
+Cornucopia_PineNuts,松仁,Pine Nuts,80,-26,-300,False,,松果内生的果仁。
+Cornucopia_PrismaticEssence,五彩精华,Prismatic Essence,3500,-26,-300,False,,一种散发着彩虹光芒的精华！
+Cornucopia_RiceNoodles,米粉,Rice Noodles,250,-26,-300,False,,一捆细细的米粉。
+Cornucopia_RoastedGarlic,烤大蒜,Roasted Garlic,150,-26,15,False,,烤过并烟熏的大蒜。涂在面包或饼干上食用！
+Cornucopia_RoastedSunflowerSeeds,烤葵花籽,Roasted Sunflower Seeds,75,-26,20,False,,一袋烤葵花籽。
+Cornucopia_RoastedPumpkinSeeds,烤南瓜籽,Roasted Pumpkin Seeds,75,-26,20,False,,一袋烤南瓜籽。
+Cornucopia_Saffron,藏红花粉,Saffron,400,-26,-300,False,,一种稀有而珍贵的香料。
+Cornucopia_Salt,食盐,Salt,140,-26,-300,False,,装满盐晶的研磨器。
+Cornucopia_ShrimpPaste,虾酱 ,Shrimp Paste ,150,-26,-300,False,,这种辛辣的糊状物可为食物增添鲜味。
+Cornucopia_SmokedCheese,烟熏奶酪,Smoked Cheese,400,-26,36,False,,一整轮熏制的奶酪。
+Cornucopia_SmokedEgg,烟熏蛋,Smoked Egg,150,-26,18,False,,一整颗熏制的蛋。它有一种咸香的味道。
+Cornucopia_SmokedMeat,烟熏肉,Smoked Meat,150,-26,36,False,,晾晒和腌制得恰到好处。
+Cornucopia_SmokedSalmon,烟熏三文鱼,Smoked Salmon,150,-26,20,False,,熏制成美味的三文鱼。
+Cornucopia_SnackCheese,奶酪小食,Snack Cheese,240,-26,36,False,,小块的蜡封奶酪。
+Cornucopia_SpicyMayonnaise,辣味蛋黄酱,Spicy Mayonnaise,270,-26,20,True,,这是一种带劲的蛋黄酱！
+Cornucopia_TruffleMayonnaise,松露蛋黄酱,Truffle Mayonnaise,1200,-26,20,True,,这是一种浓郁、奢华的蛋黄酱。
+Cornucopia_WaxMelts,香薰蜡烛,Wax Melts,250,-26,-300,False,,用于在专用暖炉中融化的香味蜡烛。
+Cornucopia_WheatNoodles,小麦面条,Wheat Noodles,150,-26,-300,False,,一捆粗壮的面条，用于制作多种菜肴。
+Cornucopia_PlainYogurt,原味酸奶,Plain Yogurt,200,-26,15,True,,用奶制成的酸奶，味道清淡，略带甜味。
+Cornucopia_CornFlour,玉米粉,Corn Flour,50,0,5,False,,由磨碎的玉米制成的烹饪原料。
+Cornucopia_OrangeZest,橙皮,Orange Zest,150,0,-300,False,,橙子的果皮。
+Cornucopia_SeaSalt,海盐,Sea Salt,60,-23,-300,False,,一大块来自海洋的岩盐。
+Cornucopia_Sauerkraut,德国泡菜,Sauerkraut,450,-26,-300,False,,具有独特酸味的卷心菜丝。
+Cornucopia_Starmite,星吉麦,Starmite,400,-26,-300,False,,谷物发酵中产生的一种超级咸的副产品。你不讨厌它的话，应该会挺喜欢的。
+Cornucopia_AvocadoMayonnaise,牛油果蛋黄酱,Avocado Mayonnaise,590,-26,20,True,,它是一种奶油般顺滑的蛋黄酱。
+Cornucopia_AvocadoOil,牛油果油,Avocado Oil,400,-26,5,True,,牛油果油的燃点很高。
+Cornucopia_BlackPepperMayonnaise,黑胡椒蛋黄酱,Black Pepper Mayonnaise,270,-26,20,True,,这是一种带胡椒味的蛋黄酱。
+Cornucopia_BrinedOlives,腌橄榄,Brined Olives,100,-26,-300,False,,盐水腌制的橄榄。
+Cornucopia_CocoaButter,可可黄油,Cocoa Butter,250,-26,-300,False,,它是从可可豆荚中分离出来的油脂。
+Cornucopia_MisoPaste,味噌酱,Miso Paste,300,-26,-300,False,,一种由大豆制成的糊状物。用来做汤。
+Cornucopia_OliveOilMayonnaise,橄榄油蛋黄酱,Olive Oil Mayonnaise,950,-26,20,True,,这是一种清淡的奶油蛋黄酱。
+Cornucopia_Paprika,红辣椒粉,Paprika,140,-26,-300,False,,熏制的干甜椒磨成的细粉。
+Cornucopia_PeanutButter,花生黄油,Peanut Butter,200,-26,-300,False,,质地不均匀的花生黄油。
+Cornucopia_Pepper,胡椒粉,Pepper,140,-26,-300,False,,装满胡椒粒的研磨器。
+Cornucopia_PickleSpears,腌制黄瓜,Pickle Spears,100,-26,-300,False,,凉爽、酥脆、嘎嘣脆。有人会说它们是标准的泡菜。
+Cornucopia_StinkyTofu,臭豆腐,Stinky Tofu,400,-26,5,False,,独特发酵而成的豆腐，味道浓郁，有时带有花生味。
+Cornucopia_SoySauce,酱油,Soy Sauce,300,-26,-300,False,,一种多用途的调味酱，具有浓郁的鲜味。
+Cornucopia_Zoodles,西葫芦面条,Zoodles,275,-26,-300,False,,一袋螺旋状的西葫芦面，适合对麸质过敏的人。
+Cornucopia_BuckwheatNoodles,荞麦面,Buckwheat Noodles,200,-26,-300,False,,一袋带泥土味的粗面条。
+Cornucopia_Kimchi,韩国泡菜,Kimchi,300,-26,-300,False,,通常由卷心菜混合辛辣调料制成。
+Cornucopia_SemolinaNoodles,粗粒小麦面条,Semolina Noodles,250,-26,-300,False,,用于制作地道菜肴的一捆面条。
+Cornucopia_WasabiMayonnaise,芥末蛋黄酱,Wasabi Mayonnaise,520,-26,20,True,,这是一种具有强烈刺激性的沙拉蛋黄酱！
+Cornucopia_WholeGrainNoodles,全麦面条,Whole-Grain Noodles,250,-26,-300,False,,一捆质感丰富的全麦面条。
+Cornucopia_EgglessEgg,纯素鸡蛋,Eggless Egg,50,-5,50,False,,一种豆类碎末混合物，烹饪时可作为鸡蛋的替代品。
+Cornucopia_ChewingGum,口香糖,Chewing Gum,320,-26,40,False,,一种流行的咀嚼食品。
+Cornucopia_Umeboshi,梅干,Umeboshi,250,-26,-300,False,,经过酸性发酵过程制成的酸味未熟梅子。
+Cornucopia_LemonZest,柠檬皮,Lemon Zest,100,0,-300,False,,柠檬的果皮。
+Cornucopia_LimeZest,青柠皮,Lime Zest,100,0,-300,False,, 青柠的果皮。
+Cornucopia_AloeGel,芦荟胶,Aloe Gel,200,-26,,False,,芦荟叶捣碎后制成的舒缓凝胶。
+Cornucopia_DillMayonnaise,莳萝蛋黄酱,Dill Mayonnaise,320,-26,20,True,,这是一种味道浓郁的绿色蛋黄酱。

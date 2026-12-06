@@ -1,0 +1,78 @@
+﻿mod,seed_zh,harvest_zh,harvest_en,crop_id,seasons,days,regrow,seed_price,price,note,pack
+crops,罗勒种子,罗勒,Basil,Cornucopia_BasilSeeds,spring,3,,10,30,,基础包
+crops,甜椒种子,甜椒,Bell Pepper,Cornucopia_BellPepperSeeds,summer,10,4,65,70,,基础包
+crops,芜菁种子,芜菁,Turnip,Cornucopia_TurnipSeeds,fall,6,,15,75,,基础包
+crops,棉花种子,棉铃,Cotton Boll,Cornucopia_CottonBollSeeds,summer/fall,8,2,100,80,10% 额外产出,基础包
+crops,黄瓜爬架,黄瓜,Cucumber,Cornucopia_CucumberSeeds,summer,11,3,50,85,棚架、25% 额外产出,基础包
+crops,猕猴桃爬架,猕猴桃,Kiwifruit,Cornucopia_KiwiSeeds,summer,21,2,50,100,棚架、10% 额外产出,基础包
+crops,生菜种子,生菜,Lettuce,Cornucopia_LettuceSeeds,summer,6,,10,65,,基础包
+crops,洋葱种子,洋葱,Onion,Cornucopia_OnionSeeds,spring,8,,40,115,,基础包
+crops,花生种子,花生,Peanut,Cornucopia_PeanutSeeds,fall,20,,30,85,每次 6–8 个,基础包
+crops,菠菜种子,菠菜,Spinach,Cornucopia_SpinachSeeds,spring/fall,4,,5,35,镰刀收割,基础包
+crops,大豆,大豆,Soybeans,Cornucopia_Soybeans,fall,10,3,65,65,每次 1–2 个、10% 额外产出,基础包
+crops,甘蔗苗,甘蔗,Sugarcane,Cornucopia_SugarcaneSeeds,summer,8,,10,30,水田、镰刀收割、每次 1–2 个、10% 额外产出,基础包
+crops,西瓜种子,西瓜,Watermelon,Cornucopia_WatermelonSeeds,summer,12,,150,640,,基础包
+crops,西葫芦种子,西葫芦,Zucchini,Cornucopia_ZucchiniSeeds,fall,14,2,25,60,10% 额外产出,基础包
+crops,芝麻籽,芝麻籽,Sesame Seeds,Cornucopia_SesameSeeds,spring,5,,60,60,每次 2–4 个,基础包
+crops,赤豆种子,赤豆,Adzuki Bean,Cornucopia_AdzukiBeanSeeds,summer,9,4,50,60,25% 额外产出,扩展作物包
+crops,龙舌兰种子,龙舌兰,Agave,Cornucopia_AgaveSeeds,spring,8,,50,270,,扩展作物包
+crops,芦笋种子,芦笋,Asparagus,Cornucopia_AsparagusSeeds,spring,5,,30,140,,扩展作物包
+crops,竹笋,竹子,Bamboo,Cornucopia_BambooSeeds,spring/summer,9,,40,65,镰刀收割、每次 1–2 个,扩展作物包
+crops,大麦种子,大麦,Barley,Cornucopia_BarleySeeds,fall,4,,5,25,镰刀收割,扩展作物包
+crops,黑豆苗,黑豆,Black Beans,Cornucopia_BlackBeansSeeds,fall,10,3,30,15,棚架,扩展作物包
+crops,蓝龙舌兰种子,蓝龙舌兰,Blue Agave,Cornucopia_BlueAgaveSeeds,summer,12,,90,400,,扩展作物包
+crops,荞麦种子,荞麦,Buckwheat,Cornucopia_BuckwheatSeeds,spring,4,,5,25,镰刀收割,扩展作物包
+crops,奶油南瓜种子,奶油南瓜,Butternut Squash,Cornucopia_ButternutSquashSeeds,summer,10,5,90,200,,扩展作物包
+crops,卷心菜种子,卷心菜,Cabbage,Cornucopia_CabbageSeeds,spring,7,,35,130,,扩展作物包
+crops,金丝甜瓜种子,金丝甜瓜,Canary Melon,Cornucopia_CanaryMelonSeeds,spring,12,5,225,225,,扩展作物包
+crops,油菜籽,油菜花,Canola Flower,Cornucopia_CanolaFlowerSeeds,spring/summer,7,,50,40,镰刀收割,扩展作物包
+crops,甜瓜种子,香瓜,Cantaloupe,Cornucopia_CantaloupeSeeds,spring,8,,40,180,,扩展作物包
+crops,木薯种子,木薯,Cassava,Cornucopia_CassavaSeeds,summer,7,,25,80,25% 额外产出,扩展作物包
+crops,芹菜种子,芹菜,Celery,Cornucopia_CelerySeeds,fall,4,,15,45,,扩展作物包
+crops,鹰嘴豆种子,鹰嘴豆,Chickpea,Cornucopia_ChickpeaSeeds,summer,10,5,100,55,每次 2–3 个,扩展作物包
+crops,白萝卜种子,白萝卜,Daikon,Cornucopia_DaikonSeeds,fall,8,,70,195,,扩展作物包
+crops,硬粒小麦种子,硬粒小麦,Durum,Cornucopia_DurumSeeds,fall,4,,5,25,镰刀收割,扩展作物包
+crops,人参种子,人参,Ginseng,Cornucopia_GinsengSeeds,spring/winter,30,,296,2600,,扩展作物包
+crops,豌豆苗,豌豆,Green Peas,Cornucopia_GreenPeasSeeds,summer,8,3,25,35,棚架、每次 2–3 个,扩展作物包
+crops,菇娘儿种子,菇娘儿,Groundcherries,Cornucopia_GroundcherriesSeeds,summer/fall,9,3,75,60,,扩展作物包
+crops,哈瓦那辣椒种子,哈瓦那辣椒,Habanero,Cornucopia_HabaneroSeeds,fall,10,5,65,120,10% 额外产出,扩展作物包
+crops,哈密瓜种子,哈密瓜,Honeydew,Cornucopia_HoneydewSeeds,summer,8,,40,180,,扩展作物包
+crops,墨西哥辣椒种子,墨西哥辣椒,Jalapeño,Cornucopia_JalapenoSeeds,spring,8,4,10,40,10% 额外产出,扩展作物包
+crops,红腰豆苗爬架,红腰豆,Kidney Beans,Cornucopia_KidneyBeansSeeds,fall,10,4,90,35,棚架,扩展作物包
+crops,海军豆苗爬架,海军豆,Navy Beans,Cornucopia_NavyBeansSeeds,summer,10,3,40,15,棚架,扩展作物包
+crops,燕麦种子,燕麦,Oats,Cornucopia_OatsSeeds,fall,4,,5,25,镰刀收割,扩展作物包
+crops,秋葵种子,秋葵,Okra,Cornucopia_OkraSeeds,summer/fall,10,4,80,60,每次 1–2 个、25% 额外产出,扩展作物包
+crops,百香果种子,百香果,Passion Fruit,Cornucopia_PassionFruitSeeds,spring,12,5,65,220,棚架,扩展作物包
+crops,斑豆苗爬架,斑豆,Pinto Beans,Cornucopia_PintoBeansSeeds,spring,10,3,40,15,棚架,扩展作物包
+crops,藜麦种子,藜麦,Quinoa,Cornucopia_QuinoaSeeds,summer,6,,10,30,25% 额外产出,扩展作物包
+crops,红洋葱种子,红洋葱,Red Onion,Cornucopia_RedOnionSeeds,spring,8,,40,115,,扩展作物包
+crops,红葱头种子,红葱头,Shallot,Cornucopia_ShallotSeeds,spring,8,,40,115,,扩展作物包
+crops,甜菜种子,甜菜根,Sugar Beet,Cornucopia_SugarBeetSeeds,spring,8,,50,180,,扩展作物包
+crops,红薯种子,红薯,Sweet Potato,Cornucopia_SweetPotatoSeeds,fall,8,,35,180,,扩展作物包
+crops,山葵种子,山葵根,Wasabi Root,Cornucopia_WasabiRootSeeds,summer,8,,50,165,水田,扩展作物包
+crops,扁豆种子,扁豆,Lentils,Cornucopia_LentilsSeeds,fall,5,,20,20,,扩展作物包
+crops,绿豆,BeanSprouts_name,,Cornucopia_MungBeans,summer,6,,50,30,,扩展作物包
+crops,紫山药种子,紫山药,Ube,Cornucopia_UbeSeeds,winter,8,,50,200,10% 额外产出,扩展作物包
+crops,白葡萄种子,白葡萄,White Grape,Cornucopia_WhiteGrapeSeeds,fall,10,3,27,80,,扩展作物包
+crops,芦荟种子,芦荟,Aloe,Cornucopia_AloeSeeds,summer,4,,50,170,,香草包
+crops,猫薄荷种子,猫薄荷,Catnip,Cornucopia_CatnipSeeds,spring,7,,30,70,,香草包
+crops,细香葱种子,细香葱,Chives,Cornucopia_ChivesSeeds,summer,5,,10,35,,香草包
+crops,香菜种子,香菜,Cilantro,Cornucopia_CilantroSeeds,fall,5,,10,35,,香草包
+crops,孜然籽,孜然籽,Cumin Seeds,Cornucopia_CuminSeeds,fall,5,,40,40,,香草包
+crops,莳萝种子,莳萝,Dill,Cornucopia_DillSeeds,spring,7,,25,65,,香草包
+crops,小茴香种子,小茴香,Fennel,Cornucopia_FennelSeeds,fall,5,,10,35,,香草包
+crops,胡芦巴种子,胡芦巴,Fenugreek,Cornucopia_FenugreekSeeds,spring,5,,10,35,,香草包
+crops,香茅种子,香茅,Lemongrass,Cornucopia_LemongrassSeeds,summer,6,,10,50,,香草包
+crops,洋甘草种子,洋甘草根,Licorice Root,Cornucopia_LicoriceRootSeeds,spring,8,,50,135,,香草包
+crops,香花薄荷种子,香花薄荷,Marjoram,Cornucopia_MarjoramSeeds,spring,6,,15,50,,香草包
+crops,薄荷种子,薄荷,Mint,Cornucopia_MintSeeds,winter,5,,15,50,,香草包
+crops,牛至种子,牛至,Oregano,Cornucopia_OreganoSeeds,summer,5,,15,50,,香草包
+crops,欧芹种子,欧芹,Parsley,Cornucopia_ParsleySeeds,spring,5,,10,45,,香草包
+crops,紫苏种子,紫苏叶,Perilla Leaves,Cornucopia_PerillaLeavesSeeds,summer,5,,15,50,,香草包
+crops,迷迭香种子,迷迭香,Rosemary,Cornucopia_RosemarySeeds,fall,7,,15,75,,香草包
+crops,鼠尾草种子,鼠尾草,Sage,Cornucopia_SageSeeds,fall,5,,20,70,,香草包
+crops,龙蒿种子,龙蒿,Tarragon,Cornucopia_TarragonSeeds,fall,6,,15,60,,香草包
+crops,百里香种子,百里香,Thyme,Cornucopia_ThymeSeeds,fall,5,,15,50,,香草包
+crops,姜黄种子,姜黄,Turmeric,Cornucopia_TurmericSeeds,fall,7,,40,100,,香草包
+crops,苦艾种子,苦艾,Wormwood,Cornucopia_WormwoodSeeds,winter,8,,50,150,,香草包
+crops,芥菜籽,芥菜,Mustard Greens,Cornucopia_MustardSeeds,winter,4,,20,40,10% 额外产出,香草包

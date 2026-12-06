@@ -1,0 +1,80 @@
+﻿machine,machine_id,rule,inputs,outputs,minutes,hours
+精油蒸馏器,(BC)Cornucopia_Alembic,Cornucopia_PrismaticEssence,五彩碎片 ×1,五彩精华,1750,29.2
+精油蒸馏器,(BC)Cornucopia_Alembic,Cornucopia_EssentialOil,[任意花卉] ×5 + [任意水果] ×5 + [任意蔬菜] ×5 + [香草] ×5 + [坚果] ×5 + [香料] ×5 + [任意绿叶菜] ×5,精油（沿用原料名）,2400,40.0
+黄油搅拌器,(BC)Cornucopia_ButterChurn,Cornucopia_ButterMilk,牛奶 ×1,黄油,120,2.0
+黄油搅拌器,(BC)Cornucopia_ButterChurn,Cornucopia_ButterLargeMilk,大壶牛奶 ×1,黄油（金）,120,2.0
+黄油搅拌器,(BC)Cornucopia_ButterChurn,Cornucopia_ButterGoatMilk,羊奶 ×1,黄油 ×2,120,2.0
+黄油搅拌器,(BC)Cornucopia_ButterChurn,Cornucopia_ButterLargeGoatMilk,大瓶羊奶 ×1,黄油 ×2（金）,120,2.0
+黄油搅拌器,(BC)Cornucopia_ButterChurn,Cornucopia_CoconutButter,椰子 ×1,椰子黄油,180,3.0
+黄油搅拌器,(BC)Cornucopia_ButterChurn,Cornucopia_CookieButter,饼干 ×1,曲奇黄油,180,3.0
+黄油搅拌器,(BC)Cornucopia_ButterChurn,Cornucopia_HoneyButter,蜂蜜 ×1,蜂蜜黄油,120,2.0
+黄油搅拌器,(BC)Cornucopia_ButterChurn,Cornucopia_MapleButter,枫糖浆 ×1,枫糖黄油,180,3.0
+黄油搅拌器,(BC)Cornucopia_ButterChurn,Cornucopia_Margarine,油 ×1,人造黄油,120,2.0
+黄油搅拌器,(BC)Cornucopia_ButterChurn,Cornucopia_SunButter,向日葵 ×1,坚果黄油（沿用原料名）,180,3.0
+黄油搅拌器,(BC)Cornucopia_ButterChurn,Cornucopia_NutButter,[坚果] ×1 + 橡子 ×1,坚果黄油（沿用原料名）,360,6.0
+黄油搅拌器,(BC)Cornucopia_ButterChurn,Cornucopia_ButterDefault,[任意奶 + 动物奶] ×1,黄油,120,2.0
+木桶,(BC)163,Cornucopia_AgedCenturyEgg,世纪之蛋 ×1,（沿用放入物）,0,
+木桶,(BC)163,Cornucopia_AgedNutCheese,坚果奶酪 ×1,（沿用放入物）,0,
+木桶,(BC)163,Cornucopia_AgedSmokedCheese,烟熏奶酪 ×1,（沿用放入物）,0,
+压酪机,(BC)16,Cornucopia_NutCheese_NutMilk,坚果奶 ×1,坚果奶酪（沿用原料名）,200,3.3
+压酪机,(BC)16,Cornucopia_NutCheeseDefault,[植物奶] ×1 + [wildflour_pantry + 奶] ×1,坚果奶酪（沿用原料名）,200,3.3
+小型磨粉机,(BC)Cornucopia_CompactMill,Cornucopia_Applesauce,苹果 ×1 + [苹果] ×1,苹果酱,360,6.0
+小型磨粉机,(BC)Cornucopia_CompactMill,Cornucopia_ChiliPowder,辣椒 ×1 + [辣椒] ×1,辣椒粉,120,2.0
+小型磨粉机,(BC)Cornucopia_CompactMill,Cornucopia_GellingPowder,骨头碎片 ×3 + 绿藻 ×3 + 白藻 ×3,凝胶粉,200,3.3
+小型磨粉机,(BC)Cornucopia_CompactMill,Cornucopia_OrangeZest,橙子 ×1,橙皮,60,1.0
+小型磨粉机,(BC)Cornucopia_CompactMill,Cornucopia_PineNuts,松果 ×1,松仁,2250,37.5
+小型磨粉机,(BC)Cornucopia_CompactMill,Cornucopia_Saffron,番红花 ×1,藏红花粉,600,10.0
+小型磨粉机,(BC)Cornucopia_CompactMill,Cornucopia_Salt,海盐 ×1,食盐,180,3.0
+小型磨粉机,(BC)Cornucopia_CompactMill,Cornucopia_ShrimpPaste,虾 ×1 + [虾] ×1,虾酱,360,6.0
+宝石复制机,(BC)21,Cornucopia_SeaSalt,海盐 ×1,原物（复制/返还）,3000,50.0
+烘干机,(BC)Dehydrator,Cornucopia_Hay,纤维 ×10,干草 ×3–8,60,1.0
+烘干机,(BC)Dehydrator,Cornucopia_DriedHerb,[香草] ×5,干草药（沿用原料名）,1440,24.0
+烘干机,(BC)Dehydrator,Cornucopia_DriedFlower,[任意花卉] ×5 + [花卉] ×5,干花（沿用原料名）,1440,24.0
+烘干机,(BC)Dehydrator,Cornucopia_DriedVegetable,[任意蔬菜] ×5 + [任意绿叶菜] ×5,蔬菜干（沿用原料名）,1440,24.0
+豪华烟熏炉,(BC)Cornucopia_DeluxeSmoker,Cornucopia_DriedSquid,[鱿鱼] ×1,鱿鱼干,50,0.8
+豪华烟熏炉,(BC)Cornucopia_DeluxeSmoker,Cornucopia_RoastedGarlic,蒜 ×1,烤大蒜,150,2.5
+豪华烟熏炉,(BC)Cornucopia_DeluxeSmoker,Cornucopia_RoastedSunflowerSeeds,向日葵种子 ×1,烤葵花籽,50,0.8
+豪华烟熏炉,(BC)Cornucopia_DeluxeSmoker,Cornucopia_RoastedPumpkinSeeds,南瓜种子 ×1,烤南瓜籽,50,0.8
+豪华烟熏炉,(BC)Cornucopia_DeluxeSmoker,Cornucopia_SmokedCheese,奶酪 ×1 + 山羊奶酪 ×1 + [奶酪] ×1,烟熏奶酪（沿用原料名）,720,12.0
+豪华烟熏炉,(BC)Cornucopia_DeluxeSmoker,Cornucopia_SmokedEgg,[蛋] ×1 + [任意蛋] ×1,烟熏蛋（沿用原料名）,720,12.0
+豪华烟熏炉,(BC)Cornucopia_DeluxeSmoker,Cornucopia_SmokedMeat,[肉] ×1 + [任意肉] ×1 + 虫肉块 ×1,烟熏肉（沿用原料名）,720,12.0
+豪华烟熏炉,(BC)Cornucopia_DeluxeSmoker,Cornucopia_SmokedSalmon,鲑鱼 ×1,烟熏三文鱼,50,0.8
+豪华烟熏炉,(BC)Cornucopia_DeluxeSmoker,Cornucopia_SmokedFish,[任意鱼] ×1,SmokedFish（沿用原料名与品质）,50,0.8
+烘干架,(BC)Cornucopia_DryingRack,Cornucopia_Hay,纤维 ×10,干草 ×3–8,60,1.0
+烘干架,(BC)Cornucopia_DryingRack,Cornucopia_DriedFlower,[任意花卉] ×5 + [花卉] ×5,干花（沿用原料名）,2000,33.3
+烘干架,(BC)Cornucopia_DryingRack,Cornucopia_DriedHerb,[香草] ×5,干草药（沿用原料名）,2000,33.3
+挤压机,(BC)Cornucopia_Extruder,Cornucopia_Beeswax,蜂蜜 ×1 + 大豆 ×2,蜂蜡,800,13.3
+挤压机,(BC)Cornucopia_Extruder,Cornucopia_GlassNoodles,土豆 ×1 + 山药 ×1 + 冬根 ×1,粉丝,460,7.7
+挤压机,(BC)Cornucopia_Extruder,Cornucopia_RiceNoodles,大米 ×1,米粉,460,7.7
+挤压机,(BC)Cornucopia_Extruder,Cornucopia_WheatNoodles,大麦粉 ×1,小麦面条,460,7.7
+榨汁机,(BC)Cornucopia_Juicer,Cornucopia_Juice,[任意水果] ×1 + [任意蔬菜] ×1 + [任意绿叶菜] ×1 + [小桶果汁] ×1,Juice（沿用原料名与品质）,6000,100.0
+小桶,(BC)12,Cornucopia_CoconutMilk,椰子 ×1,椰奶,2250,37.5
+小桶,(BC)12,Cornucopia_NutMilk,[坚果] ×1,坚果奶（沿用原料名）,2250,37.5
+蛋黄酱机,(BC)24,Cornucopia_GarlicMayonnaise,蒜 ×1,大蒜蛋黄酱（金）、大蒜蛋黄酱,180,3.0
+蛋黄酱机,(BC)24,Cornucopia_SpicyMayonnaise,辣椒 ×1 + [辣椒] ×1,辣味蛋黄酱（金）、辣味蛋黄酱,180,3.0
+蛋黄酱机,(BC)24,Cornucopia_TruffleMayonnaise,松露 ×1,松露蛋黄酱（金）、松露蛋黄酱,180,3.0
+产油机,(BC)19,Cornucopia_ChiliOil,辣椒 ×1 + [辣椒] ×1,辣椒油,960,16.0
+产油机,(BC)19,Cornucopia_CoconutOil,椰子 ×1,椰子油,960,16.0
+产油机,(BC)19,Cornucopia_FishOil,[任意鱼 + 非蟹笼鱼] ×1,鱼油,960,16.0
+罐头瓶,(BC)15,Cornucopia_CenturyEgg,虚空蛋 ×1,世纪之蛋,4000,66.7
+罐头瓶,(BC)15,Cornucopia_FishSauce,鳀鱼 ×2,鱼酱,4320,72.0
+罐头瓶,(BC)15,Cornucopia_Garum,沙丁鱼 ×2,鱼露,4320,72.0
+罐头瓶,(BC)15,Cornucopia_PickledEggsChicken,蛋 ×1 + 蛋 ×1,腌鸡蛋,4000,66.7
+罐头瓶,(BC)15,Cornucopia_PickledEggsChickenLarge,大鸡蛋 ×1 + 大鸡蛋 ×1,腌鸡蛋（金）,4000,66.7
+罐头瓶,(BC)15,Cornucopia_PickledEggsGold,金蛋 ×1,腌鸡蛋 ×3（金）,4000,66.7
+罐头瓶,(BC)15,Cornucopia_PickledEggsOstrich,鸵鸟蛋 ×1,腌鸡蛋 ×10,4000,66.7
+罐头瓶,(BC)15,Cornucopia_PickledEggs,[蛋] ×1 + [任意蛋] ×1,腌鸡蛋（沿用原料名）,4000,66.7
+罐头瓶,(BC)15,Cornucopia_PickledFish,[任意鱼 + 非蟹笼鱼 + 非鳀鱼 + 非沙丁鱼] ×1,腌鱼（沿用原料名）,4000,66.7
+罐头瓶,(BC)15,Cornucopia_Sauerkraut,红叶卷心菜 ×1 + [卷心菜] ×1,德国泡菜 ×2、德国泡菜,4000,66.7
+醋桶,(BC)Cornucopia_VinegarKeg,Cornucopia_Vinegar,苹果 ×1 + 葡萄 ×1 + 大米 ×1 + 椰子 ×1 + [葡萄] ×1 + [谷物] ×1,醋,360,6.0
+醋桶,(BC)Cornucopia_VinegarKeg,Cornucopia_VinegarUnmilledRice,未碾米 ×1,醋,900,15.0
+蜡桶,(BC)Cornucopia_WaxBarrel,Cornucopia_SnackCheese,奶酪 ×1 + 山羊奶酪 ×1 + [奶酪] ×1,奶酪小食 ×3,3000,50.0
+蜡桶,(BC)Cornucopia_WaxBarrel,Cornucopia_WaxMelts,精油 ×1,香薰蜡烛（沿用原料名）,3000,50.0
+蜡桶,(BC)Cornucopia_WaxBarrel,Cornucopia_Candles,[任意花卉] ×1 + [任意水果] ×1 + [香草] ×1 + [坚果] ×1 + [香料] ×1 + [浆果] ×1 + 咖啡 ×1 + 绿茶 ×1,香烛（沿用原料名）,3000,50.0
+酸奶罐,(BC)Cornucopia_YogurtJar,Cornucopia_PlainYogurtGold,大壶牛奶 ×1,原味酸奶（金）,400,6.7
+酸奶罐,(BC)Cornucopia_YogurtJar,Cornucopia_PlainYogurtGoat,羊奶 ×1,原味酸奶 ×2,400,6.7
+酸奶罐,(BC)Cornucopia_YogurtJar,Cornucopia_PlainYogurtGoatGold,大瓶羊奶 ×1,原味酸奶 ×2（金）,400,6.7
+酸奶罐,(BC)Cornucopia_YogurtJar,Cornucopia_PlainYogurt,牛奶 ×1 + [任意奶 + 动物奶] ×1,原味酸奶,400,6.7
+酸奶罐,(BC)Cornucopia_YogurtJar,Cornucopia_WildHoneyYogurt,[蜂蜜 + 未腌制] ×1,风味酸奶（沿用原料名）（金）、风味酸奶（沿用原料名）,960,16.0
+酸奶罐,(BC)Cornucopia_YogurtJar,Cornucopia_FlavoredHoneyYogurt,[蜂蜜 + 已腌制] ×1,风味酸奶（沿用原料名）（金）、风味酸奶（沿用原料名）,960,16.0
+酸奶罐,(BC)Cornucopia_YogurtJar,Cornucopia_FlavoredYogurt,[任意水果] ×1 + 咖啡 ×1 + [风味酸奶] ×1,风味酸奶（沿用原料名）（金）、风味酸奶（沿用原料名）,960,16.0

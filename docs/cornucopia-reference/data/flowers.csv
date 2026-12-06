@@ -1,0 +1,41 @@
+﻿mod,seed_zh,harvest_zh,harvest_en,crop_id,seasons,days,regrow,seed_price,price,tints,note,pack
+flowers,蓝绣线菊种子,蓝绣线菊,Blue Mist,Cornucopia_BlueMistSeeds,summer,7,,10,30,0,,基础包
+flowers,野菊种子,野菊,Chrysanthemum,Cornucopia_ChrysanthemumSeeds,fall,9,,20,80,4,,基础包
+flowers,鸢尾球茎,鸢尾,Iris,Cornucopia_IrisSeeds,fall,10,,25,90,0,,基础包
+flowers,百合球茎,百合,Lily,Cornucopia_LilySeeds,summer,9,,25,90,5,,基础包
+flowers,莲藕根,莲花,Lotus,Cornucopia_LotusSeeds,summer,11,,30,150,0,水田,基础包
+flowers,牵牛花架,牵牛花,Morning Glory,Cornucopia_MorningGlorySeeds,spring,10,4,120,110,0,棚架、每次 1–2 个,基础包
+flowers,兰花球茎,兰花,Orchid,Cornucopia_OrchidSeeds,summer/fall,10,,100,300,3,,基础包
+flowers,三色堇种子,三色堇,Pansy,Cornucopia_PansySeeds,spring,6,,15,50,4,,基础包
+flowers,荆芥种子,荆芥,Pink Cat,Cornucopia_PinkCatSeeds,spring,5,,10,30,0,,基础包
+flowers,玫瑰种子,玫瑰,Rose,Cornucopia_RoseSeeds,spring/summer/fall,12,,100,290,4,,基础包
+flowers,蜜蜂香脂种子,蜜蜂香脂,Bee Balm,Cornucopia_BeeBalmSeeds,fall,8,,10,30,0,,扩展花卉包
+flowers,蓝花楹种子,蓝花楹,Bluebonnet,Cornucopia_BluebonnetSeeds,spring,7,,10,30,0,,扩展花卉包
+flowers,毛茛种子,毛茛,Buttercup,Cornucopia_ButtercupSeeds,summer,6,,10,25,0,,扩展花卉包
+flowers,康乃馨种子,康乃馨,Carnation,Cornucopia_CarnationSeeds,spring/summer,7,,20,80,3,,扩展花卉包
+flowers,洋甘菊种子,洋甘菊,Chamomile,Cornucopia_ChamomileSeeds,spring,5,,10,35,0,,扩展花卉包
+flowers,克拉里鼠尾草种子,克拉里鼠尾草,Clary Sage,Cornucopia_ClarySageSeeds,summer,8,,10,30,0,,扩展花卉包
+flowers,铁线莲花架,铁线莲,Clematis,Cornucopia_ClematisSeeds,fall,10,3,45,110,0,棚架、25% 额外产出,扩展花卉包
+flowers,大丽花种子,大丽花,Dahlia,Cornucopia_DahliaSeeds,fall,6,,15,50,4,,扩展花卉包
+flowers,雏菊种子,雏菊,Daisy,Cornucopia_DaisySeeds,summer,4,,5,15,0,,扩展花卉包
+flowers,艳红合欢花苞,艳红合欢,Fairy Duster,Cornucopia_FairyDusterSeeds,fall,7,,10,40,0,,扩展花卉包
+flowers,小苍兰球茎,小苍兰,Freesia,Cornucopia_FreesiaSeeds,fall,8,,20,80,4,,扩展花卉包
+flowers,天竺葵种子,天竺葵,Geranium,Cornucopia_GeraniumSeeds,fall,9,,20,80,0,,扩展花卉包
+flowers,金银花花架,金银花,Honeysuckle,Cornucopia_HoneysuckleSeeds,spring/summer,16,3,120,110,0,棚架、每次 1–2 个、25% 额外产出,扩展花卉包
+flowers,风信子种子,风信子,Hyacinth,Cornucopia_HyacinthSeeds,spring,7,,20,80,3,,扩展花卉包
+flowers,绣球花种子,绣球花,Hydrangea,Cornucopia_HydrangeaSeeds,summer,10,,20,80,3,,扩展花卉包
+flowers,飞燕草种子,飞燕草,Larkspur,Cornucopia_LarkspurSeeds,spring,9,,25,90,3,,扩展花卉包
+flowers,薰衣草种子,薰衣草,Lavender,Cornucopia_LavenderSeeds,summer,6,,10,30,0,,扩展花卉包
+flowers,羽扇豆种子,羽扇豆,Lupine,Cornucopia_LupineSeeds,summer,7,,15,50,4,,扩展花卉包
+flowers,牡丹种子,牡丹,Peony,Cornucopia_PeonySeeds,spring,9,,25,110,0,,扩展花卉包
+flowers,矮牵牛种子,矮牵牛,Petunia,Cornucopia_PetuniaSeeds,summer,6,,15,50,0,,扩展花卉包
+flowers,猪笼草花架,猪笼草,Pitcher Plant,Cornucopia_PitcherPlantSeeds,fall,15,5,150,150,0,水田,扩展花卉包
+flowers,紫锥花种子,紫锥花,Purple Coneflower,Cornucopia_PurpleConeflowerSeeds,fall,9,,15,60,0,,扩展花卉包
+flowers,大王花切花,大王花,Rafflesia,Cornucopia_RafflesiaSeeds,spring/summer/fall/winter,34,,500,2400,0,,扩展花卉包
+flowers,春日玫瑰花架,春日玫瑰,Spring Rose,Cornucopia_RoseSpringSeeds,spring,12,5,100,290,0,棚架,扩展花卉包
+flowers,夏日玫瑰花架,夏日玫瑰,Summer Rose,Cornucopia_RoseSummerSeeds,summer,12,5,100,290,0,棚架,扩展花卉包
+flowers,秋日玫瑰花架,秋日玫瑰,Fall Rose,Cornucopia_RoseFallSeeds,fall,12,5,100,290,0,棚架,扩展花卉包
+flowers,冬日玫瑰花架,冬日玫瑰,Winter Rose,Cornucopia_RoseWinterSeeds,winter,12,5,100,290,0,棚架,扩展花卉包
+flowers,五彩玫瑰花架,五彩玫瑰,Prismatic Rose,Cornucopia_RosePrismaticSeeds,spring/summer/fall,20,,1000,1500,0,,扩展花卉包
+flowers,紫罗兰种子,紫罗兰,Violet,Cornucopia_VioletSeeds,spring,6,,10,30,0,,扩展花卉包
+flowers,狼毒乌头种子,狼毒乌头,Wolfsbane,Cornucopia_WolfsbaneSeeds,summer,13,,25,140,0,,扩展花卉包
