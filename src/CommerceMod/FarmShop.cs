@@ -62,12 +62,13 @@ internal static class FarmShop
     private static void FocusUpgradeTarget(CarpenterMenu __instance, GameLocation location, out bool __state)
     {
         __state = false;
-        if (__instance.TargetViewportCenterOnTile.HasValue || __instance.Blueprint?.Id != UpgradedBuildingId
+        if (__instance.TargetViewportCenterOnTile.HasValue || __instance.Blueprint is not CarpenterMenu.BlueprintEntry blueprint
+            || (blueprint.Id != UpgradedBuildingId && !FarmRestaurant.IsUpgrade(blueprint.Id))
             || __instance.Action is not (CarpenterMenu.CarpentryAction.None or CarpenterMenu.CarpentryAction.Upgrade)
             || !MarketStock.IsCommerceFarmHost() || location != Game1.getFarm())
             return;
 
-        Building? shop = location.buildings.FirstOrDefault(building => building.buildingType.Value == BuildingId
+        Building? shop = location.buildings.FirstOrDefault(building => building.buildingType.Value == blueprint.UpgradeFrom
             && !building.isMoving && !building.isUnderConstruction(ignoreUpgrades: false));
         if (shop is null)
             return;

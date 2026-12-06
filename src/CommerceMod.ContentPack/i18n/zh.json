@@ -1,4 +1,10 @@
 {
+  "restaurant-name": "餐厅",
+  "restaurant-description": "内有餐桌、四把椅子和一个大备餐箱。备好成菜后可开门供应午餐和晚餐。",
+  "large-restaurant-name": "扩建餐厅",
+  "large-restaurant-description": "升级已有餐厅，增加布置餐桌和备餐箱的空间。保留现有家具、菜单和库存。",
+  "deluxe-restaurant-name": "高级餐厅",
+  "deluxe-restaurant-description": "再次扩大餐厅，室内地图为 38 × 34 格。保留现有家具、菜单和库存。",
   "purslane-name": "马齿苋",
   "purslane-description": "红褐色细茎上长着肥厚的嫩叶。夏天可在煤矿森林采到。",
   "purslane-eggs-name": "马齿苋炒蛋",

@@ -446,14 +446,14 @@ internal sealed class MarketRetail
         return counter.Y < origin.Y ? 2 : 0;
     }
 
-    private static bool IsWalkable(GameLocation location, Point tile)
+    internal static bool IsWalkable(GameLocation location, Point tile)
     {
         return location.isTileOnMap(tile) && !location.isOpenWater(tile.X, tile.Y)
             && location.doesTileHaveProperty(tile.X, tile.Y, "NPCBarrier", "Back") is null
             && !location.IsTileBlockedBy(tile.ToVector2(), CollisionMask.All & ~CollisionMask.Farmers, CollisionMask.All);
     }
 
-    private static Stack<Point>? FindRoute(GameLocation location, Point start, IEnumerable<Point> destinations, out Point destination)
+    internal static Stack<Point>? FindRoute(GameLocation location, Point start, IEnumerable<Point> destinations, out Point destination)
     {
         var exits = location.warps.Select(warp => new Point(warp.X, warp.Y)).ToHashSet();
         HashSet<Point> targets = destinations.Where(tile => !exits.Contains(tile) && (tile == start || IsWalkable(location, tile))).ToHashSet();

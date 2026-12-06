@@ -16,11 +16,13 @@ public sealed class ModEntry : Mod
         TreeDrawPatch.Apply(ModManifest.UniqueID, Monitor);
         MapControlsConfig config = MapControlsConfig.Load(helper);
         FarmShop.Register(helper, ModManifest.UniqueID);
+        FarmRestaurant.Register(helper);
         CommerceBoard.RegisterQueries();
         new ChestBrowser(helper).Register(ModManifest.UniqueID);
         PurslaneForage.Register(helper);
 
         var retail = new MarketRetail(helper);
+        new RestaurantGuests(helper, retail.Ledger, ModManifest.UniqueID);
         var services = new CommerceServices(helper, retail);
         helper.Events.GameLoop.SaveLoaded += (_, _) => services.SyncCommissionJournal();
         helper.Events.GameLoop.DayStarted += (_, _) => services.SyncCommissionJournal();
@@ -37,7 +39,8 @@ public sealed class ModEntry : Mod
 
     private void HandleShortcuts(MapControlsConfig config, CommerceServices services)
     {
-        if (Game1.activeClickableMenu is (CommerceServicesMenu or MarketPricesMenu) && config.CommerceServices.JustPressed())
+        if (Game1.activeClickableMenu is (CommerceServicesMenu or MarketPricesMenu or RestaurantDishesMenu)
+            && config.CommerceServices.JustPressed())
         {
             Helper.Input.SuppressActiveKeybinds(config.CommerceServices);
             Game1.activeClickableMenu.exitThisMenu();

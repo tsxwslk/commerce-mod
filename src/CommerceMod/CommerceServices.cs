@@ -41,10 +41,73 @@ internal sealed class CommerceServices
 
     public void OpenFromShortcut()
     {
-        if (GetCurrentShop() is not null || marketRetail.GetFacingTable() is not null)
+        if (FarmRestaurant.CurrentRoom() is GameLocation restaurant)
+            OpenDiningMenu(restaurant);
+        else if (GetCurrentShop() is not null || marketRetail.GetFacingTable() is not null)
             OpenMarket();
         else
             Open();
+    }
+
+    private void OpenDiningMenu(GameLocation room)
+    {
+        if (FarmRestaurant.CurrentRoom() != room)
+            return;
+
+        Action reopen = () => OpenDiningMenu(room);
+        bool open = FarmRestaurant.IsOpen(room);
+        var options = new List<CommerceServicesMenu.Option>
+        {
+            Option(open ? "farm-shop-close" : "farm-shop-open", () =>
+            {
+                if (FarmRestaurant.CurrentRoom() == room)
+                    FarmRestaurant.ToggleOpen(room);
+                reopen();
+            }),
+            Option("restaurant-prep-chests", () => OpenPrepChests(room, 0)),
+            Option("restaurant-dishes", () => OpenDiningDishes(room)),
+            Option("market-ledger", () => OpenMarketLedger(back: reopen))
+        };
+        ShowDetailedMenu(Text("restaurant-menu"), translation.Get(open ? "restaurant.dining-open" : "restaurant.dining-closed"),
+            Open, options.ToArray());
+    }
+
+    private void OpenDiningDishes(GameLocation room)
+    {
+        if (FarmRestaurant.CurrentRoom() != room)
+            return;
+
+        Game1.activeClickableMenu = new RestaurantDishesMenu(room, translation, () => OpenDiningMenu(room));
+        Game1.playSound("bigSelect");
+    }
+
+    private void OpenPrepChests(GameLocation room, int page)
+    {
+        if (FarmRestaurant.CurrentRoom() != room)
+            return;
+
+        const int pageSize = 6;
+        var chests = FarmRestaurant.Chests(room).ToArray();
+        page = Math.Clamp(page, 0, Math.Max(0, (chests.Length - 1) / pageSize));
+        var options = new List<CommerceServicesMenu.Option>();
+        foreach (Chest chest in chests.Skip(page * pageSize).Take(pageSize))
+        {
+            bool selected = FarmRestaurant.IsPrepChest(chest);
+            var tile = chest.TileLocation.ToPoint();
+            string title = translation.Get("chest-browser.entry", new { chest = chest.DisplayName, x = tile.X, y = tile.Y });
+            options.Add(new(title, () =>
+            {
+                if (FarmRestaurant.CurrentRoom() == room && FarmRestaurant.Chests(room).Contains(chest))
+                    FarmRestaurant.TogglePrepChest(chest);
+                OpenPrepChests(room, page);
+            }, Subtitle: translation.Get(selected ? "restaurant.prep-selected" : "restaurant.prep-unselected")));
+        }
+        if (page > 0)
+            options.Add(Option("previous-page", () => OpenPrepChests(room, page - 1)));
+        if ((page + 1) * pageSize < chests.Length)
+            options.Add(Option("next-page", () => OpenPrepChests(room, page + 1)));
+        ShowDetailedMenu(Text("restaurant-prep-chests"), translation.Get("restaurant.prep-hint"),
+            () => OpenDiningMenu(room), options.ToArray());
     }
 
     public void Open()
@@ -171,18 +234,18 @@ internal sealed class CommerceServices
 
     private static string FormatPriceRange(int minimum, int maximum) => minimum == maximum ? $"{minimum}" : $"{minimum}–{maximum}";
 
-    private void OpenMarketLedger(bool yesterday = false)
+    private void OpenMarketLedger(bool yesterday = false, Action? back = null)
     {
         MarketLedger.DailyView day = marketRetail.Ledger.GetDailyView(yesterday);
-        Action reopen = () => OpenMarketLedger(yesterday);
+        Action reopen = () => OpenMarketLedger(yesterday, back);
         var options = new List<CommerceServicesMenu.Option>();
         if (day.Transactions.Length > 0)
             options.Add(Option("market-transactions", () => OpenLedgerDetails("market-transactions", day.Transactions, 4, reopen)));
         if (day.Demand.Length > 0)
             options.Add(Option("market-demand", () => OpenLedgerDetails("market-demand", day.Demand, 2, reopen, separator: "^^")));
         options.Add(Option("market-stock-plan", () => OpenStockPlan(reopen, yesterday)));
-        options.Add(Option(yesterday ? "market-today" : "market-yesterday", () => OpenMarketLedger(!yesterday)));
-        ShowDetailedMenu(Text("market-ledger"), day.Summary, OpenMarket, options.ToArray());
+        options.Add(Option(yesterday ? "market-today" : "market-yesterday", () => OpenMarketLedger(!yesterday, back)));
+        ShowDetailedMenu(Text("market-ledger"), day.Summary, back ?? OpenMarket, options.ToArray());
     }
 
     private void OpenStockPlan(Action back, bool yesterday)

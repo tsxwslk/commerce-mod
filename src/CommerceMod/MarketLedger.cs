@@ -77,10 +77,14 @@ internal sealed class MarketLedger
         Write(farm, ledger, day);
     }
 
-    internal void RecordSale(Farm farm, Sale sale)
+    internal void RecordDiningSale(Farm farm, Sale sale) => RecordSale(farm, sale, dining: true);
+
+    internal void RecordSale(Farm farm, Sale sale, bool dining = false)
     {
         Ledger ledger = Read(farm);
         Day day = GetDay(ledger, Game1.Date.TotalDays);
+        if (dining && !day.Visitors.Contains(sale.Buyer))
+            day.Visitors.Add(sale.Buyer);
         day.Sales.Add(sale);
         Write(farm, ledger with { LastSale = sale }, day);
     }
@@ -213,8 +217,16 @@ internal sealed class MarketLedger
     private static int CountBought(List<Sale> sales, string buyer, string itemId) =>
         sales.Where(sale => sale.Buyer == buyer && MarketShopping.Matches(itemId, sale.ItemId)).Sum(sale => sale.Quantity);
 
-    private string BuyerName(string buyer) => buyer == "tsxwslk.CommerceMod_Texas"
-        ? translation.Get("market-visitor.texas") : Game1.getCharacterFromName(buyer)?.displayName ?? buyer;
+    private string BuyerName(string buyer)
+    {
+        if (buyer == "tsxwslk.CommerceMod_Texas")
+            return translation.Get("market-visitor.texas");
+        if (buyer.StartsWith(RestaurantGuests.LunchBuyerPrefix, StringComparison.Ordinal))
+            return translation.Get("restaurant.guest", new { number = buyer[RestaurantGuests.LunchBuyerPrefix.Length..] });
+        if (buyer.StartsWith(RestaurantGuests.DinnerBuyerPrefix, StringComparison.Ordinal))
+            return translation.Get("restaurant.dinner-guest", new { number = buyer[RestaurantGuests.DinnerBuyerPrefix.Length..] });
+        return Game1.getCharacterFromName(buyer)?.displayName ?? buyer;
+    }
 
     private string FormatSale(Sale sale) => translation.Get("market-retail.receipt", new
     {

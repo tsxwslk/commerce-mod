@@ -106,6 +106,7 @@ internal sealed class CommerceBoard
 
     internal static bool HasCompleted(Farm farm) => GetState(farm, Bouquet) == Completed;
     internal static bool HasUnlockedPakChoi(Farm farm) => GetState(farm, Pierre) == Completed;
+    internal static bool HasCompletedTasting(Farm farm) => GetState(farm, SummerTasting) == Completed;
 
     internal bool HasTastingDelivery => MarketStock.IsCommerceFarmHost() && GetState(Game1.getFarm(), SummerTasting) == Accepted;
 

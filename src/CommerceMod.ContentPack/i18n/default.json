@@ -1,4 +1,10 @@
 {
+  "restaurant-name": "Restaurant",
+  "restaurant-description": "Includes a dining table, four chairs, and a large prep chest. Stock cooked dishes and open for lunch and dinner.",
+  "large-restaurant-name": "Large Restaurant",
+  "large-restaurant-description": "Upgrade your restaurant for more room for tables and prep chests. Keeps your furniture, menu, and stock.",
+  "deluxe-restaurant-name": "Deluxe Restaurant",
+  "deluxe-restaurant-description": "Expand again to a 38 × 34 tile interior. Keeps your furniture, menu, and stock.",
   "purslane-name": "Purslane",
   "purslane-description": "A summer forest green with fleshy leaves and reddish stems.",
   "purslane-eggs-name": "Purslane Scrambled Eggs",
