@@ -1,6 +1,17 @@
 {
-  "produce-shop-name": "农产品店",
-  "produce-shop-description": "带有三张陈列桌和一个补货箱的小店。建议建在销售街北侧，门前留出顾客通道。",
+  "pak-choi-seeds-name": "小白菜种子",
+  "pak-choi-seeds-description": "春季播种，5 天成熟。",
+  "pak-choi-name": "小白菜",
+  "pak-choi-description": "叶片嫩绿，菜梗清甜的春季蔬菜。",
+  "bouquet-workbench-name": "花束工作台",
+  "bouquet-workbench-description": "手持郁金香或蓝爵放入工作台。背包里还需要另一种花和一份纤维，一小时后可收取春日花束。",
+  "spring-bouquet-name": "春日花束",
+  "spring-bouquet-description": "用郁金香、蓝爵和纤维扎成的花束。可以摆在摊位或店铺里出售。",
+  "bouquet-missing-fiber": "背包里还需要一份纤维。",
+  "farm-shop-name": "店铺",
+  "farm-shop-description": "内有三张陈列桌和一个补货箱。由你决定卖什么，门前要给顾客留条路。",
+  "large-shop-name": "扩建店铺",
+  "large-shop-description": "扩大店铺的室内空间，可以摆放更多陈列桌。店内已有的家具和货品会保留。",
   "farm-description": "商会农场_农场东北是临水的销售区，两座桥通往开阔的农地。",
   "market-stall-name": "农场摊位",
   "starter-stall-title": "你的第一个农场摊位",
@@ -9,5 +20,5 @@
   "starter-market-kit-title": "开摊用的小桌子",
   "starter-market-kit-letter": "@，你好！^^送你三张小茶几和一个木箱。把茶几摆在箱子旁边，斜着挨着也可以。每张桌摆一件商品，箱里放同样的货，卖掉后就能补上。^^刘易斯",
   "gus-order-title": "餐吧的蔬菜订单",
-  "gus-order-letter": "@，你好！^^餐吧最近想进一小批蔬菜。商会服务的「商家订单」上写了我要买什么、出多少钱。你有余货的话，可以在那儿接单，一周内把蔬菜放进餐吧厨房的冰箱。^^格斯"
+  "gus-order-letter": "@，你好！^^餐吧最近想进一小批蔬菜。到农场公交站入口广场北侧的商会任务板，看看「格斯的采购订单」。你有余货的话，可以在那儿接单，一周内把蔬菜放进餐吧厨房的冰箱。^^格斯"
 }

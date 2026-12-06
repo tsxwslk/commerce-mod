@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using HarmonyLib;
 using Microsoft.Xna.Framework;
 using StardewModdingAPI;
@@ -36,8 +37,11 @@ internal sealed class MarketStock
                 return;
             Farm farm = Game1.getFarm();
             RefillTables(farm);
-            if (ProduceShop.GetInterior(farm) is GameLocation shop)
-                RefillTables(shop);
+            foreach (var building in FarmShop.GetBuildings(farm))
+            {
+                if (FarmShop.GetInterior(building) is GameLocation shop)
+                    RefillTables(shop);
+            }
         };
         helper.ConsoleCommands.Add("commerce_test_sale", "Simulate a sale at the table you face, or supply integer tile coordinates. Usage: commerce_test_sale [tile-x tile-y]",
             SimulateSale);
@@ -100,6 +104,67 @@ internal sealed class MarketStock
     }
 
     internal static bool IsMarketFurniture(Furniture table) => table.QualifiedItemId is MarketEndTableId or MarketStallId;
+
+    internal static int CountAvailable(GameLocation location, Furniture table, Object display, int maximum, int unitPrice)
+    {
+        int quantity = 1;
+        foreach (Object stock in GetMatchingStock(location, table, display, unitPrice))
+        {
+            quantity += Math.Min(maximum - quantity, stock.Stack);
+            if (quantity == maximum)
+                break;
+        }
+        return quantity;
+    }
+
+    internal static IEnumerable<Object> GetMatchingStock(GameLocation location, Furniture table, Object display, int unitPrice)
+    {
+        foreach (Chest chest in GetSaleChests(location, table))
+        {
+            foreach (Item item in chest.GetItemsForPlayer())
+            {
+                if (item is Object stock && IsMatchingStock(stock, display, unitPrice))
+                    yield return stock;
+            }
+        }
+    }
+
+    internal static int Buy(GameLocation location, Furniture table, Object display, int maximum)
+    {
+        if (maximum <= 0 || !ReferenceEquals(table.heldObject.Value, display) || TakeForSale(location, table) is null)
+            return 0;
+
+        int quantity = 1;
+        int unitPrice = MarketPrice.GetSalePrice(display);
+        foreach (Chest chest in GetSaleChests(location, table))
+        {
+            if (quantity == maximum)
+                break;
+
+            var items = chest.GetItemsForPlayer();
+            for (int slot = items.Count - 1; slot >= 0 && quantity < maximum; slot--)
+            {
+                if (items[slot] is not Object stock || !IsMatchingStock(stock, display, unitPrice))
+                    continue;
+
+                int count = Math.Min(maximum - quantity, stock.Stack);
+                if (count == stock.Stack)
+                    items.RemoveAt(slot);
+                else
+                    stock.Stack -= count;
+                quantity += count;
+            }
+        }
+        return quantity;
+    }
+
+    // As with restocking, an open chest already has a mutex owner.
+    private static IEnumerable<Chest> GetSaleChests(GameLocation location, Furniture table) =>
+        GetSupplyChests(location, table).Where(chest => !chest.GetMutex().IsLocked());
+
+    private static bool IsMatchingStock(Object stock, Object display, int unitPrice) =>
+        stock.QualifiedItemId == display.QualifiedItemId && stock.Quality == display.Quality
+        && stock.Stack > 0 && GetPrice(stock) > 0 && MarketPrice.GetSalePrice(stock) == unitPrice;
 
     internal static bool CanSell(Object? item) => item is { Stack: 1 } && GetPrice(item) > 0;
 

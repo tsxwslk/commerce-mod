@@ -17,7 +17,7 @@ internal sealed class CommerceServicesMenu : IClickableMenu
     private const int Header = 68;
     private const int ButtonHeight = 64;
 
-    internal sealed record Option(string Label, Action Select, Color? Tint = null);
+    internal sealed record Option(string Label, Action Select, Color? Tint = null, bool Completed = false);
 
     private readonly string title;
     private readonly string? description;
@@ -63,7 +63,8 @@ internal sealed class CommerceServicesMenu : IClickableMenu
         foreach (ClickableComponent button in buttons)
         {
             Rectangle box = button.bounds;
-            Color? tint = options[button.myID].Tint;
+            Option option = options[button.myID];
+            Color? tint = option.Tint;
             Color fill = tint ?? Color.White;
             if (box.Contains(cursor))
             {
@@ -71,11 +72,37 @@ internal sealed class CommerceServicesMenu : IClickableMenu
                 fill = tint.HasValue ? Color.Lerp(fill, highlight, 0.35f) : highlight;
             }
             drawTextureBox(b, Game1.menuTexture, new Rectangle(0, 256, 60, 60), box.X, box.Y, box.Width, box.Height, fill, 0.55f, drawShadow: false);
-            SpriteText.drawStringHorizontallyCenteredAt(b, button.name, box.Center.X, box.Y + 17);
+            int labelX = box.Center.X;
+            if (option.Completed)
+            {
+                int size = Math.Clamp((int)(SpriteText.getHeightOfString(button.name) * 0.85f), 22, 36);
+                int textWidth = SpriteText.getWidthOfString(button.name);
+                const int spacing = 10;
+                labelX += (size + spacing) / 2;
+                DrawCheckMark(b, labelX - textWidth / 2 - spacing - size, box.Center.Y - size / 2, size);
+            }
+            SpriteText.drawStringHorizontallyCenteredAt(b, button.name, labelX, box.Y + 17);
         }
 
         upperRightCloseButton.draw(b);
         drawMouse(b);
+    }
+
+    private static void DrawCheckMark(SpriteBatch batch, int x, int y, int size)
+    {
+        var start = new Vector2(x + size * 0.12f, y + size * 0.54f);
+        var corner = new Vector2(x + size * 0.40f, y + size * 0.87f);
+        var end = new Vector2(x + size * 0.88f, y + size * 0.13f);
+        DrawStroke(start, corner);
+        DrawStroke(corner, end);
+
+        void DrawStroke(Vector2 from, Vector2 to)
+        {
+            Vector2 stroke = to - from;
+            batch.Draw(Game1.staminaRect, from, new Rectangle(0, 0, 1, 1), new Color(36, 113, 52),
+                MathF.Atan2(stroke.Y, stroke.X), new Vector2(0, 0.5f),
+                new Vector2(stroke.Length() + 1, Math.Max(3, size / 6)), SpriteEffects.None, 0f);
+        }
     }
 
     public override void receiveLeftClick(int x, int y, bool playSound = true)

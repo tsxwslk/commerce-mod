@@ -16,6 +16,7 @@ internal static class GusOrder
     private const string StarterOrderKey = "tsxwslk.CommerceMod/GusStarterOrder";
     private const string WeeklyOrderKey = "tsxwslk.CommerceMod/GusWeeklyOrder";
     private const string FridgeId = "GusFridge";
+    private const string JournalId = "tsxwslk.CommerceMod_GusOrder";
     private const string Egg = "(O)176";
     private const string Milk = "(O)184";
     private const int DaysPerWeek = 7;
@@ -54,7 +55,9 @@ internal static class GusOrder
             // Older receipts did not record a delivery date. Start their weekly cycle from this load.
             if (GetStarterOrder() is { Delivered: true, DeliveredDay: null } starter)
                 Game1.getFarm().modData[StarterOrderKey] = JsonSerializer.Serialize(starter with { DeliveredDay = Game1.Date.TotalDays });
+            SyncJournal();
         };
+        helper.Events.GameLoop.DayStarted += (_, _) => SyncJournal();
 
         var harmony = new Harmony(modId);
         harmony.Patch(AccessTools.Method(typeof(Crop), nameof(Crop.harvest)),
@@ -188,7 +191,27 @@ internal static class GusOrder
             data[StarterOrderKey] = JsonSerializer.Serialize(order);
         else
             data[WeeklyOrderKey] = JsonSerializer.Serialize(GetWeeklyOrders() with { Current = order });
+        SyncJournal();
         return true;
+    }
+
+    private static void SyncJournal()
+    {
+        if (!MarketStock.IsCommerceFarmHost())
+            return;
+        if (GetActiveOrder() is not Order order)
+        {
+            CommerceJournal.Remove(JournalId);
+            return;
+        }
+        var due = new WorldDate { TotalDays = order.DueDay };
+        string objective = translation.Get("gus-order.journal", new
+        {
+            item = GetItemName(order.ItemId), order.Quantity, order.Reward,
+            date = Utility.getDateStringFor(due.DayOfMonth, due.SeasonIndex, due.Year)
+        });
+        string title = translation.Get(order.WeekStartDay is null ? "gus-order.journal-title" : "gus-order.weekly-title");
+        CommerceJournal.Track(JournalId, title, objective, objective);
     }
 
     private static Order? GetActiveOrder()
@@ -262,6 +285,7 @@ internal static class GusOrder
             farm.modData[WeeklyOrderKey] = JsonSerializer.Serialize(new WeeklyOrders(receipt, receipt));
 
         Game1.player.Money += order.Reward;
+        CommerceJournal.Complete(JournalId);
         ledger.RecordOrderDelivery(farm, new MarketLedger.OrderDelivery(order.ItemId, order.Quantity, order.Reward));
         return true;
     }

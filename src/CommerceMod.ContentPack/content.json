@@ -31,17 +31,17 @@
       "Target": "Data/Buildings",
       "Entries": {
         "tsxwslk.CommerceMod_ProduceShop": {
-          "Name": "{{i18n:produce-shop-name}}",
-          "Description": "{{i18n:produce-shop-description}}",
+          "Name": "{{i18n:farm-shop-name}}",
+          "Description": "{{i18n:farm-shop-description}}",
           "Texture": "Buildings/Plank Cabin",
           "SourceRect": { "X": 0, "Y": 0, "Width": 80, "Height": 112 },
           "Size": { "X": 5, "Y": 3 },
-          "HumanDoor": { "X": 2, "Y": 1 },
-          "CollisionMap": "XXXXX\nXXXXX\nOOOOX",
+          "HumanDoor": { "X": 2, "Y": 2 },
+          "CollisionMap": "XXXXX\nXXXXX\nXXXXX",
           "IndoorMap": "Shed",
           "IndoorMapType": "StardewValley.Shed",
           "Builder": "Robin",
-          "BuildCondition": "tsxwslk.CommerceMod_ProduceShopUnlocked",
+          "BuildCondition": "tsxwslk.CommerceMod_ShopUnlocked",
           "BuildDays": 2,
           "BuildCost": 5000,
           "BuildMaterials": [
@@ -56,6 +56,29 @@
             { "ItemId": "(F)tsxwslk.CommerceMod_MarketEndTable", "Tile": { "X": 5, "Y": 4 } },
             { "ItemId": "(F)tsxwslk.CommerceMod_MarketEndTable", "Tile": { "X": 6, "Y": 5 } }
           ]
+        },
+        "tsxwslk.CommerceMod_LargeShop": {
+          "Name": "{{i18n:large-shop-name}}",
+          "Description": "{{i18n:large-shop-description}}",
+          "Texture": "Buildings/Plank Cabin",
+          "SourceRect": { "X": 80, "Y": 0, "Width": 80, "Height": 112 },
+          "Size": { "X": 5, "Y": 3 },
+          "HumanDoor": { "X": 2, "Y": 2 },
+          "CollisionMap": "XXXXX\nXXXXX\nXXXXX",
+          "IndoorMap": "Shed2",
+          "IndoorMapType": "StardewValley.Shed",
+          "Builder": "Robin",
+          "BuildingToUpgrade": "tsxwslk.CommerceMod_ProduceShop",
+          "BuildCondition": "tsxwslk.CommerceMod_ShopUpgradeUnlocked",
+          "BuildDays": 2,
+          "BuildCost": 12000,
+          "BuildMaterials": [
+            { "ItemId": "(O)388", "Amount": 200 },
+            { "ItemId": "(O)390", "Amount": 100 }
+          ],
+          "AdditionalPlacementTiles": [
+            { "TileArea": { "X": 2, "Y": 3, "Width": 1, "Height": 1 }, "OnlyNeedsToBePassable": true }
+          ]
         }
       }
     },
@@ -68,6 +91,130 @@
       "Action": "Load",
       "Target": "Mods/tsxwslk.CommerceMod/MarketStall",
       "FromFile": "assets/MarketStall.png"
+    },
+    {
+      "Action": "Load",
+      "Target": "Mods/tsxwslk.CommerceMod/BouquetWorkbench",
+      "FromFile": "assets/BouquetWorkbench.png"
+    },
+    {
+      "Action": "EditData",
+      "Target": "Data/BigCraftables",
+      "Entries": {
+        "tsxwslk.CommerceMod_BouquetWorkbench": {
+          "Name": "Bouquet Workbench",
+          "DisplayName": "{{i18n:bouquet-workbench-name}}",
+          "Description": "{{i18n:bouquet-workbench-description}}",
+          "Texture": "Mods/tsxwslk.CommerceMod/BouquetWorkbench",
+          "SpriteIndex": 0
+        }
+      }
+    },
+    {
+      "Action": "EditData",
+      "Target": "Data/CraftingRecipes",
+      "Entries": {
+        "tsxwslk.CommerceMod_BouquetWorkbench": "388 30 771 10/Home/tsxwslk.CommerceMod_BouquetWorkbench/true/null"
+      }
+    },
+    {
+      "Action": "Load",
+      "Target": "Mods/tsxwslk.CommerceMod/PakChoiObjects",
+      "FromFile": "assets/PakChoiObjects.png"
+    },
+    {
+      "Action": "Load",
+      "Target": "Mods/tsxwslk.CommerceMod/PakChoiCrop",
+      "FromFile": "assets/PakChoiCrop.png"
+    },
+    {
+      "Action": "EditData",
+      "Target": "Data/Crops",
+      "Entries": {
+        "tsxwslk.CommerceMod_PakChoiSeeds": {
+          "Seasons": ["Spring"],
+          "DaysInPhase": [1, 1, 1, 2],
+          "HarvestItemId": "tsxwslk.CommerceMod_PakChoi",
+          "Texture": "Mods/tsxwslk.CommerceMod/PakChoiCrop",
+          "SpriteIndex": 0
+        }
+      }
+    },
+    {
+      "Action": "EditData",
+      "Target": "Data/Shops",
+      "TargetField": ["SeedShop", "Items"],
+      "Entries": {
+        "tsxwslk.CommerceMod_PakChoiSeeds": {
+          "Id": "tsxwslk.CommerceMod_PakChoiSeeds",
+          "ItemId": "(O)tsxwslk.CommerceMod_PakChoiSeeds",
+          "Condition": "tsxwslk.CommerceMod_PakChoiInStock",
+          "Price": 35,
+          "IgnoreShopPriceModifiers": true,
+          "ApplyProfitMargins": true
+        }
+      }
+    },
+    {
+      "Action": "EditData",
+      "Target": "Data/Objects",
+      "Entries": {
+        "tsxwslk.CommerceMod_PakChoiSeeds": {
+          "Name": "Commerce Pak Choi Seeds",
+          "DisplayName": "{{i18n:pak-choi-seeds-name}}",
+          "Description": "{{i18n:pak-choi-seeds-description}}",
+          "Type": "Seeds",
+          "Category": -74,
+          "Price": 17,
+          "Texture": "Maps/springobjects",
+          "SpriteIndex": 491
+        },
+        "tsxwslk.CommerceMod_PakChoi": {
+          "Name": "Commerce Pak Choi",
+          "DisplayName": "{{i18n:pak-choi-name}}",
+          "Description": "{{i18n:pak-choi-description}}",
+          "Type": "Basic",
+          "Category": -75,
+          "Price": 65,
+          "Edibility": 12,
+          "Texture": "Mods/tsxwslk.CommerceMod/PakChoiObjects",
+          "SpriteIndex": 1
+        },
+        "tsxwslk.CommerceMod_SpringBouquet": {
+          "Name": "Spring Bouquet",
+          "DisplayName": "{{i18n:spring-bouquet-name}}",
+          "Description": "{{i18n:spring-bouquet-description}}",
+          "Type": "Basic",
+          "Category": -80,
+          "Price": 220,
+          "Texture": "Maps/springobjects",
+          "SpriteIndex": 458
+        }
+      }
+    },
+    {
+      "Action": "EditData",
+      "Target": "Data/Machines",
+      "Entries": {
+        "(BC)tsxwslk.CommerceMod_BouquetWorkbench": {
+          "AdditionalConsumedItems": [
+            { "ItemId": "(O)771", "RequiredCount": 1, "InvalidCountMessage": "{{i18n:bouquet-missing-fiber}}" }
+          ],
+          "OutputRules": [
+            {
+              "Id": "SpringBouquet",
+              "Triggers": [
+                { "Id": "Tulip", "RequiredItemId": "(O)591", "RequiredCount": 1 },
+                { "Id": "BlueJazz", "RequiredItemId": "(O)597", "RequiredCount": 1 }
+              ],
+              "OutputItem": [
+                { "ItemId": "(O)tsxwslk.CommerceMod_SpringBouquet" }
+              ],
+              "MinutesUntilReady": 60
+            }
+          ]
+        }
+      }
     },
     {
       "Action": "EditData",

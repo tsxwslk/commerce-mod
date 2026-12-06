@@ -15,10 +15,13 @@ public sealed class ModEntry : Mod
     {
         TreeDrawPatch.Apply(ModManifest.UniqueID, Monitor);
         MapControlsConfig config = MapControlsConfig.Load(helper);
-        ProduceShop.Register(helper);
+        FarmShop.Register(helper, ModManifest.UniqueID);
+        CommerceBoard.RegisterQueries();
 
         var retail = new MarketRetail(helper);
         var services = new CommerceServices(helper.Translation, retail);
+        helper.Events.GameLoop.SaveLoaded += (_, _) => services.SyncCommissionJournal();
+        BouquetWorkbench.Register(ModManifest.UniqueID, helper.Translation);
         new MarketStock(helper, Monitor).Register(ModManifest.UniqueID);
         GusOrder.Register(helper, ModManifest.UniqueID, retail.Ledger);
         helper.Events.GameLoop.SaveLoaded += (_, _) => FarmhouseLayout.UpdateExistingSave(Monitor);

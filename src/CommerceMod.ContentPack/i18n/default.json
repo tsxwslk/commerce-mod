@@ -1,6 +1,17 @@
 {
-  "produce-shop-name": "Produce Shop",
-  "produce-shop-description": "A small shop with three displays and a restock chest. Leave the entrance clear for customers when building on the north side of Market Street.",
+  "pak-choi-seeds-name": "Pak Choi Seeds",
+  "pak-choi-seeds-description": "Plant in spring. Takes 5 days to mature.",
+  "pak-choi-name": "Pak Choi",
+  "pak-choi-description": "A spring vegetable with tender green leaves and sweet stems.",
+  "bouquet-workbench-name": "Bouquet Workbench",
+  "bouquet-workbench-description": "Load a Tulip or Blue Jazz with the other flower and a Fiber in your inventory. Collect a Spring Bouquet after one hour.",
+  "spring-bouquet-name": "Spring Bouquet",
+  "spring-bouquet-description": "An arrangement of Tulips and Blue Jazz tied with fiber. Display it at a stand or shop to sell it.",
+  "bouquet-missing-fiber": "You also need one Fiber in your inventory.",
+  "farm-shop-name": "Shop",
+  "farm-shop-description": "A small shop with three display tables and a restock chest. Choose what to sell and leave the entrance clear for customers.",
+  "large-shop-name": "Shop Expansion",
+  "large-shop-description": "Expand the interior to make room for more displays. Existing furnishings and stock stay in the shop.",
   "farm-description": "Commerce Farm_A large farm with open land and a northeast market linked by two bridges.",
   "market-stall-name": "Market Stall",
   "starter-stall-title": "Your first market stall",
@@ -9,5 +20,5 @@
   "starter-market-kit-title": "Tables for your first stall",
   "starter-market-kit-letter": "Dear @,^^Here are three little tables and a chest. Put the tables next to the chest, even diagonally. Display one item per table and keep more of the same item in the chest for restocking.^^- Lewis",
   "gus-order-title": "An order from the saloon",
-  "gus-order-letter": "Dear @,^^I could use a few vegetables for the saloon. Check Merchant Orders in Commerce Services for what I'm buying and the price. If you have enough to spare, accept the order and put the vegetables in the saloon's kitchen fridge within a week.^^- Gus"
+  "gus-order-letter": "Dear @,^^I could use a few vegetables for the saloon. Look for Gus's Purchase Orders on the Commerce Board, north of the farm's bus stop entrance plaza. If you have enough to spare, accept the order and put the vegetables in the saloon's kitchen fridge within a week.^^- Gus"
 }
