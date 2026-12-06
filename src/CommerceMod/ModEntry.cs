@@ -18,6 +18,7 @@ public sealed class ModEntry : Mod
         FarmShop.Register(helper, ModManifest.UniqueID);
         CommerceBoard.RegisterQueries();
         new ChestBrowser(helper).Register(ModManifest.UniqueID);
+        PurslaneForage.Register(helper);
 
         var retail = new MarketRetail(helper);
         var services = new CommerceServices(helper, retail);
@@ -25,7 +26,7 @@ public sealed class ModEntry : Mod
         helper.Events.GameLoop.DayStarted += (_, _) => services.SyncCommissionJournal();
         BouquetWorkbench.Register(ModManifest.UniqueID, helper.Translation);
         new MarketStock(helper, Monitor).Register(ModManifest.UniqueID);
-        GusOrder.Register(helper, ModManifest.UniqueID, retail.Ledger);
+        GusOrder.Register(helper, ModManifest.UniqueID, retail.Ledger, services.Board);
         helper.Events.GameLoop.SaveLoaded += (_, _) => FarmhouseLayout.UpdateExistingSave(Monitor);
         helper.Events.GameLoop.DayStarted += (_, _) => FarmhouseLayout.FurnishStarterHouse();
         helper.Events.GameLoop.DayStarted += InitializeTileIndicators;

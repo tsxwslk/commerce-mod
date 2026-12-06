@@ -16,6 +16,8 @@ internal sealed class CommerceBoard
     internal const string PakChoiId = "(O)tsxwslk.CommerceMod_PakChoi";
     internal const string QuailId = "tsxwslk.CommerceMod_Quail";
     internal const string QuailEggId = "(O)tsxwslk.CommerceMod_QuailEgg";
+    internal const string SummerRecipe = "tsxwslk.CommerceMod_RoastedSummerVegetables";
+    internal const string SummerDish = "(O)" + SummerRecipe;
     private const string Accepted = "accepted";
     private const string Completed = "completed";
     private const string Expired = "expired";
@@ -67,6 +69,12 @@ internal sealed class CommerceBoard
         Prerequisite: farm => farm.buildings.Any(building => !building.isUnderConstruction()
             && building.GetIndoors() is AnimalHouse && building.GetData()?.ValidOccupantTypes?.Contains("Coop") == true));
 
+    private static readonly Commission SummerTasting = new("summer-tasting", "tsxwslk.CommerceMod/SummerTasting",
+        "tsxwslk.CommerceMod_SummerTasting",
+        new Material[] { new("(O)256", 3), new("(O)260", 3), new("(O)247", 1) },
+        () => ItemRegistry.GetData(SummerDish) is not null && CraftingRecipe.cookingRecipes.ContainsKey(SummerRecipe),
+        () => Game1.player.cookingRecipes.TryAdd(SummerRecipe, 0));
+
     private static readonly Commission[] ArknightsCommissions =
     {
         new("texas", "tsxwslk.CommerceMod/TexasCommission", "tsxwslk.CommerceMod_TexasCommission",
@@ -76,7 +84,7 @@ internal sealed class CommerceBoard
             new Material[] { new("(O)613", 3), new("(O)340", 2) }, () => true,
             GoldReward: 650, PortraitAsset: "Mods/tsxwslk.CommerceMod/ExusiaiPortrait", Weekly: true)
     };
-    private static readonly Commission[] Commissions = new[] { Bouquet, Pierre, Marnie }.Concat(ArknightsCommissions).ToArray();
+    private static readonly Commission[] Commissions = new[] { Bouquet, Pierre, Marnie, SummerTasting }.Concat(ArknightsCommissions).ToArray();
 
     private readonly ITranslationHelper translation;
     private readonly IGameContentHelper content;
@@ -98,6 +106,28 @@ internal sealed class CommerceBoard
 
     internal static bool HasCompleted(Farm farm) => GetState(farm, Bouquet) == Completed;
     internal static bool HasUnlockedPakChoi(Farm farm) => GetState(farm, Pierre) == Completed;
+
+    internal bool HasTastingDelivery => MarketStock.IsCommerceFarmHost() && GetState(Game1.getFarm(), SummerTasting) == Accepted;
+
+    internal void OpenTastingDelivery()
+    {
+        if (!HasTastingDelivery || Game1.currentLocation?.Name != "Saloon")
+            return;
+
+        ShowDetail(Text(SummerTasting, "title"),
+            Text(SummerTasting, "description", Details(SummerTasting)) + "^"
+                + translation.Get("commission.held", new { materials = FormatMaterials(SummerTasting, showHeld: true) }),
+            () => Game1.exitActiveMenu(),
+            new CommerceServicesMenu.Option(translation.Get("commission.deliver"), () =>
+            {
+                if (Game1.currentLocation?.Name != "Saloon" || !TryDeliver(SummerTasting, _ => Game1.exitActiveMenu()))
+                    return;
+
+                Game1.activeClickableMenu = new CommerceServicesMenu(Text(SummerTasting, "title"),
+                    translation.Get("services.back"), () => Game1.exitActiveMenu(),
+                    Array.Empty<CommerceServicesMenu.Option>(), Text(SummerTasting, "completed"));
+            }));
+    }
 
     internal static void DrawAvailableMarker(SpriteBatch batch)
     {
@@ -267,7 +297,12 @@ internal sealed class CommerceBoard
             if (GetDueDay(farm, commission) is int due)
                 description += "^" + VisitDeadline(due);
             description += "^" + translation.Get("commission.held", new { materials = FormatMaterials(commission, showHeld: true) });
-            options = new[] { new CommerceServicesMenu.Option(translation.Get("commission.deliver"), () => Deliver(commission, openPage)) };
+            options = commission == SummerTasting ? Array.Empty<CommerceServicesMenu.Option>()
+                : new[] { new CommerceServicesMenu.Option(translation.Get("commission.deliver"), () =>
+                {
+                    if (TryDeliver(commission, openPage))
+                        OpenCommission(commission, Tab.Completed, openPage);
+                }) };
         }
         else if (tab == Tab.Available && CanAccept(farm, commission))
         {
@@ -297,36 +332,36 @@ internal sealed class CommerceBoard
             translation.Get("services.back"), back, options, description, portrait);
     }
 
-    private void Deliver(Commission commission, Action<Tab> openPage)
+    private bool TryDeliver(Commission commission, Action<Tab> openPage)
     {
         if (!MarketStock.IsCommerceFarmHost())
-            return;
+            return false;
         Farm farm = Game1.getFarm();
         if (GetState(farm, commission) == Expired)
         {
             SyncJournal(farm, commission);
             Game1.showRedMessage(translation.Get("commission.visit-ended"));
             openPage(Tab.Active);
-            return;
+            return false;
         }
         if (GetState(farm, commission) != Accepted)
-            return;
+            return false;
 
         Farmer player = Game1.player;
         if (!commission.RewardAvailable())
         {
             Game1.showRedMessage(translation.Get("commission.unavailable"));
-            return;
+            return false;
         }
         if (commission.Prerequisite?.Invoke(farm) == false)
         {
             Game1.showRedMessage(Text(commission, "prerequisite"));
-            return;
+            return false;
         }
         if (commission.Materials.Any(material => material.Held(player) < material.Count))
         {
             Game1.showRedMessage(translation.Get("commission.missing"));
-            return;
+            return false;
         }
 
         foreach (var material in commission.Materials)
@@ -342,7 +377,7 @@ internal sealed class CommerceBoard
         }
         CommerceJournal.Complete(commission.QuestId);
         Game1.playSound("questcomplete");
-        OpenCommission(commission, Tab.Completed, openPage);
+        return true;
     }
 
     internal void SyncJournal()

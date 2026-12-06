@@ -24,6 +24,7 @@ internal static class GusOrder
     private static bool openingVanillaFridge;
     private static ITranslationHelper translation = null!;
     private static MarketLedger ledger = null!;
+    private static CommerceBoard board = null!;
 
     internal sealed record Offer(string ItemId, int Reward, int Quantity = StarterQuantity, int? WeekStartDay = null)
     {
@@ -40,10 +41,11 @@ internal static class GusOrder
 
     internal sealed record WeeklyOrders(Order? Current = null, Order? LastReceipt = null);
 
-    internal static void Register(IModHelper helper, string modId, MarketLedger marketLedger)
+    internal static void Register(IModHelper helper, string modId, MarketLedger marketLedger, CommerceBoard commerceBoard)
     {
         translation = helper.Translation;
         ledger = marketLedger;
+        board = commerceBoard;
         helper.Events.GameLoop.SaveLoaded += (_, _) =>
         {
             if (!MarketStock.IsCommerceFarmHost())
@@ -229,31 +231,45 @@ internal static class GusOrder
 
     private static void EnableFridgeAction(GameLocation __instance, string[] action, Farmer who, ref bool __result)
     {
-        if (__result && !openingVanillaFridge && IsFridgeAction(__instance, action, who) && GetActiveOrder() is not null)
+        if (__result && !openingVanillaFridge && IsFridgeAction(__instance, action, who)
+            && (GetActiveOrder() is not null || board.HasTastingDelivery))
             __result = false;
     }
 
     private static bool BeforeFridgeAction(GameLocation __instance, string[] action, Farmer who, Location tileLocation, ref bool __result)
     {
-        if (openingVanillaFridge || !IsFridgeAction(__instance, action, who) || GetActiveOrder() is not Order order)
+        if (openingVanillaFridge || !IsFridgeAction(__instance, action, who))
+            return true;
+
+        Order? order = GetActiveOrder();
+        bool tasting = board.HasTastingDelivery;
+        if (order is null && !tasting)
             return true;
 
         var vanillaOrder = who.team.specialOrders.FirstOrDefault(specialOrder => specialOrder.UsesDropBox(FridgeId));
-        if (vanillaOrder is null)
+        if (vanillaOrder is null && (order is null || !tasting))
         {
-            Game1.activeClickableMenu = new GusDeliveryMenu(order, translation);
+            if (order is not null)
+                Game1.activeClickableMenu = new GusDeliveryMenu(order, translation);
+            else
+                board.OpenTastingDelivery();
         }
         else
         {
-            __instance.createQuestionDialogue(translation.Get("gus-order.fridge-choice"), new[]
+            var choices = new List<Response>();
+            if (order is not null)
+                choices.Add(new Response("Commerce", translation.Get("services.merchant-orders")));
+            if (tasting)
+                choices.Add(new Response("Tasting", translation.Get("commission.summer-tasting.title")));
+            if (vanillaOrder is not null)
+                choices.Add(new Response("Vanilla", vanillaOrder.GetName()));
+            choices.Add(new Response("Cancel", translation.Get("gus-order.fridge-cancel")));
+            __instance.createQuestionDialogue(translation.Get("gus-order.fridge-choice"), choices.ToArray(), (_, response) =>
             {
-                new Response("Commerce", translation.Get("services.merchant-orders")),
-                new Response("Vanilla", vanillaOrder.GetName()),
-                new Response("Cancel", translation.Get("gus-order.fridge-cancel"))
-            }, (_, response) =>
-            {
-                if (response == "Commerce" && GetActiveOrder() == order)
+                if (response == "Commerce" && order is not null && GetActiveOrder() == order)
                     Game1.activeClickableMenu = new GusDeliveryMenu(order, translation);
+                else if (response == "Tasting")
+                    board.OpenTastingDelivery();
                 else if (response == "Vanilla")
                 {
                     // Re-enter the game's action so the special order uses its own items and mutex.

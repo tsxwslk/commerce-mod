@@ -105,6 +105,48 @@ internal sealed class MarketStock
 
     internal static bool IsMarketFurniture(Furniture table) => table.QualifiedItemId is MarketEndTableId or MarketStallId;
 
+    internal static Furniture? FindMenuTable(GameLocation location, string itemId) =>
+        location.furniture.FirstOrDefault(table => table.IsTable()
+            && (table.heldObject.Value?.QualifiedItemId == itemId
+                || (table.heldObject.Value is null && table.modData.GetValueOrDefault(PendingItemKey) == itemId)));
+
+    internal static bool TryListMenuDish(GameLocation location, string itemId, Farmer player)
+    {
+        if (FindMenuTable(location, itemId) is not null
+            || player.Items.OfType<Object>().FirstOrDefault(item => item.QualifiedItemId == itemId) is not Object dish)
+            return false;
+
+        foreach (Furniture table in location.furniture.Where(table => table.IsTable() && table.heldObject.Value is null
+            && !table.modData.ContainsKey(PendingItemKey)).OrderByDescending(table => GetSupplyChests(location, table).Any()))
+        {
+            if (!table.performObjectDropInAction(dish, probe: false, who: null))
+                continue;
+
+            player.Items.Reduce(dish, 1);
+            return true;
+        }
+        return false;
+    }
+
+    internal static bool TryRemoveMenuDish(GameLocation location, Furniture table, string itemId, Farmer player)
+    {
+        if (!location.furniture.Contains(table) || !table.IsTable())
+            return false;
+
+        if (table.heldObject.Value is Object dish && dish.QualifiedItemId == itemId)
+        {
+            if (!player.couldInventoryAcceptThisItem(dish) || !player.addItemToInventoryBool(dish.getOne()))
+                return false;
+            table.SetHeldObject(null);
+            dish.performRemoveAction();
+        }
+        else if (table.heldObject.Value is not null || table.modData.GetValueOrDefault(PendingItemKey) != itemId)
+            return false;
+
+        table.modData.Remove(PendingItemKey);
+        return true;
+    }
+
     internal static int CountAvailable(GameLocation location, Furniture table, Object display, int maximum, int unitPrice)
     {
         int quantity = 1;

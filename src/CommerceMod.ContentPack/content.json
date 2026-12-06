@@ -34,6 +34,29 @@
       "FromFile": "assets/QuailEgg.png"
     },
     {
+      "Action": "Load",
+      "Target": "Mods/tsxwslk.CommerceMod/Purslane",
+      "FromFile": "assets/Purslane.png"
+    },
+    {
+      "Action": "Load",
+      "Target": "Mods/tsxwslk.CommerceMod/PurslaneScrambledEggs",
+      "FromFile": "assets/PurslaneScrambledEggs.png"
+    },
+    {
+      "Action": "Load",
+      "Target": "Mods/tsxwslk.CommerceMod/RoastedSummerVegetables",
+      "FromFile": "assets/RoastedSummerVegetables.png"
+    },
+    {
+      "Action": "EditData",
+      "Target": "Data/CookingRecipes",
+      "Entries": {
+        "tsxwslk.CommerceMod_PurslaneScrambledEggs": "tsxwslk.CommerceMod_Purslane 1 -5 1/1 10/tsxwslk.CommerceMod_PurslaneScrambledEggs/default",
+        "tsxwslk.CommerceMod_RoastedSummerVegetables": "256 1 260 1 247 1/1 10/tsxwslk.CommerceMod_RoastedSummerVegetables/"
+      }
+    },
+    {
       "Action": "EditData",
       "Target": "Data/FarmAnimals",
       "Entries": {
@@ -227,6 +250,39 @@
       "Action": "EditData",
       "Target": "Data/Objects",
       "Entries": {
+        "tsxwslk.CommerceMod_Purslane": {
+          "Name": "Purslane",
+          "DisplayName": "{{i18n:purslane-name}}",
+          "Description": "{{i18n:purslane-description}}",
+          "Type": "Basic",
+          "Category": -81,
+          "Price": 40,
+          "Edibility": 10,
+          "Texture": "Mods/tsxwslk.CommerceMod/Purslane",
+          "SpriteIndex": 0
+        },
+        "tsxwslk.CommerceMod_PurslaneScrambledEggs": {
+          "Name": "Purslane Scrambled Eggs",
+          "DisplayName": "{{i18n:purslane-eggs-name}}",
+          "Description": "{{i18n:purslane-eggs-description}}",
+          "Type": "Cooking",
+          "Category": -7,
+          "Price": 125,
+          "Edibility": 32,
+          "Texture": "Mods/tsxwslk.CommerceMod/PurslaneScrambledEggs",
+          "SpriteIndex": 0
+        },
+        "tsxwslk.CommerceMod_RoastedSummerVegetables": {
+          "Name": "Roasted Summer Vegetables",
+          "DisplayName": "{{i18n:roasted-summer-vegetables-name}}",
+          "Description": "{{i18n:roasted-summer-vegetables-description}}",
+          "Type": "Cooking",
+          "Category": -7,
+          "Price": 350,
+          "Edibility": 40,
+          "Texture": "Mods/tsxwslk.CommerceMod/RoastedSummerVegetables",
+          "SpriteIndex": 0
+        },
         "tsxwslk.CommerceMod_QuailEgg": {
           "Name": "Quail Egg",
           "DisplayName": "{{i18n:quail-egg-name}}",

@@ -37,6 +37,7 @@ internal sealed class CommerceServices
     }
 
     internal void SyncCommissionJournal() => commerceBoard.SyncJournal();
+    internal CommerceBoard Board => commerceBoard;
 
     public void OpenFromShortcut()
     {
@@ -74,6 +75,7 @@ internal sealed class CommerceServices
                 FarmShop.Toggle(shop);
                 OpenMarket();
             }, open ? new Color(166, 222, 155) : new Color(244, 170, 159)));
+            options.Add(Option("restaurant-menu", () => OpenRestaurantMenu(shop)));
         }
         else if (marketRetail.GetFacingTable() is Furniture table)
         {
@@ -93,6 +95,48 @@ internal sealed class CommerceServices
     private static GameLocation? GetCurrentShop() => MarketStock.IsCommerceFarmHost()
         && FarmShop.GetBuildings(Game1.getFarm()).Any(building => FarmShop.GetInterior(building) == Game1.currentLocation)
         ? Game1.currentLocation : null;
+
+    private void OpenRestaurantMenu(GameLocation shop)
+    {
+        if (GetCurrentShop() != shop)
+            return;
+
+        string dish = ItemRegistry.GetDataOrErrorItem(CommerceBoard.SummerDish).DisplayName;
+        if (!Game1.player.cookingRecipes.ContainsKey(CommerceBoard.SummerRecipe))
+        {
+            ShowDetailedMenu(Text("restaurant-menu"), translation.Get("restaurant.locked"), OpenMarket);
+            return;
+        }
+
+        Farmer player = Game1.player;
+        Furniture? listed = MarketStock.FindMenuTable(shop, CommerceBoard.SummerDish);
+        Object? display = listed?.heldObject.Value;
+        int held = player.Items.CountId(CommerceBoard.SummerDish);
+        int stock = listed is null || display is null ? 0 : MarketStock.CountAvailable(shop, listed, display,
+            int.MaxValue, MarketPrice.GetSalePrice(display));
+        string status = translation.Get(listed is null ? "restaurant.unlisted" : "restaurant.listed", new { dish, held, stock });
+        string text = status + "^" + translation.Get("restaurant.stock-hint");
+        var options = new List<CommerceServicesMenu.Option>();
+        if (listed is not null)
+        {
+            options.Add(new(translation.Get("restaurant.remove"), () =>
+            {
+                if (GetCurrentShop() == shop && !MarketStock.TryRemoveMenuDish(shop, listed, CommerceBoard.SummerDish, player))
+                    Game1.showRedMessage(translation.Get("restaurant.inventory-full"));
+                OpenRestaurantMenu(shop);
+            }));
+        }
+        else if (held > 0)
+        {
+            options.Add(new(translation.Get("restaurant.list"), () =>
+            {
+                if (GetCurrentShop() == shop && !MarketStock.TryListMenuDish(shop, CommerceBoard.SummerDish, player))
+                    Game1.showRedMessage(translation.Get("restaurant.no-table"));
+                OpenRestaurantMenu(shop);
+            }));
+        }
+        ShowDetailedMenu(Text("restaurant-menu"), text, OpenMarket, options.ToArray());
+    }
 
     private void OpenMarketPrices()
     {
