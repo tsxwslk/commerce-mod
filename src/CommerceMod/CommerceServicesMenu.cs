@@ -21,14 +21,18 @@ internal sealed class CommerceServicesMenu : IClickableMenu
 
     private readonly string title;
     private readonly string? description;
+    private readonly Texture2D? portrait;
+    private Rectangle portraitBounds;
+    private int descriptionWidth;
     private readonly Option[] options;
     private readonly Action? back;
     private readonly List<ClickableComponent> buttons = new();
 
-    public CommerceServicesMenu(string title, string backLabel, Action? back, Option[] options, string? description = null)
+    public CommerceServicesMenu(string title, string backLabel, Action? back, Option[] options, string? description = null, Texture2D? portrait = null)
     {
         this.title = title;
         this.description = description;
+        this.portrait = portrait;
         this.back = back;
         this.options = back is null ? options : new List<Option>(options) { new(backLabel, back) }.ToArray();
         for (int i = 0; i < this.options.Length; i++)
@@ -57,7 +61,10 @@ internal sealed class CommerceServicesMenu : IClickableMenu
         drawTextureBox(b, xPositionOnScreen, yPositionOnScreen, width, height, Color.White);
         SpriteText.drawStringHorizontallyCenteredAt(b, title, xPositionOnScreen + width / 2, yPositionOnScreen + 16);
         if (description is not null)
-            SpriteText.drawString(b, description, xPositionOnScreen + Margin, yPositionOnScreen + Header, width: width - 2 * Margin);
+            SpriteText.drawString(b, description, xPositionOnScreen + width - Margin - descriptionWidth,
+                yPositionOnScreen + Header, width: descriptionWidth);
+        if (portrait is not null)
+            b.Draw(portrait, portraitBounds, Color.White);
 
         Point cursor = Game1.getMousePosition(ui_scale: true);
         foreach (ClickableComponent button in buttons)
@@ -144,12 +151,26 @@ internal sealed class CommerceServicesMenu : IClickableMenu
     private void PositionButtons()
     {
         width = Math.Max(240, Math.Min(960, Game1.uiViewport.Width - 2 * Margin));
+        int contentWidth = width - 2 * Margin;
+        int portraitColumn = portrait is null ? 0 : Math.Min(212, contentWidth / 4);
+        descriptionWidth = contentWidth - portraitColumn;
+        int portraitHeight = 0;
+        int portraitWidth = 0;
+        if (portrait is not null)
+        {
+            float scale = Math.Min(1f, Math.Min((portraitColumn - Gap) / (float)portrait.Width,
+                Game1.uiViewport.Height / 3f / portrait.Height));
+            portraitWidth = (int)(portrait.Width * scale);
+            portraitHeight = (int)(portrait.Height * scale);
+        }
         int contentOffset = Header;
-        if (description is not null)
-            contentOffset += SpriteText.getHeightOfString(description, width - 2 * Margin) + Gap;
+        if (description is not null || portrait is not null)
+            contentOffset += Math.Max(description is null ? 0 : SpriteText.getHeightOfString(description, descriptionWidth), portraitHeight) + Gap;
         height = contentOffset + Margin + (options.Length + Columns - 1) / Columns * (ButtonHeight + Gap) - Gap;
         xPositionOnScreen = (Game1.uiViewport.Width - width) / 2;
         yPositionOnScreen = (Game1.uiViewport.Height - height) / 2;
+        portraitBounds = new Rectangle(xPositionOnScreen + Margin + (portraitColumn - portraitWidth) / 2,
+            yPositionOnScreen + Header, portraitWidth, portraitHeight);
         int buttonWidth = (width - 2 * Margin - Gap) / Columns;
 
         for (int i = 0; i < buttons.Count; i++)

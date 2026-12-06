@@ -11,6 +11,10 @@ namespace CommerceMod;
 
 internal sealed class MarketShopping
 {
+    internal static IReadOnlyList<string> Buyers { get; } = new[] { "Lewis", "Linus" };
+
+    internal static bool IsShoppingDay() => !Utility.isFestivalDay() && !Utility.IsPassiveFestivalDay();
+
     private static readonly (int Category, string[] Items)[] LewisPreferences =
     {
         (Object.VegetableCategory, new[] { "(O)24", "(O)256", "(O)272", CommerceBoard.PakChoiId }),

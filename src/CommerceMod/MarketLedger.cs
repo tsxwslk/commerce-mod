@@ -45,6 +45,11 @@ internal sealed class MarketLedger
     internal IReadOnlyList<MarketShopping.Wish> GetFollowUps(Farm farm, string buyer)
     {
         Day yesterday = GetDay(Read(farm), Game1.Date.TotalDays - 1);
+        return GetFollowUps(yesterday, buyer);
+    }
+
+    private static IReadOnlyList<MarketShopping.Wish> GetFollowUps(Day yesterday, string buyer)
+    {
         ShoppingList? list = yesterday.ShoppingLists.FirstOrDefault(entry => entry.Buyer == buyer && entry.Finished);
         if (list is null)
             return Array.Empty<MarketShopping.Wish>();
@@ -138,18 +143,55 @@ internal sealed class MarketLedger
         return new DailyView(summary, transactions, demand);
     }
 
+    internal string[] GetStockPlan(Farm farm, bool yesterday)
+    {
+        Ledger ledger = Read(farm);
+        int today = Game1.Date.TotalDays;
+        Day previous = GetDay(ledger, today - 1);
+        IEnumerable<WantedItem> items = yesterday
+            ? previous.ShoppingLists.Where(list => list.Finished).DistinctBy(list => list.Buyer)
+                .SelectMany(list => list.Items.Select(item => item with
+                {
+                    Quantity = item.Quantity - CountBought(previous.Sales, list.Buyer, item.ItemId)
+                }))
+            : GetExpectedDemand(GetDay(ledger, today), previous);
+
+        return items.Where(item => item.Quantity > 0)
+            .GroupBy(item => MarketShopping.NormalizeItemId(item.ItemId))
+            .Select(group => new { item = FormatWantedName(group.Key, group.First().ItemName), count = group.Sum(item => item.Quantity) })
+            .OrderByDescending(entry => entry.count).ThenBy(entry => entry.item, StringComparer.CurrentCulture)
+            .Select(entry => translation.Get("market-ledger.stock-line", entry).ToString()).ToArray();
+    }
+
+    private static IEnumerable<WantedItem> GetExpectedDemand(Day today, Day yesterday)
+    {
+        if (!MarketShopping.IsShoppingDay())
+            yield break;
+
+        foreach (string buyer in MarketShopping.Buyers)
+        {
+            ShoppingList? visit = today.ShoppingLists.FirstOrDefault(list => list.Buyer == buyer);
+            if (visit is not null)
+            {
+                foreach (WantedItem item in visit.Items)
+                    yield return item;
+            }
+            else if (Game1.getCharacterFromName(buyer) is NPC npc && !npc.isMarried())
+            {
+                var shopping = new MarketShopping(buyer, GetFollowUps(yesterday, buyer));
+                foreach (MarketShopping.Wish wish in shopping.Wishes)
+                    yield return new WantedItem(wish.ItemId, ItemRegistry.GetDataOrErrorItem(wish.ItemId).DisplayName, wish.Quantity, wish.FollowUp);
+            }
+        }
+    }
+
     private string FormatShoppingList(ShoppingList list, List<Sale> sales)
     {
         string buyer = BuyerName(list.Buyer);
         var lines = list.Items.Select(wanted =>
         {
             int bought = CountBought(sales, list.Buyer, wanted.ItemId);
-            string item = MarketShopping.NormalizeItemId(wanted.ItemId) switch
-            {
-                "(O)176" => translation.Get("market-ledger.wanted-eggs"),
-                "(O)184" => translation.Get("market-ledger.wanted-milk"),
-                _ => ItemRegistry.GetData(wanted.ItemId)?.DisplayName ?? wanted.ItemName
-            };
+            string item = FormatWantedName(MarketShopping.NormalizeItemId(wanted.ItemId), wanted.ItemName);
             if (wanted.FollowUp)
                 item = translation.Get("market-ledger.follow-up", new { item });
             return translation.Get(list.Finished ? "market-ledger.wanted-result" : "market-ledger.wanted-progress", new
@@ -161,15 +203,23 @@ internal sealed class MarketLedger
         return translation.Get("market-ledger.shopping-list", new { buyer, items = string.Join("^", lines) });
     }
 
+    private string FormatWantedName(string id, string fallback) => id switch
+    {
+        "(O)176" => translation.Get("market-ledger.wanted-eggs"),
+        "(O)184" => translation.Get("market-ledger.wanted-milk"),
+        _ => ItemRegistry.GetData(id)?.DisplayName ?? fallback
+    };
+
     private static int CountBought(List<Sale> sales, string buyer, string itemId) =>
         sales.Where(sale => sale.Buyer == buyer && MarketShopping.Matches(itemId, sale.ItemId)).Sum(sale => sale.Quantity);
 
-    private static string BuyerName(string buyer) => Game1.getCharacterFromName(buyer)?.displayName ?? buyer;
+    private string BuyerName(string buyer) => buyer == "tsxwslk.CommerceMod_Texas"
+        ? translation.Get("market-visitor.texas") : Game1.getCharacterFromName(buyer)?.displayName ?? buyer;
 
     private string FormatSale(Sale sale) => translation.Get("market-retail.receipt", new
     {
         date = Utility.getDateStringFor(sale.Day, sale.Season, sale.Year),
-        buyer = Game1.getCharacterFromName(sale.Buyer)?.displayName ?? sale.Buyer,
+        buyer = BuyerName(sale.Buyer),
         item = ItemRegistry.GetData(sale.ItemId)?.DisplayName ?? sale.ItemName,
         quality = translation.Get($"market-retail.quality-{sale.Quality}").ToString(),
         sale.Price, sale.Quantity

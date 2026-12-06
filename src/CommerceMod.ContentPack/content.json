@@ -2,6 +2,18 @@
   "Format": "2.9.0",
   "Changes": [
     {
+      "Action": "Load",
+      "Target": "Mods/tsxwslk.CommerceMod/TexasPortrait",
+      "FromFile": "assets/TexasPortrait.png",
+      "When": { "HasFile:assets/TexasPortrait.png": true }
+    },
+    {
+      "Action": "Load",
+      "Target": "Mods/tsxwslk.CommerceMod/ExusiaiPortrait",
+      "FromFile": "assets/ExusiaiPortrait.png",
+      "When": { "HasFile:assets/ExusiaiPortrait.png": true }
+    },
+    {
       "Action": "EditData",
       "Target": "Data/AdditionalFarms",
       "Entries": {

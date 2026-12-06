@@ -1,5 +1,6 @@
 using System;
 using System.Linq;
+using Microsoft.Xna.Framework.Graphics;
 using StardewModdingAPI;
 using StardewValley;
 
@@ -13,7 +14,8 @@ internal sealed class CommerceBoard
     private const string Accepted = "accepted";
     private const string Completed = "completed";
     private sealed record Commission(string TextKey, string SaveKey, string QuestId,
-        (string Id, int Count)[] Materials, Func<bool> RewardAvailable, Action? GrantReward = null);
+        (string Id, int Count)[] Materials, Func<bool> RewardAvailable, Action? GrantReward = null,
+        int GoldReward = 0, string? PortraitAsset = null);
 
     private static readonly Commission Bouquet = new("bouquet", "tsxwslk.CommerceMod/BouquetCommission",
         "tsxwslk.CommerceMod_BouquetCommission", new[] { ("(O)388", 20), ("(O)771", 10) },
@@ -23,9 +25,25 @@ internal sealed class CommerceBoard
     private static readonly Commission Pierre = new("pierre", "tsxwslk.CommerceMod/PierreCommission",
         "tsxwslk.CommerceMod_PierreCommission", new[] { ("(O)24", 8), ("(O)188", 4) },
         () => ItemRegistry.GetData("(O)tsxwslk.CommerceMod_PakChoiSeeds") is not null && ItemRegistry.GetData(PakChoiId) is not null);
-    private readonly ITranslationHelper translation;
 
-    internal CommerceBoard(ITranslationHelper translation) => this.translation = translation;
+    private static readonly Commission[] ArknightsCommissions =
+    {
+        new("texas", "tsxwslk.CommerceMod/TexasCommission", "tsxwslk.CommerceMod_TexasCommission",
+            new[] { ("(O)424", 2), ("(O)24", 2) }, () => true,
+            GoldReward: 500, PortraitAsset: "Mods/tsxwslk.CommerceMod/TexasPortrait"),
+        new("exusiai", "tsxwslk.CommerceMod/ExusiaiCommission", "tsxwslk.CommerceMod_ExusiaiCommission",
+            new[] { ("(O)613", 3), ("(O)340", 2) }, () => true,
+            GoldReward: 650, PortraitAsset: "Mods/tsxwslk.CommerceMod/ExusiaiPortrait")
+    };
+
+    private readonly ITranslationHelper translation;
+    private readonly IGameContentHelper content;
+
+    internal CommerceBoard(ITranslationHelper translation, IGameContentHelper content)
+    {
+        this.translation = translation;
+        this.content = content;
+    }
 
     internal static void RegisterQueries() =>
         GameStateQuery.Register("tsxwslk.CommerceMod_PakChoiInStock", (_, _) => Context.IsWorldReady
@@ -41,14 +59,18 @@ internal sealed class CommerceBoard
             return;
         Action reopen = () => Open(openGus, back);
         Farm farm = Game1.getFarm();
+        var options = new[]
+        {
+            Entry(Bouquet),
+            Entry(Pierre),
+            new CommerceServicesMenu.Option(translation.Get("services.gus-board-entry"), () => openGus(reopen))
+        };
         Game1.activeClickableMenu = new CommerceServicesMenu(translation.Get("services.commerce-board"),
-            translation.Get("services.back"), back, new[]
-            {
-                new CommerceServicesMenu.Option(Text(Bouquet, "title"), () => OpenCommission(Bouquet, reopen), Completed: HasCompleted(farm)),
-                new CommerceServicesMenu.Option(Text(Pierre, "title"), () => OpenCommission(Pierre, reopen), Completed: HasUnlockedPakChoi(farm)),
-                new CommerceServicesMenu.Option(translation.Get("services.gus-board-entry"), () => openGus(reopen))
-            });
+            translation.Get("services.back"), back, options.Concat(ArknightsCommissions.Select(Entry)).ToArray());
         Game1.playSound("bigSelect");
+
+        CommerceServicesMenu.Option Entry(Commission commission) => new(Text(commission, "title"),
+            () => OpenCommission(commission, reopen), Completed: GetState(farm, commission) == Completed);
     }
 
     private void OpenCommission(Commission commission, Action back)
@@ -59,7 +81,7 @@ internal sealed class CommerceBoard
         CommerceServicesMenu.Option[] options;
         if (state == Completed)
         {
-            description += "^" + Text(commission, "completed");
+            description += "^" + Text(commission, "completed", Details(commission));
             options = Array.Empty<CommerceServicesMenu.Option>();
         }
         else if (state == Accepted)
@@ -80,8 +102,10 @@ internal sealed class CommerceBoard
             }) };
         }
 
+        Texture2D? portrait = commission.PortraitAsset is string asset && content.DoesAssetExist<Texture2D>(content.ParseAssetName(asset))
+            ? content.Load<Texture2D>(asset) : null;
         Game1.activeClickableMenu = new CommerceServicesMenu(Text(commission, "title"),
-            translation.Get("services.back"), back, options, description);
+            translation.Get("services.back"), back, options, description, portrait);
     }
 
     private void Deliver(Commission commission, Action back)
@@ -107,6 +131,8 @@ internal sealed class CommerceBoard
         foreach (var material in commission.Materials)
             player.Items.ReduceId(material.Id, material.Count);
         commission.GrantReward?.Invoke();
+        if (commission.GoldReward > 0)
+            player.Money = (int)Math.Min(int.MaxValue, (long)player.Money + commission.GoldReward);
         farm.modData[commission.SaveKey] = Completed;
         CommerceJournal.Complete(commission.QuestId);
         Game1.playSound("questcomplete");
@@ -120,6 +146,8 @@ internal sealed class CommerceBoard
         Farm farm = Game1.getFarm();
         SyncJournal(farm, Bouquet);
         SyncJournal(farm, Pierre);
+        foreach (Commission commission in ArknightsCommissions)
+            SyncJournal(farm, commission);
     }
 
     private void SyncJournal(Farm farm, Commission commission)
@@ -136,7 +164,7 @@ internal sealed class CommerceBoard
     private string Text(Commission commission, string key, object? tokens = null) =>
         translation.Get($"commission.{commission.TextKey}.{key}", tokens);
 
-    private object Details(Commission commission) => new { materials = FormatMaterials(commission, showHeld: false) };
+    private object Details(Commission commission) => new { materials = FormatMaterials(commission, showHeld: false), reward = commission.GoldReward };
 
     private string FormatMaterials(Commission commission, bool showHeld) => string.Join(
         translation.Get("commission.material-separator"), commission.Materials.Select(material =>

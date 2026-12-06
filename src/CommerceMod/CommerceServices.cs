@@ -22,11 +22,11 @@ internal sealed class CommerceServices
     private readonly MarketRetail marketRetail;
     private readonly CommerceBoard commerceBoard;
 
-    public CommerceServices(ITranslationHelper translation, MarketRetail marketRetail)
+    public CommerceServices(IModHelper helper, MarketRetail marketRetail)
     {
-        this.translation = translation;
+        translation = helper.Translation;
         this.marketRetail = marketRetail;
-        commerceBoard = new CommerceBoard(translation);
+        commerceBoard = new CommerceBoard(translation, helper.GameContent);
         GameLocation.RegisterTileAction("tsxwslk.CommerceMod_Board", (location, _, who, _) =>
         {
             if (location != Game1.getFarm() || !who.IsLocalPlayer || !MarketStock.IsCommerceFarmHost())
@@ -135,23 +135,34 @@ internal sealed class CommerceServices
         if (day.Transactions.Length > 0)
             options.Add(Option("market-transactions", () => OpenLedgerDetails("market-transactions", day.Transactions, 4, reopen)));
         if (day.Demand.Length > 0)
-            options.Add(Option("market-demand", () => OpenLedgerDetails("market-demand", day.Demand, 2, reopen)));
+            options.Add(Option("market-demand", () => OpenLedgerDetails("market-demand", day.Demand, 2, reopen, separator: "^^")));
+        options.Add(Option("market-stock-plan", () => OpenStockPlan(reopen, yesterday)));
         options.Add(Option(yesterday ? "market-today" : "market-yesterday", () => OpenMarketLedger(!yesterday)));
         ShowDetailedMenu(Text("market-ledger"), day.Summary, OpenMarket, options.ToArray());
     }
 
-    private void OpenLedgerDetails(string titleKey, string[] lines, int pageSize, Action back, int page = 0)
+    private void OpenStockPlan(Action back, bool yesterday)
+    {
+        string[] lines = marketRetail.Ledger.GetStockPlan(Game1.getFarm(), yesterday);
+        string title = Text(yesterday ? "market-stock-yesterday" : "market-stock-today");
+        string description = lines.Length > 0 ? string.Join("^", lines)
+            : translation.Get(yesterday ? "market-ledger.no-shortages" : "market-ledger.no-expected-demand");
+        ShowDetailedMenu(title, description, back,
+            Option(yesterday ? "market-stock-today" : "market-stock-yesterday", () => OpenStockPlan(back, !yesterday)));
+    }
+
+    private void OpenLedgerDetails(string titleKey, string[] lines, int pageSize, Action back, string separator = "^", int page = 0)
     {
         int pageCount = (lines.Length + pageSize - 1) / pageSize;
         string title = Text(titleKey);
         var options = new List<CommerceServicesMenu.Option>();
         if (page > 0)
-            options.Add(Option("previous-page", () => OpenLedgerDetails(titleKey, lines, pageSize, back, page - 1)));
+            options.Add(Option("previous-page", () => OpenLedgerDetails(titleKey, lines, pageSize, back, separator, page - 1)));
         if (page + 1 < pageCount)
-            options.Add(Option("next-page", () => OpenLedgerDetails(titleKey, lines, pageSize, back, page + 1)));
+            options.Add(Option("next-page", () => OpenLedgerDetails(titleKey, lines, pageSize, back, separator, page + 1)));
         if (pageCount > 1)
             title = $"{title} {page + 1}/{pageCount}";
-        ShowDetailedMenu(title, string.Join("^", lines.Skip(page * pageSize).Take(pageSize)), back, options.ToArray());
+        ShowDetailedMenu(title, string.Join(separator, lines.Skip(page * pageSize).Take(pageSize)), back, options.ToArray());
     }
 
     private void OpenGusOrder(Action back)

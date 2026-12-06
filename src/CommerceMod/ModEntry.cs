@@ -19,7 +19,7 @@ public sealed class ModEntry : Mod
         CommerceBoard.RegisterQueries();
 
         var retail = new MarketRetail(helper);
-        var services = new CommerceServices(helper.Translation, retail);
+        var services = new CommerceServices(helper, retail);
         helper.Events.GameLoop.SaveLoaded += (_, _) => services.SyncCommissionJournal();
         BouquetWorkbench.Register(ModManifest.UniqueID, helper.Translation);
         new MarketStock(helper, Monitor).Register(ModManifest.UniqueID);

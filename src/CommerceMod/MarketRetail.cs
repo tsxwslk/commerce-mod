@@ -20,7 +20,6 @@ internal sealed class MarketRetail
     private const int MinutesBetweenArrivals = 30;
     private const int MaxVisitMinutes = 150;
 
-    private static readonly string[] Buyers = { "Lewis", "Linus" };
     private static readonly Point[] Steps = { new(0, 1), new(1, 0), new(0, -1), new(-1, 0) };
     private readonly ITranslationHelper translation;
     private Visit? visit;
@@ -89,13 +88,13 @@ internal sealed class MarketRetail
             return;
 
         lastCheckTime = Game1.timeOfDay;
-        if (Utility.isFestivalDay() || Utility.IsPassiveFestivalDay())
+        if (!MarketShopping.IsShoppingDay())
             return;
 
         Farm farm = Game1.getFarm();
         MarketLedger.Day day = Ledger.GetToday(farm);
         int now = Utility.ConvertTimeToMinutes(Game1.timeOfDay);
-        if (Buyers.All(day.Visitors.Contains)
+        if (MarketShopping.Buyers.All(day.Visitors.Contains)
             || (day.LastArrivalMinute is int lastArrival && now - lastArrival < MinutesBetweenArrivals))
             return;
 
@@ -107,7 +106,7 @@ internal sealed class MarketRetail
         if (!farm.TryGetMapPropertyAs("BusStopEntry", out Point entrance, false) || !IsWalkable(farm, entrance))
             return;
 
-        foreach (string name in Buyers)
+        foreach (string name in MarketShopping.Buyers)
         {
             if (visitors.Contains(name))
                 continue;
