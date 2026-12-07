@@ -1,0 +1,125 @@
+﻿shop_id,row_id,item_id,name,price_field,currency,use_object_data_price,base_buy_price,trade_item_id,trade_amount,condition,stock,ignore_shop_price_modifiers,item_price_modifiers,shop_price_modifiers,apply_profit_margins
+DesertFestival_Caroline,(O)251,(O)251,茶苗,-1,0,false,0,CalicoEgg,30,,10,false,,,
+DesertFestival_EggShop,StrawberrySeeds_Monday,(O)745,草莓种子,-1,0,false,0,CalicoEgg,5,DAY_OF_WEEK Monday,-1,false,,,
+DesertFestival_EggShop,StrawberrySeeds_Wednesday,(O)745,草莓种子,-1,0,false,0,CalicoEgg,6,DAY_OF_WEEK Wednesday,-1,false,,,
+DesertFestival_Jas,(O)425,(O)425,玫瑰仙子种子,-1,0,false,0,CalicoEgg,5,,25,false,,,
+DesertFestival_Leo,(O)69,(O)69,香蕉树苗,-1,0,false,0,CalicoEgg,100,,1,false,,,
+DesertFestival_Maru,(O)745,(O)745,草莓种子,-1,0,false,0,CalicoEgg,10,,20,false,,,
+DesertTrade,(O)495,(O)495,春季种子,-1,0,false,0,(O)496,2,DAY_OF_WEEK Saturday,-1,false,,,
+DesertTrade,(O)496,(O)496,夏季种子,-1,0,false,0,(O)497,2,DAY_OF_WEEK Saturday,-1,false,,,
+DesertTrade,(O)497,(O)497,秋季种子,-1,0,false,0,(O)498,2,DAY_OF_WEEK Saturday,-1,false,,,
+DesertTrade,(O)498,(O)498,冬季种子,-1,0,false,0,(O)495,2,DAY_OF_WEEK Saturday,-1,false,,,
+Festival_EggFestival_Pierre,(O)745,(O)745,草莓种子,100,0,false,100,,,,-1,false,,,
+Festival_NightMarket_MagicBoat_Day1,(O)472,(O)472,防风草种子,-1,0,false,20,,,,-1,false,,,true
+Festival_NightMarket_MagicBoat_Day1,(O)473,(O)473,青豆种子,-1,0,false,60,,,,-1,false,,,true
+Festival_NightMarket_MagicBoat_Day1,(O)474,(O)474,花椰菜种子,-1,0,false,80,,,,-1,false,,,true
+Festival_NightMarket_MagicBoat_Day1,(O)475,(O)475,土豆种子,-1,0,false,50,,,,-1,false,,,true
+Festival_NightMarket_MagicBoat_Day1,(O)427,(O)427,郁金香球茎,-1,0,false,20,,,,-1,false,,,true
+Festival_NightMarket_MagicBoat_Day1,(O)477,(O)477,甘蓝种子,-1,0,false,70,,,,-1,false,,,true
+Festival_NightMarket_MagicBoat_Day1,(O)429,(O)429,蓝爵士种子,-1,0,false,30,,,,-1,false,,,true
+Festival_NightMarket_MagicBoat_Day1,(O)476,(O)476,大蒜种子,-1,0,false,40,,,YEAR 2,-1,false,,,false
+Festival_NightMarket_MagicBoat_Day2,(O)479,(O)479,甜瓜种子,-1,0,false,80,,,,-1,false,,,true
+Festival_NightMarket_MagicBoat_Day2,(O)480,(O)480,西红柿种子,-1,0,false,50,,,,-1,false,,,true
+Festival_NightMarket_MagicBoat_Day2,(O)481,(O)481,蓝莓种子,-1,0,false,80,,,,-1,false,,,true
+Festival_NightMarket_MagicBoat_Day2,(O)482,(O)482,辣椒种子,-1,0,false,40,,,,-1,false,,,true
+Festival_NightMarket_MagicBoat_Day2,(O)483,(O)483,小麦种子,-1,0,false,10,,,,-1,false,,,true
+Festival_NightMarket_MagicBoat_Day2,(O)484,(O)484,萝卜种子,-1,0,false,40,,,,-1,false,,,true
+Festival_NightMarket_MagicBoat_Day2,(O)453,(O)453,虞美人种子,-1,0,false,100,,,,-1,false,,,true
+Festival_NightMarket_MagicBoat_Day2,(O)455,(O)455,夏季亮片种子,-1,0,false,50,,,,-1,false,,,true
+Festival_NightMarket_MagicBoat_Day2,(O)302,(O)302,啤酒花种子,-1,0,false,60,,,,-1,false,,,true
+Festival_NightMarket_MagicBoat_Day2,(O)487,(O)487,玉米种子,-1,0,false,150,,,,-1,false,,,true
+Festival_NightMarket_MagicBoat_Day2,(O)431,(O)431,向日葵种子,200,0,false,200,,,,-1,false,,,true
+Festival_NightMarket_MagicBoat_Day2,(O)485,(O)485,红叶卷心菜种子,-1,0,false,100,,,YEAR 2,-1,false,,,true
+Festival_NightMarket_MagicBoat_Day3,(O)487,(O)487,玉米种子,-1,0,false,150,,,,-1,false,,,true
+Festival_NightMarket_MagicBoat_Day3,(O)488,(O)488,茄子种子,-1,0,false,20,,,,-1,false,,,true
+Festival_NightMarket_MagicBoat_Day3,(O)490,(O)490,南瓜种子,-1,0,false,100,,,,-1,false,,,true
+Festival_NightMarket_MagicBoat_Day3,(O)491,(O)491,小白菜种子,-1,0,false,50,,,,-1,false,,,true
+Festival_NightMarket_MagicBoat_Day3,(O)492,(O)492,山药种子,-1,0,false,60,,,,-1,false,,,true
+Festival_NightMarket_MagicBoat_Day3,(O)493,(O)493,蔓越莓种子,-1,0,false,240,,,,-1,false,,,true
+Festival_NightMarket_MagicBoat_Day3,(O)483,(O)483,小麦种子,-1,0,false,10,,,,-1,false,,,true
+Festival_NightMarket_MagicBoat_Day3,(O)425,(O)425,玫瑰仙子种子,-1,0,false,200,,,,-1,false,,,true
+Festival_NightMarket_MagicBoat_Day3,(O)299,(O)299,苋菜种子,-1,0,false,70,,,,-1,false,,,true
+Festival_NightMarket_MagicBoat_Day3,(O)301,(O)301,葡萄种子,-1,0,false,60,,,,-1,false,,,true
+Festival_NightMarket_MagicBoat_Day3,(O)431,(O)431,向日葵种子,200,0,false,200,,,,-1,false,,,true
+Festival_NightMarket_MagicBoat_Day3,(O)489,(O)489,洋蓟种子,-1,0,false,30,,,YEAR 2,-1,false,,,true
+IslandTrade,(O)831,(O)831,芋头块茎,-1,0,false,0,(O)881,2,,-1,false,,,
+IslandTrade,(O)833,(O)833,菠萝种子,-1,0,false,0,(O)851,1,,-1,false,,,
+IslandTrade,(O)69,(O)69,香蕉树苗,-1,0,false,0,(O)852,5,,-1,false,,,
+IslandTrade,(O)835,(O)835,芒果幼苗,-1,0,false,0,(O)719,75,,-1,false,,,
+Joja,(O)472,(O)472,防风草种子,-1,0,false,20,,,SEASON spring,-1,false,,"[{""Id"":""NonMemberMarkup"",""Condition"":""!PLAYER_HAS_MAIL Current JojaMember"",""Modification"":2,""Amount"":1.25,""RandomAmount"":null}]",true
+Joja,(O)473,(O)473,青豆种子,-1,0,false,60,,,SEASON spring,-1,false,,"[{""Id"":""NonMemberMarkup"",""Condition"":""!PLAYER_HAS_MAIL Current JojaMember"",""Modification"":2,""Amount"":1.25,""RandomAmount"":null}]",true
+Joja,(O)474,(O)474,花椰菜种子,-1,0,false,80,,,SEASON spring,-1,false,,"[{""Id"":""NonMemberMarkup"",""Condition"":""!PLAYER_HAS_MAIL Current JojaMember"",""Modification"":2,""Amount"":1.25,""RandomAmount"":null}]",true
+Joja,(O)475,(O)475,土豆种子,-1,0,false,50,,,SEASON spring,-1,false,,"[{""Id"":""NonMemberMarkup"",""Condition"":""!PLAYER_HAS_MAIL Current JojaMember"",""Modification"":2,""Amount"":1.25,""RandomAmount"":null}]",true
+Joja,(O)427,(O)427,郁金香球茎,-1,0,false,20,,,SEASON spring,-1,false,,"[{""Id"":""NonMemberMarkup"",""Condition"":""!PLAYER_HAS_MAIL Current JojaMember"",""Modification"":2,""Amount"":1.25,""RandomAmount"":null}]",true
+Joja,(O)429,(O)429,蓝爵士种子,-1,0,false,30,,,SEASON spring,-1,false,,"[{""Id"":""NonMemberMarkup"",""Condition"":""!PLAYER_HAS_MAIL Current JojaMember"",""Modification"":2,""Amount"":1.25,""RandomAmount"":null}]",true
+Joja,(O)477,(O)477,甘蓝种子,-1,0,false,70,,,SEASON spring,-1,false,,"[{""Id"":""NonMemberMarkup"",""Condition"":""!PLAYER_HAS_MAIL Current JojaMember"",""Modification"":2,""Amount"":1.25,""RandomAmount"":null}]",true
+Joja,(O)480,(O)480,西红柿种子,-1,0,false,50,,,SEASON summer,-1,false,,"[{""Id"":""NonMemberMarkup"",""Condition"":""!PLAYER_HAS_MAIL Current JojaMember"",""Modification"":2,""Amount"":1.25,""RandomAmount"":null}]",true
+Joja,(O)482,(O)482,辣椒种子,-1,0,false,40,,,SEASON summer,-1,false,,"[{""Id"":""NonMemberMarkup"",""Condition"":""!PLAYER_HAS_MAIL Current JojaMember"",""Modification"":2,""Amount"":1.25,""RandomAmount"":null}]",true
+Joja,WheatSeeds_Summer,(O)483,小麦种子,-1,0,false,10,,,SEASON summer,-1,false,,"[{""Id"":""NonMemberMarkup"",""Condition"":""!PLAYER_HAS_MAIL Current JojaMember"",""Modification"":2,""Amount"":1.25,""RandomAmount"":null}]",true
+Joja,(O)484,(O)484,萝卜种子,-1,0,false,40,,,SEASON summer,-1,false,,"[{""Id"":""NonMemberMarkup"",""Condition"":""!PLAYER_HAS_MAIL Current JojaMember"",""Modification"":2,""Amount"":1.25,""RandomAmount"":null}]",true
+Joja,(O)479,(O)479,甜瓜种子,-1,0,false,80,,,SEASON summer,-1,false,,"[{""Id"":""NonMemberMarkup"",""Condition"":""!PLAYER_HAS_MAIL Current JojaMember"",""Modification"":2,""Amount"":1.25,""RandomAmount"":null}]",true
+Joja,(O)302,(O)302,啤酒花种子,-1,0,false,60,,,SEASON summer,-1,false,,"[{""Id"":""NonMemberMarkup"",""Condition"":""!PLAYER_HAS_MAIL Current JojaMember"",""Modification"":2,""Amount"":1.25,""RandomAmount"":null}]",true
+Joja,(O)453,(O)453,虞美人种子,-1,0,false,100,,,SEASON summer,-1,false,,"[{""Id"":""NonMemberMarkup"",""Condition"":""!PLAYER_HAS_MAIL Current JojaMember"",""Modification"":2,""Amount"":1.25,""RandomAmount"":null}]",true
+Joja,(O)455,(O)455,夏季亮片种子,-1,0,false,50,,,SEASON summer,-1,false,,"[{""Id"":""NonMemberMarkup"",""Condition"":""!PLAYER_HAS_MAIL Current JojaMember"",""Modification"":2,""Amount"":1.25,""RandomAmount"":null}]",true
+Joja,SunflowerSeeds_Summer,(O)431,向日葵种子,100,0,false,100,,,SEASON summer,-1,false,,"[{""Id"":""NonMemberMarkup"",""Condition"":""!PLAYER_HAS_MAIL Current JojaMember"",""Modification"":2,""Amount"":1.25,""RandomAmount"":null}]",true
+Joja,(O)487,(O)487,玉米种子,-1,0,false,150,,,SEASON fall,-1,false,,"[{""Id"":""NonMemberMarkup"",""Condition"":""!PLAYER_HAS_MAIL Current JojaMember"",""Modification"":2,""Amount"":1.25,""RandomAmount"":null}]",true
+Joja,(O)488,(O)488,茄子种子,-1,0,false,20,,,SEASON fall,-1,false,,"[{""Id"":""NonMemberMarkup"",""Condition"":""!PLAYER_HAS_MAIL Current JojaMember"",""Modification"":2,""Amount"":1.25,""RandomAmount"":null}]",true
+Joja,WheatSeeds_Fall,(O)483,小麦种子,-1,0,false,10,,,SEASON fall,-1,false,,"[{""Id"":""NonMemberMarkup"",""Condition"":""!PLAYER_HAS_MAIL Current JojaMember"",""Modification"":2,""Amount"":1.25,""RandomAmount"":null}]",true
+Joja,(O)490,(O)490,南瓜种子,-1,0,false,100,,,SEASON fall,-1,false,,"[{""Id"":""NonMemberMarkup"",""Condition"":""!PLAYER_HAS_MAIL Current JojaMember"",""Modification"":2,""Amount"":1.25,""RandomAmount"":null}]",true
+Joja,(O)299,(O)299,苋菜种子,-1,0,false,70,,,SEASON fall,-1,false,,"[{""Id"":""NonMemberMarkup"",""Condition"":""!PLAYER_HAS_MAIL Current JojaMember"",""Modification"":2,""Amount"":1.25,""RandomAmount"":null}]",true
+Joja,(O)301,(O)301,葡萄种子,-1,0,false,60,,,SEASON fall,-1,false,,"[{""Id"":""NonMemberMarkup"",""Condition"":""!PLAYER_HAS_MAIL Current JojaMember"",""Modification"":2,""Amount"":1.25,""RandomAmount"":null}]",true
+Joja,(O)492,(O)492,山药种子,-1,0,false,60,,,SEASON fall,-1,false,,"[{""Id"":""NonMemberMarkup"",""Condition"":""!PLAYER_HAS_MAIL Current JojaMember"",""Modification"":2,""Amount"":1.25,""RandomAmount"":null}]",true
+Joja,(O)491,(O)491,小白菜种子,-1,0,false,50,,,SEASON fall,-1,false,,"[{""Id"":""NonMemberMarkup"",""Condition"":""!PLAYER_HAS_MAIL Current JojaMember"",""Modification"":2,""Amount"":1.25,""RandomAmount"":null}]",true
+Joja,(O)493,(O)493,蔓越莓种子,-1,0,false,240,,,SEASON fall,-1,false,,"[{""Id"":""NonMemberMarkup"",""Condition"":""!PLAYER_HAS_MAIL Current JojaMember"",""Modification"":2,""Amount"":1.25,""RandomAmount"":null}]",true
+Joja,SunflowerSeeds_Fall,(O)431,向日葵种子,100,0,false,100,,,SEASON fall,-1,false,,"[{""Id"":""NonMemberMarkup"",""Condition"":""!PLAYER_HAS_MAIL Current JojaMember"",""Modification"":2,""Amount"":1.25,""RandomAmount"":null}]",true
+Joja,(O)425,(O)425,玫瑰仙子种子,-1,0,false,200,,,SEASON fall,-1,false,,"[{""Id"":""NonMemberMarkup"",""Condition"":""!PLAYER_HAS_MAIL Current JojaMember"",""Modification"":2,""Amount"":1.25,""RandomAmount"":null}]",true
+Raccoon,(O)CarrotSeeds,(O)CarrotSeeds,胡萝卜种子,-1,0,false,0,(O)310,1,,-1,false,,,
+Raccoon,(O)SummerSquashSeeds,(O)SummerSquashSeeds,金皮西葫芦种子,-1,0,false,0,(O)92,15,,-1,false,,,
+Raccoon,(O)BroccoliSeeds,(O)BroccoliSeeds,西蓝花种子,-1,0,false,0,(O)Moss,5,,-1,false,,,
+Raccoon,(O)PowdermelonSeeds,(O)PowdermelonSeeds,霜瓜种子,-1,0,false,0,(O)311,2,,-1,false,,,
+Sandy,(O)802,(O)802,仙人掌种子,150,0,false,150,,,,-1,false,,,true
+Sandy,(O)478,(O)478,大黄种子,-1,0,false,100,,,,-1,false,,,
+Sandy,(O)486,(O)486,杨桃种子,-1,0,false,400,,,,-1,false,,,
+Sandy,(O)494,(O)494,甜菜种子,-1,0,false,20,,,,-1,false,,,
+SeedShop,(O)472,(O)472,防风草种子,-1,0,false,20,,,SEASON spring,-1,true,,"[{""Id"":""DefaultMarkup"",""Condition"":null,""Modification"":2,""Amount"":2,""RandomAmount"":null}]",
+SeedShop,(O)473,(O)473,青豆种子,-1,0,false,60,,,SEASON spring,-1,true,,"[{""Id"":""DefaultMarkup"",""Condition"":null,""Modification"":2,""Amount"":2,""RandomAmount"":null}]",
+SeedShop,(O)474,(O)474,花椰菜种子,-1,0,false,80,,,SEASON spring,-1,true,,"[{""Id"":""DefaultMarkup"",""Condition"":null,""Modification"":2,""Amount"":2,""RandomAmount"":null}]",
+SeedShop,(O)475,(O)475,土豆种子,-1,0,false,50,,,SEASON spring,-1,true,,"[{""Id"":""DefaultMarkup"",""Condition"":null,""Modification"":2,""Amount"":2,""RandomAmount"":null}]",
+SeedShop,(O)427,(O)427,郁金香球茎,-1,0,false,20,,,SEASON spring,-1,true,,"[{""Id"":""DefaultMarkup"",""Condition"":null,""Modification"":2,""Amount"":2,""RandomAmount"":null}]",
+SeedShop,(O)477,(O)477,甘蓝种子,-1,0,false,70,,,SEASON spring,-1,true,,"[{""Id"":""DefaultMarkup"",""Condition"":null,""Modification"":2,""Amount"":2,""RandomAmount"":null}]",
+SeedShop,(O)429,(O)429,蓝爵士种子,-1,0,false,30,,,SEASON spring,-1,true,,"[{""Id"":""DefaultMarkup"",""Condition"":null,""Modification"":2,""Amount"":2,""RandomAmount"":null}]",
+SeedShop,(O)476,(O)476,大蒜种子,-1,0,false,40,,,"SEASON spring, YEAR 2",-1,true,,"[{""Id"":""DefaultMarkup"",""Condition"":null,""Modification"":2,""Amount"":2,""RandomAmount"":null}]",
+SeedShop,(O)273,(O)273,稻苗,-1,0,false,40,,,"SEASON spring, YEAR 2",-1,true,,"[{""Id"":""DefaultMarkup"",""Condition"":null,""Modification"":2,""Amount"":2,""RandomAmount"":null}]",
+SeedShop,(O)479,(O)479,甜瓜种子,-1,0,false,80,,,SEASON summer,-1,true,,"[{""Id"":""DefaultMarkup"",""Condition"":null,""Modification"":2,""Amount"":2,""RandomAmount"":null}]",
+SeedShop,(O)480,(O)480,西红柿种子,-1,0,false,50,,,SEASON summer,-1,true,,"[{""Id"":""DefaultMarkup"",""Condition"":null,""Modification"":2,""Amount"":2,""RandomAmount"":null}]",
+SeedShop,(O)481,(O)481,蓝莓种子,-1,0,false,80,,,SEASON summer,-1,true,,"[{""Id"":""DefaultMarkup"",""Condition"":null,""Modification"":2,""Amount"":2,""RandomAmount"":null}]",
+SeedShop,(O)482,(O)482,辣椒种子,-1,0,false,40,,,SEASON summer,-1,true,,"[{""Id"":""DefaultMarkup"",""Condition"":null,""Modification"":2,""Amount"":2,""RandomAmount"":null}]",
+SeedShop,WheatSeeds_Summer,(O)483,小麦种子,-1,0,false,10,,,SEASON summer,-1,true,,"[{""Id"":""DefaultMarkup"",""Condition"":null,""Modification"":2,""Amount"":2,""RandomAmount"":null}]",
+SeedShop,(O)484,(O)484,萝卜种子,-1,0,false,40,,,SEASON summer,-1,true,,"[{""Id"":""DefaultMarkup"",""Condition"":null,""Modification"":2,""Amount"":2,""RandomAmount"":null}]",
+SeedShop,(O)453,(O)453,虞美人种子,-1,0,false,100,,,SEASON summer,-1,true,,"[{""Id"":""DefaultMarkup"",""Condition"":null,""Modification"":2,""Amount"":2,""RandomAmount"":null}]",
+SeedShop,(O)455,(O)455,夏季亮片种子,-1,0,false,50,,,SEASON summer,-1,true,,"[{""Id"":""DefaultMarkup"",""Condition"":null,""Modification"":2,""Amount"":2,""RandomAmount"":null}]",
+SeedShop,(O)302,(O)302,啤酒花种子,-1,0,false,60,,,SEASON summer,-1,true,,"[{""Id"":""DefaultMarkup"",""Condition"":null,""Modification"":2,""Amount"":2,""RandomAmount"":null}]",
+SeedShop,CornSeeds_Summer,(O)487,玉米种子,-1,0,false,150,,,SEASON summer,-1,true,,"[{""Id"":""DefaultMarkup"",""Condition"":null,""Modification"":2,""Amount"":2,""RandomAmount"":null}]",
+SeedShop,SunflowerSeeds_Summer,(O)431,向日葵种子,100,0,false,100,,,SEASON summer,-1,false,,"[{""Id"":""DefaultMarkup"",""Condition"":null,""Modification"":2,""Amount"":2,""RandomAmount"":null}]",
+SeedShop,(O)485,(O)485,红叶卷心菜种子,-1,0,false,100,,,"SEASON summer, YEAR 2",-1,true,,"[{""Id"":""DefaultMarkup"",""Condition"":null,""Modification"":2,""Amount"":2,""RandomAmount"":null}]",
+SeedShop,(O)490,(O)490,南瓜种子,-1,0,false,100,,,SEASON fall,-1,true,,"[{""Id"":""DefaultMarkup"",""Condition"":null,""Modification"":2,""Amount"":2,""RandomAmount"":null}]",
+SeedShop,CornSeeds_Fall,(O)487,玉米种子,-1,0,false,150,,,SEASON fall,-1,true,,"[{""Id"":""DefaultMarkup"",""Condition"":null,""Modification"":2,""Amount"":2,""RandomAmount"":null}]",
+SeedShop,(O)488,(O)488,茄子种子,-1,0,false,20,,,SEASON fall,-1,true,,"[{""Id"":""DefaultMarkup"",""Condition"":null,""Modification"":2,""Amount"":2,""RandomAmount"":null}]",
+SeedShop,(O)491,(O)491,小白菜种子,-1,0,false,50,,,SEASON fall,-1,true,,"[{""Id"":""DefaultMarkup"",""Condition"":null,""Modification"":2,""Amount"":2,""RandomAmount"":null}]",
+SeedShop,(O)492,(O)492,山药种子,-1,0,false,60,,,SEASON fall,-1,true,,"[{""Id"":""DefaultMarkup"",""Condition"":null,""Modification"":2,""Amount"":2,""RandomAmount"":null}]",
+SeedShop,(O)493,(O)493,蔓越莓种子,-1,0,false,240,,,SEASON fall,-1,true,,"[{""Id"":""DefaultMarkup"",""Condition"":null,""Modification"":2,""Amount"":2,""RandomAmount"":null}]",
+SeedShop,WheatSeeds_Fall,(O)483,小麦种子,-1,0,false,10,,,SEASON fall,-1,true,,"[{""Id"":""DefaultMarkup"",""Condition"":null,""Modification"":2,""Amount"":2,""RandomAmount"":null}]",
+SeedShop,SunflowerSeeds_Fall,(O)431,向日葵种子,100,0,false,100,,,SEASON fall,-1,false,,"[{""Id"":""DefaultMarkup"",""Condition"":null,""Modification"":2,""Amount"":2,""RandomAmount"":null}]",
+SeedShop,(O)425,(O)425,玫瑰仙子种子,-1,0,false,200,,,SEASON fall,-1,true,,"[{""Id"":""DefaultMarkup"",""Condition"":null,""Modification"":2,""Amount"":2,""RandomAmount"":null}]",
+SeedShop,(O)299,(O)299,苋菜种子,-1,0,false,70,,,SEASON fall,-1,true,,"[{""Id"":""DefaultMarkup"",""Condition"":null,""Modification"":2,""Amount"":2,""RandomAmount"":null}]",
+SeedShop,(O)301,(O)301,葡萄种子,-1,0,false,60,,,SEASON fall,-1,true,,"[{""Id"":""DefaultMarkup"",""Condition"":null,""Modification"":2,""Amount"":2,""RandomAmount"":null}]",
+SeedShop,(O)489,(O)489,洋蓟种子,-1,0,false,30,,,"SEASON fall, YEAR 2",-1,true,,"[{""Id"":""DefaultMarkup"",""Condition"":null,""Modification"":2,""Amount"":2,""RandomAmount"":null}]",
+SeedShop,(O)628,(O)628,樱桃树苗,1700,0,false,1700,,,,-1,false,,"[{""Id"":""DefaultMarkup"",""Condition"":null,""Modification"":2,""Amount"":2,""RandomAmount"":null}]",
+SeedShop,(O)629,(O)629,杏子树苗,1000,0,false,1000,,,,-1,false,,"[{""Id"":""DefaultMarkup"",""Condition"":null,""Modification"":2,""Amount"":2,""RandomAmount"":null}]",
+SeedShop,(O)630,(O)630,橙子树苗,2000,0,false,2000,,,,-1,false,,"[{""Id"":""DefaultMarkup"",""Condition"":null,""Modification"":2,""Amount"":2,""RandomAmount"":null}]",
+SeedShop,(O)631,(O)631,桃子树苗,3000,0,false,3000,,,,-1,false,,"[{""Id"":""DefaultMarkup"",""Condition"":null,""Modification"":2,""Amount"":2,""RandomAmount"":null}]",
+SeedShop,(O)632,(O)632,石榴树苗,3000,0,false,3000,,,,-1,false,,"[{""Id"":""DefaultMarkup"",""Condition"":null,""Modification"":2,""Amount"":2,""RandomAmount"":null}]",
+SeedShop,(O)633,(O)633,苹果树苗,2000,0,false,2000,,,,-1,false,,"[{""Id"":""DefaultMarkup"",""Condition"":null,""Modification"":2,""Amount"":2,""RandomAmount"":null}]",
+Traveler,(O)485,(O)485,红叶卷心菜种子,-1,0,true,50,,,WORLD_STATE_FIELD VisitsUntilY1Guarantee 0 0,1,false,"[{""Id"":""RandomPrice"",""Condition"":null,""Modification"":4,""Amount"":0,""RandomAmount"":[100,200,300,400,500,600,700,800,900,1000]},{""Id"":""RandomMultipleOfBasePrice"",""Condition"":null,""Modification"":2,""Amount"":0,""RandomAmount"":[3,4,5]}]",,
+Traveler,(O)347,(O)347,稀有种子,1000,0,false,1000,,,SEASON spring summer,1,false,,,
+Traveler,(O)433,(O)433,咖啡豆,2500,0,false,2500,,,"SEASON fall winter, SYNCED_RANDOM day cart_coffee_bean 0.25",1,false,,,

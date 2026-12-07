@@ -1,0 +1,68 @@
+﻿item_id,name_zh,name_en,category,edibility,is_drink,object_price,price_formula,machines
+(O)432,松露油,Truffle Oil,-26,15,true,1065,,产油机
+(O)807,恐龙蛋黄酱,Dinosaur Mayonnaise,-26,50,true,800,,蛋黄酱机
+(O)Raisins,葡萄干,Raisins,-26,50,false,600,,烘干机
+(O)445,鱼籽酱,Caviar,-26,70,false,500,,罐头瓶
+(O)428,布料,Cloth,-26,-300,false,470,,回收机、织布机
+(O)348,果酒,Wine,-26,20,true,400,原料基础价 ×3,小桶、木桶
+(O)426,山羊奶酪,Goat Cheese,-26,50,false,400,,压酪机、木桶
+(O)307,鸭蛋黄酱,Duck Mayonnaise,-26,30,true,375,,蛋黄酱机
+(O)303,淡啤酒,Pale Ale,-26,20,true,300,,小桶、木桶
+(O)459,蜜蜂酒,Mead,-26,30,true,300,,小桶、木桶
+(O)308,虚空蛋黄酱,Void Mayonnaise,-26,-30,true,275,,蛋黄酱机
+(O)424,奶酪,Cheese,-26,50,false,230,,压酪机、木桶
+(O)346,啤酒,Beer,-26,20,true,200,,小桶、木桶
+(O)306,蛋黄酱,Mayonnaise,-26,20,true,190,,蛋黄酱机
+(O)344,果酱,Jelly,-26,-300,true,160,原料基础价 ×2 + 50,罐头瓶
+(O)350,果汁,Juice,-26,30,true,150,原料基础价 ×2.25，向下取整,小桶
+(O)340,蜂蜜,Honey,-26,-300,false,100,100 + 花卉基础价 ×2，无花时 100,蜂房
+(O)342,腌菜,Pickles,-26,-300,true,100,原料基础价 ×2 + 50,罐头瓶
+(O)447,腌鱼籽,Aged Roe,-26,40,false,100,鱼籽基础价 ×2,罐头瓶
+(O)614,绿茶,Green Tea,-26,5,true,100,,小桶
+(O)DriedFruit,果干,Dried Fruit,-26,-300,false,25,原料基础价 ×7.5，向下取整后 +25,烘干机
+(O)DriedMushrooms,蘑菇干货,Dried Mushrooms,-26,-300,false,25,原料基础价 ×7.5，向下取整后 +25,烘干机
+(O)SmokedFish,熏鱼,Smoked Fish,-26,-300,false,25,鱼基础价 ×2,熏鱼机
+(O)439,紫色史莱姆蛋,Purple Slime Egg,0,-300,false,5000,,史莱姆压蛋器
+(O)910,放射性矿锭,Radioactive Bar,-15,-300,false,3000,,熔炉、重型熔炉
+(O)437,红色史莱姆蛋,Red Slime Egg,0,-300,false,2500,,史莱姆压蛋器
+(O)74,五彩碎片,Prismatic Shard,-2,-300,false,2000,,真正完美的雕像
+(O)413,蓝色史莱姆蛋,Blue Slime Egg,0,-300,false,1750,,史莱姆压蛋器
+(O)337,铱锭,Iridium Bar,-15,-300,false,1000,,熔炉、重型熔炉
+(O)680,绿色史莱姆蛋,Green Slime Egg,0,-300,false,1000,,史莱姆压蛋器
+(O)MysticSyrup,神秘糖浆,Mystic Syrup,-27,200,true,1000,,树液采集器（含重型）
+(O)787,电池组,Battery Pack,-16,-300,false,500,,太阳能板、避雷针
+(O)336,金锭,Gold Bar,-15,-300,false,250,,熔炉、重型熔炉
+(O)422,紫蘑菇,Purple Mushroom,-81,50,false,250,,树液采集器（含重型）、蘑菇树桩、蘑菇盒子
+(O)724,枫糖浆,Maple Syrup,-27,20,true,200,,树液采集器（含重型）、碎木机
+(O)281,鸡油菌,Chanterelle,-81,30,false,160,,蘑菇树桩、蘑菇盒子
+(O)257,羊肚菌,Morel,-81,8,false,150,,蘑菇树桩、蘑菇盒子
+(O)395,咖啡,Coffee,0,1,true,150,,咖啡机、小桶
+(O)725,橡树树脂,Oak Resin,-27,-300,false,150,,树液采集器（含重型）、碎木机
+(O)335,铁锭,Iron Bar,-15,-300,false,120,,熔炉、重型熔炉
+(O)247,油,Oil,0,5,true,100,,产油机
+(O)277,枯萎的花束,Wilted Bouquet,0,-300,false,100,,熔炉、重型熔炉
+(O)386,铱矿石,Iridium Ore,-15,-300,false,100,,完美雕像
+(O)419,醋,Vinegar,0,5,true,100,,小桶
+(O)423,大米,Rice,0,5,false,100,,磨坊
+(O)726,松焦油,Pine Tar,-27,-300,false,100,,树液采集器（含重型）、碎木机
+(O)259,蕨菜,Fiddlehead Fern,-75,10,false,90,,树液采集器（含重型）
+(O)420,红蘑菇,Red Mushroom,-81,-20,false,75,,树液采集器（含重型）、蘑菇树桩、蘑菇盒子
+(O)334,铜锭,Copper Bar,-15,-300,false,60,,熔炉、重型熔炉
+(O)245,糖,Sugar,0,10,false,50,,磨坊
+(O)246,大麦粉,Wheat Flour,0,5,false,50,,磨坊
+(O)338,精炼石英,Refined Quartz,-15,-300,false,50,,回收机、熔炉、重型熔炉
+(O)404,普通蘑菇,Common Mushroom,-81,15,false,40,,树液采集器（含重型）、蘑菇树桩、蘑菇盒子
+(O)466,高级生长激素,Deluxe Speed-Gro,-19,-300,false,40,,碎骨机
+(O)167,Joja 可乐,Joja Cola,-20,5,true,25,,汽水机
+(O)465,生长激素,Speed-Gro,-19,-300,false,20,,碎骨机
+(O)382,煤炭,Coal,-15,-300,false,15,,回收机、煤炭窑
+(O)369,高级肥料,Quality Fertilizer,-19,-300,false,10,,碎骨机
+(O)380,铁矿石,Iron Ore,-15,-300,false,10,,回收机
+(O)805,树肥,Tree Fertilizer,-19,-300,false,10,,碎骨机
+(O)93,火把,Torch,0,-300,false,5,,回收机
+(O)SpecificBait,鱼饵,Bait,-21,-300,false,5,原料基础价 ×0.1，向下取整，至少 1,鱼饵制造机
+(O)388,木材,Wood,-16,-300,false,2,,回收机、碎木机
+(O)390,石头,Stone,-16,-300,false,2,,回收机
+(O)92,树液,Sap,-81,-1,false,2,,树液采集器（含重型）
+(O)685,鱼饵,Bait,-21,-300,false,1,,虫饵盒
+(O)DeluxeBait,高级鱼饵,Deluxe Bait,-21,-300,false,1,,高级虫饵盒

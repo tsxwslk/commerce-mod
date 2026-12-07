@@ -1,0 +1,115 @@
+﻿machine_id,machine_zh,rule_order,rule_id,trigger_id,trigger_flags,trigger,input_id,input_zh,input_count,input_tags,input_condition,extra_inputs,minutes_until_ready,days_until_ready,output_entry_id,output_query,output_random_items,output_method,output_base_ids,output_zh,output_min_stack,output_max_stack,output_quality,copy_quality,copy_price,price_modifiers,output_condition,stack_modifiers,quality_modifiers,output_custom_data,use_first_valid_output,recalculate_on_collect
+(BC)90,碎骨机,1,Default,ItemPlacedInMachine_Default,1,投入物品,,bone_item + !id_o_881,1,"[""bone_item"",""!id_o_881""]",,,240,,(O)466,(O)466,,,"[""(O)466""]",高级生长激素 ×3（数量受修饰规则影响）,3,-1,-1,false,false,,,"[{""Id"":""RareDouble"",""Condition"":""RANDOM .1"",""Modification"":2,""Amount"":2,""RandomAmount"":null}]",,,false,false
+(BC)90,碎骨机,1,Default,ItemPlacedInMachine_Default,1,投入物品,,bone_item + !id_o_881,1,"[""bone_item"",""!id_o_881""]",,,240,,(O)465,(O)465,,,"[""(O)465""]",生长激素 ×5（数量受修饰规则影响）,5,-1,-1,false,false,,,"[{""Id"":""RareDouble"",""Condition"":""RANDOM .1"",""Modification"":2,""Amount"":2,""RandomAmount"":null}]",,,false,false
+(BC)90,碎骨机,1,Default,ItemPlacedInMachine_Default,1,投入物品,,bone_item + !id_o_881,1,"[""bone_item"",""!id_o_881""]",,,240,,(O)369,(O)369,,,"[""(O)369""]",高级肥料 ×10（数量受修饰规则影响）,10,-1,-1,false,false,,,"[{""Id"":""RareDouble"",""Condition"":""RANDOM .1"",""Modification"":2,""Amount"":2,""RandomAmount"":null}]",,,false,false
+(BC)90,碎骨机,1,Default,ItemPlacedInMachine_Default,1,投入物品,,bone_item + !id_o_881,1,"[""bone_item"",""!id_o_881""]",,,240,,(O)805,(O)805,,,"[""(O)805""]",树肥 ×5（数量受修饰规则影响）,5,-1,-1,false,false,,,"[{""Id"":""RareDouble"",""Condition"":""RANDOM .1"",""Modification"":2,""Amount"":2,""RandomAmount"":null}]",,,false,false
+(BC)90,碎骨机,1,Default,ItemPlacedInMachine_BoneFragment,1,投入物品,(O)881,骨头碎片,5,[],,,240,,(O)466,(O)466,,,"[""(O)466""]",高级生长激素 ×3（数量受修饰规则影响）,3,-1,-1,false,false,,,"[{""Id"":""RareDouble"",""Condition"":""RANDOM .1"",""Modification"":2,""Amount"":2,""RandomAmount"":null}]",,,false,false
+(BC)90,碎骨机,1,Default,ItemPlacedInMachine_BoneFragment,1,投入物品,(O)881,骨头碎片,5,[],,,240,,(O)465,(O)465,,,"[""(O)465""]",生长激素 ×5（数量受修饰规则影响）,5,-1,-1,false,false,,,"[{""Id"":""RareDouble"",""Condition"":""RANDOM .1"",""Modification"":2,""Amount"":2,""RandomAmount"":null}]",,,false,false
+(BC)90,碎骨机,1,Default,ItemPlacedInMachine_BoneFragment,1,投入物品,(O)881,骨头碎片,5,[],,,240,,(O)369,(O)369,,,"[""(O)369""]",高级肥料 ×10（数量受修饰规则影响）,10,-1,-1,false,false,,,"[{""Id"":""RareDouble"",""Condition"":""RANDOM .1"",""Modification"":2,""Amount"":2,""RandomAmount"":null}]",,,false,false
+(BC)90,碎骨机,1,Default,ItemPlacedInMachine_BoneFragment,1,投入物品,(O)881,骨头碎片,5,[],,,240,,(O)805,(O)805,,,"[""(O)805""]",树肥 ×5（数量受修饰规则影响）,5,-1,-1,false,false,,,"[{""Id"":""RareDouble"",""Condition"":""RANDOM .1"",""Modification"":2,""Amount"":2,""RandomAmount"":null}]",,,false,false
+(BC)163,木桶,1,Cheese,ItemPlacedInMachine,1,投入物品,(O)424,奶酪,1,[],,,,,Default,,,"StardewValley.Objects.Cask, Stardew Valley: OutputCask","[""(O)424""]",同款产物熟成升品质。速率由 AgingMultiplier 配置,-1,-1,-1,false,false,,,,,"{""AgingMultiplier"":""4""}",false,false
+(BC)163,木桶,2,GoatCheese,ItemPlacedInMachine,1,投入物品,(O)426,山羊奶酪,1,[],,,,,Default,,,"StardewValley.Objects.Cask, Stardew Valley: OutputCask","[""(O)426""]",同款产物熟成升品质。速率由 AgingMultiplier 配置,-1,-1,-1,false,false,,,,,"{""AgingMultiplier"":""4""}",false,false
+(BC)163,木桶,3,Wine,ItemPlacedInMachine,1,投入物品,(O)348,果酒,1,[],,,,,Default,,,"StardewValley.Objects.Cask, Stardew Valley: OutputCask","[""(O)348""]",同款产物熟成升品质。速率由 AgingMultiplier 配置,-1,-1,-1,false,false,,,,,"{""AgingMultiplier"":""1""}",false,false
+(BC)163,木桶,4,Mead,ItemPlacedInMachine,1,投入物品,(O)459,蜜蜂酒,1,[],,,,,Default,,,"StardewValley.Objects.Cask, Stardew Valley: OutputCask","[""(O)459""]",同款产物熟成升品质。速率由 AgingMultiplier 配置,-1,-1,-1,false,false,,,,,"{""AgingMultiplier"":""2""}",false,false
+(BC)163,木桶,5,PaleAle,ItemPlacedInMachine,1,投入物品,(O)303,淡啤酒,1,[],,,,,Default,,,"StardewValley.Objects.Cask, Stardew Valley: OutputCask","[""(O)303""]",同款产物熟成升品质。速率由 AgingMultiplier 配置,-1,-1,-1,false,false,,,,,"{""AgingMultiplier"":""1.66""}",false,false
+(BC)163,木桶,6,Beer,ItemPlacedInMachine,1,投入物品,(O)346,啤酒,1,[],,,,,Default,,,"StardewValley.Objects.Cask, Stardew Valley: OutputCask","[""(O)346""]",同款产物熟成升品质。速率由 AgingMultiplier 配置,-1,-1,-1,false,false,,,,,"{""AgingMultiplier"":""2""}",false,false
+(BC)114,煤炭窑,1,Default,ItemPlacedInMachine,1,投入物品,(O)388,木材,10,[],,,30,,(O)382,(O)382,,,"[""(O)382""]",煤炭 ×1,-1,-1,-1,false,false,,,,,,false,false
+(BC)17,织布机,1,Default,ItemPlacedInMachine,1,投入物品,(O)440,动物毛,1,[],,,240,,(O)428,(O)428,,,"[""(O)428""]",布料 ×1（数量受修饰规则影响）,-1,-1,-1,false,false,,,"[{""Id"":""DoubleQuality"",""Condition"":""ANY \""ITEM_QUALITY Input 1 1, RANDOM 0.15\"" \""ITEM_QUALITY Input 2 2, RANDOM 0.5\"" \""ITEM_QUALITY Input 4 4, RANDOM 1\"""",""Modification"":2,""Amount"":2,""RandomAmount"":null}]",,,false,false
+(BC)13,熔炉,1,Default_CopperOre,ItemPlacedInMachine,1,投入物品,(O)378,铜矿石,5,[],,煤炭 ×1,30,,(O)334,(O)334,,,"[""(O)334""]",铜锭 ×1,-1,-1,-1,false,false,,,,,,false,false
+(BC)13,熔炉,2,Default_IronOre,ItemPlacedInMachine,1,投入物品,(O)380,铁矿石,5,[],,煤炭 ×1,120,,(O)335,(O)335,,,"[""(O)335""]",铁锭 ×1,-1,-1,-1,false,false,,,,,,false,false
+(BC)13,熔炉,3,Default_GoldOre,ItemPlacedInMachine,1,投入物品,(O)384,黄金矿石,5,[],,煤炭 ×1,300,,(O)336,(O)336,,,"[""(O)336""]",金锭 ×1,-1,-1,-1,false,false,,,,,,false,false
+(BC)13,熔炉,4,Default_IridiumOre,ItemPlacedInMachine,1,投入物品,(O)386,铱矿石,5,[],,煤炭 ×1,480,,(O)337,(O)337,,,"[""(O)337""]",铱锭 ×1,-1,-1,-1,false,false,,,,,,false,false
+(BC)13,熔炉,5,Default_Quartz,ItemPlacedInMachine,1,投入物品,(O)80,石英,1,[],,煤炭 ×1,90,,(O)338,(O)338,,,"[""(O)338""]",精炼石英 ×1,-1,-1,-1,false,false,,,,,,false,false
+(BC)13,熔炉,6,Default_FireQuartz,ItemPlacedInMachine,1,投入物品,(O)82,火水晶,1,[],,煤炭 ×1,90,,(O)338,(O)338,,,"[""(O)338""]",精炼石英 ×3,3,-1,-1,false,false,,,,,,false,false
+(BC)13,熔炉,7,Default_Bouquet,ItemPlacedInMachine,1,投入物品,(O)458,花束,1,[],,煤炭 ×1,10,,(O)277,(O)277,,,"[""(O)277""]",枯萎的花束 ×1,-1,-1,-1,false,false,,,,,,false,false
+(BC)13,熔炉,8,Default_RadioactiveOre,ItemPlacedInMachine,1,投入物品,(O)909,放射性矿石,5,[],,煤炭 ×1,560,,(O)910,(O)910,,,"[""(O)910""]",放射性矿锭 ×1,-1,-1,-1,false,false,,,,,,false,false
+(BC)265,分解机,1,Default,ItemPlacedInMachine,1,投入物品,,,1,[],,,60,,Default,,,"StardewValley.Object, Stardew Valley: OutputDeconstructor",[],按原版制作配方回收价值最高的一类原料,-1,-1,-1,false,false,,,,,,false,false
+(BC)12,小桶,1,Default_Wheat,ItemPlacedInMachine,1,投入物品,(O)262,小麦,1,[],,,1750,,(O)346,(O)346,,,"[""(O)346""]",啤酒 ×1,-1,-1,-1,false,false,,,,,,false,false
+(BC)12,小桶,2,Default_Hops,ItemPlacedInMachine,1,投入物品,(O)304,啤酒花,1,[],,,2250,,(O)303,(O)303,,,"[""(O)303""]",淡啤酒 ×1,-1,-1,-1,false,false,,,,,,false,false
+(BC)12,小桶,3,Default_TeaLeaves,ItemPlacedInMachine,1,投入物品,(O)815,茶叶,1,[],,,180,,(O)614,(O)614,,,"[""(O)614""]",绿茶 ×1,-1,-1,-1,false,false,,,,,,false,false
+(BC)12,小桶,4,Default_CoffeeBeans,ItemPlacedInMachine,1,投入物品,(O)433,咖啡豆,5,[],,,120,,(O)395,(O)395,,,"[""(O)395""]",咖啡 ×1,-1,-1,-1,false,false,,,,,,false,false
+(BC)12,小桶,5,Default_Honey,ItemPlacedInMachine,1,投入物品,(O)340,蜂蜜,1,[],,,600,,(O)459,(O)459,,,"[""(O)459""]",蜜蜂酒 ×1,-1,-1,-1,false,false,,,,,,false,false
+(BC)12,小桶,6,Default_Rice,ItemPlacedInMachine,1,投入物品,(O)423,大米,1,[],,,600,,(O)419,(O)419,,,"[""(O)419""]",醋 ×2,2,2,-1,false,false,,,,,,false,false
+(BC)12,小桶,7,Default_Juice,ItemPlacedInMachine_Vegetable,1,投入物品,,蔬菜,1,"[""category_vegetable""]",,,6000,,Default,FLAVORED_ITEM Juice DROP_IN_ID,,,"[""(O)350""]",果汁 ×1,-1,-1,-1,false,false,,,,,,false,false
+(BC)12,小桶,7,Default_Juice,ItemPlacedInMachine_Forage,1,投入物品,,category_greens,1,"[""category_greens""]","!ITEM_CONTEXT_TAG Input edible_mushroom, ITEM_EDIBILITY Input 1",,6000,,Default,FLAVORED_ITEM Juice DROP_IN_ID,,,"[""(O)350""]",果汁 ×1,-1,-1,-1,false,false,,,,,,false,false
+(BC)12,小桶,7,Default_Juice,ItemPlacedInMachine_Juice,1,投入物品,,keg_juice,1,"[""keg_juice""]",,,6000,,Default,FLAVORED_ITEM Juice DROP_IN_ID,,,"[""(O)350""]",果汁 ×1,-1,-1,-1,false,false,,,,,,false,false
+(BC)12,小桶,8,Default_Wine,ItemPlacedInMachine_Fruit,1,投入物品,,水果,1,"[""category_fruits""]",,,10000,,Default,FLAVORED_ITEM Wine DROP_IN_ID,,,"[""(O)348""]",果酒 ×1,-1,-1,-1,false,false,,,,,,false,false
+(BC)12,小桶,8,Default_Wine,ItemPlacedInMachine_Wine,1,投入物品,,keg_wine,1,"[""keg_wine""]",,,10000,,Default,FLAVORED_ITEM Wine DROP_IN_ID,,,"[""(O)348""]",果酒 ×1,-1,-1,-1,false,false,,,,,,false,false
+(BC)15,罐头瓶,1,Default_SturgeonRoe,ItemPlacedInMachine,1,投入物品,(O)812,鱼籽 + preserve_sheet_index_698,1,"[""preserve_sheet_index_698""]",,,6000,,(O)445,(O)445,,,"[""(O)445""]",鱼籽酱 ×1,-1,-1,-1,false,false,,,,,,false,false
+(BC)15,罐头瓶,2,Default_Roe,ItemPlacedInMachine,1,投入物品,(O)812,鱼籽,1,[],,,4000,,Default,FLAVORED_ITEM AgedRoe DROP_IN_ID DROP_IN_PRESERVE,,,"[""(O)447""]",腌鱼籽 ×1,-1,-1,-1,false,false,,,,,,false,false
+(BC)15,罐头瓶,3,Default_Pickled,ItemPlacedInMachine_Vegetable,1,投入物品,,蔬菜,1,"[""category_vegetable""]",,,4000,,Default,FLAVORED_ITEM Pickle DROP_IN_ID,,,"[""(O)342""]",腌菜 ×1,-1,-1,-1,false,false,,,,,,false,false
+(BC)15,罐头瓶,3,Default_Pickled,ItemPlacedInMachine_Forage,1,投入物品,,category_greens,1,"[""category_greens""]",ITEM_EDIBILITY Input 1,,4000,,Default,FLAVORED_ITEM Pickle DROP_IN_ID,,,"[""(O)342""]",腌菜 ×1,-1,-1,-1,false,false,,,,,,false,false
+(BC)15,罐头瓶,3,Default_Pickled,ItemPlacedInMachine_Pickle,1,投入物品,,preserves_pickle,1,"[""preserves_pickle""]",,,4000,,Default,FLAVORED_ITEM Pickle DROP_IN_ID,,,"[""(O)342""]",腌菜 ×1,-1,-1,-1,false,false,,,,,,false,false
+(BC)15,罐头瓶,4,Default_Jelly,ItemPlacedInMachine_Fruit,1,投入物品,,水果,1,"[""category_fruits""]",,,4000,,Default,FLAVORED_ITEM Jelly DROP_IN_ID,,,"[""(O)344""]",果酱 ×1,-1,-1,-1,false,false,,,,,,false,false
+(BC)15,罐头瓶,4,Default_Jelly,ItemPlacedInMachine_Jelly,1,投入物品,,preserves_jelly,1,"[""preserves_jelly""]",,,4000,,Default,FLAVORED_ITEM Jelly DROP_IN_ID,,,"[""(O)344""]",果酱 ×1,-1,-1,-1,false,false,,,,,,false,false
+(BC)16,压酪机,1,Default_GoatMilk,ItemPlacedInMachine,1,投入物品,(O)436,羊奶,1,[],,,200,,(O)426,(O)426,,,"[""(O)426""]",山羊奶酪 ×1,-1,-1,-1,false,false,,,,,,false,false
+(BC)16,压酪机,2,Default_LargeGoatMilk,ItemPlacedInMachine,1,投入物品,(O)438,大瓶羊奶,1,[],,,200,,(O)426,(O)426,,,"[""(O)426""]",山羊奶酪 ×1（金星）,-1,-1,2,false,false,,,,,,false,false
+(BC)16,压酪机,3,Default_Milk,ItemPlacedInMachine,1,投入物品,(O)184,牛奶,1,[],,,200,,(O)424,(O)424,,,"[""(O)424""]",奶酪 ×1,-1,-1,-1,false,false,,,,,,false,false
+(BC)16,压酪机,4,Default_LargeMilk,ItemPlacedInMachine,1,投入物品,(O)186,大壶牛奶,1,[],,,200,,(O)424,(O)424,,,"[""(O)424""]",奶酪 ×1（金星）,-1,-1,2,false,false,,,,,,false,false
+(BC)20,回收机,1,Default_Trash,ItemPlacedInMachine,1,投入物品,(O)168,垃圾,1,[],,,60,,(O)382,(O)382,,,"[""(O)382""]",煤炭 ×1–3,1,3,-1,false,false,,RANDOM 0.3,,,,true,false
+(BC)20,回收机,1,Default_Trash,ItemPlacedInMachine,1,投入物品,(O)168,垃圾,1,[],,,60,,(O)380,(O)380,,,"[""(O)380""]",铁矿石 ×1–3,1,3,-1,false,false,,RANDOM 0.3,,,,true,false
+(BC)20,回收机,1,Default_Trash,ItemPlacedInMachine,1,投入物品,(O)168,垃圾,1,[],,,60,,(O)390,(O)390,,,"[""(O)390""]",石头 ×1–3,1,3,-1,false,false,,,,,,true,false
+(BC)20,回收机,2,Default_Driftwood,ItemPlacedInMachine,1,投入物品,(O)169,浮木,1,[],,,60,,(O)382,(O)382,,,"[""(O)382""]",煤炭 ×1–3,1,3,-1,false,false,,RANDOM 0.25,,,,true,false
+(BC)20,回收机,2,Default_Driftwood,ItemPlacedInMachine,1,投入物品,(O)169,浮木,1,[],,,60,,(O)388,(O)388,,,"[""(O)388""]",木材 ×1–3,1,3,-1,false,false,,,,,,true,false
+(BC)20,回收机,3,Default_BrokenGlasses,ItemPlacedInMachine,1,投入物品,(O)170,破损的眼镜,1,[],,,60,,(O)338,(O)338,,,"[""(O)338""]",精炼石英 ×1,-1,-1,-1,false,false,,,,,,true,false
+(BC)20,回收机,4,Default_BrokenCd,ItemPlacedInMachine,1,投入物品,(O)171,破损的 CD,1,[],,,60,,(O)338,(O)338,,,"[""(O)338""]",精炼石英 ×1,-1,-1,-1,false,false,,,,,,true,false
+(BC)20,回收机,5,Default_SoggyNewspaper,ItemPlacedInMachine,1,投入物品,(O)172,湿透的报纸,1,[],,,60,,(O)428,(O)428,,,"[""(O)428""]",布料 ×1,-1,-1,-1,false,false,,RANDOM 0.1,,,,true,false
+(BC)20,回收机,5,Default_SoggyNewspaper,ItemPlacedInMachine,1,投入物品,(O)172,湿透的报纸,1,[],,,60,,(O)93,(O)93,,,"[""(O)93""]",火把 ×3,3,-1,-1,false,false,,,,,,true,false
+(BC)24,蛋黄酱机,1,Default_OstrichEgg,ItemPlacedInMachine,1,投入物品,(O)289,鸵鸟蛋,1,[],,,180,,(O)306,(O)306,,,"[""(O)306""]",蛋黄酱 ×10（沿用投入品质）,10,-1,-1,true,false,,,,,,false,false
+(BC)24,蛋黄酱机,2,Default_DuckEgg,ItemPlacedInMachine,1,投入物品,(O)442,鸭蛋,1,[],,,180,,(O)307,(O)307,,,"[""(O)307""]",鸭蛋黄酱 ×1,-1,-1,-1,false,false,,,,,,false,false
+(BC)24,蛋黄酱机,3,Default_VoidEgg,ItemPlacedInMachine,1,投入物品,(O)305,虚空蛋,1,[],,,180,,(O)308,(O)308,,,"[""(O)308""]",虚空蛋黄酱 ×1,-1,-1,-1,false,false,,,,,,false,false
+(BC)24,蛋黄酱机,4,Default_DinosaurEgg,ItemPlacedInMachine,1,投入物品,(O)107,恐龙蛋,1,[],,,180,,(O)807,(O)807,,,"[""(O)807""]",恐龙蛋黄酱 ×1,-1,-1,-1,false,false,,,,,,false,false
+(BC)24,蛋黄酱机,5,Default_GoldenEgg,ItemPlacedInMachine,1,投入物品,(O)928,金蛋,1,[],,,180,,(O)306,(O)306,,,"[""(O)306""]",蛋黄酱 ×3（金星）,3,-1,2,false,false,,,,,,false,false
+(BC)24,蛋黄酱机,6,Default_LargeEgg,ItemPlacedInMachine,1,投入物品,,large_egg_item + egg_item,1,"[""large_egg_item"",""egg_item""]",,,180,,(O)306,(O)306,,,"[""(O)306""]",蛋黄酱 ×1（金星）,-1,-1,2,false,false,,,,,,false,false
+(BC)24,蛋黄酱机,7,Default_Egg,ItemPlacedInMachine,1,投入物品,,egg_item,1,"[""egg_item""]",,,180,,(O)306,(O)306,,,"[""(O)306""]",蛋黄酱 ×1,-1,-1,-1,false,false,,,,,,false,false
+(BC)19,产油机,1,Default_Corn,ItemPlacedInMachine,1,投入物品,(O)270,玉米,1,[],,,1000,,(O)247,(O)247,,,"[""(O)247""]",油 ×1,-1,-1,-1,false,false,,,,,,false,false
+(BC)19,产油机,2,Default_Sunflower,ItemPlacedInMachine,1,投入物品,(O)421,向日葵,1,[],,,60,,(O)247,(O)247,,,"[""(O)247""]",油 ×1,-1,-1,-1,false,false,,,,,,false,false
+(BC)19,产油机,3,Default_SunflowerSeeds,ItemPlacedInMachine,1,投入物品,(O)431,向日葵种子,1,[],,,3200,,(O)247,(O)247,,,"[""(O)247""]",油 ×1,-1,-1,-1,false,false,,,,,,false,false
+(BC)19,产油机,4,Default_Truffle,ItemPlacedInMachine,1,投入物品,(O)430,松露,1,[],,,360,,(O)432,(O)432,,,"[""(O)432""]",松露油 ×1,-1,-1,-1,false,false,,,,,,false,false
+(BC)101,孵化器,1,Default,ItemPlacedInMachine,1,投入物品,,,1,[],,,9000,,Default,,,"StardewValley.Object, Stardew Valley: OutputIncubator",[],孵化蛋类。耗时由动物配置决定,-1,-1,-1,false,false,,,,,,false,false
+(BC)254,鸵鸟孵化器,1,Default,ItemPlacedInMachine,1,投入物品,,,1,[],,,15000,,Default,,,"StardewValley.Object, Stardew Valley: OutputIncubator",[],孵化蛋类。耗时由动物配置决定,-1,-1,-1,false,false,,,,,,false,false
+(BC)156,史莱姆孵化器,1,Default,ItemPlacedInMachine,1,投入物品,,slime_egg_item,1,"[""slime_egg_item""]",,,4000,,Default,DROP_IN,,,[],原投入物,-1,-1,-1,false,false,,,,,,false,false
+(BC)158,史莱姆压蛋器,1,Default,ItemPlacedInMachine,1,投入物品,(O)766,史莱姆泥,100,[],,,1200,,(O)439,(O)439,,,"[""(O)439""]",紫色史莱姆蛋 ×1,-1,-1,-1,false,false,,RANDOM .05,,,,true,false
+(BC)158,史莱姆压蛋器,1,Default,ItemPlacedInMachine,1,投入物品,(O)766,史莱姆泥,100,[],,,1200,,(O)437,(O)437,,,"[""(O)437""]",红色史莱姆蛋 ×1,-1,-1,-1,false,false,,RANDOM .1,,,,true,false
+(BC)158,史莱姆压蛋器,1,Default,ItemPlacedInMachine,1,投入物品,(O)766,史莱姆泥,100,[],,,1200,,(O)413,(O)413,,,"[""(O)413""]",蓝色史莱姆蛋 ×1,-1,-1,-1,false,false,,RANDOM .25,,,,true,false
+(BC)158,史莱姆压蛋器,1,Default,ItemPlacedInMachine,1,投入物品,(O)766,史莱姆泥,100,[],,,1200,,(O)680,(O)680,,,"[""(O)680""]",绿色史莱姆蛋 ×1,-1,-1,-1,false,false,,,,,,true,false
+(BC)21,宝石复制机,1,Default,OutputCollected,2,取出产物,,,,[],,,5000,,Default,DROP_IN,,,[],原投入物（普通）,-1,-1,0,false,false,,,,,,false,false
+(BC)21,宝石复制机,1,Default,ItemPlacedInMachine_Gem,1,投入物品,,宝石 + !crystalarium_banned,1,"[""category_gem"",""!crystalarium_banned""]",,,5000,,Default,DROP_IN,,,[],原投入物（普通）,-1,-1,0,false,false,,,,,,false,false
+(BC)21,宝石复制机,1,Default,ItemPlacedInMachine_Mineral,1,投入物品,,矿物 + !crystalarium_banned,1,"[""category_minerals"",""!crystalarium_banned""]",,,5000,,Default,DROP_IN,,,[],原投入物（普通）,-1,-1,0,false,false,,,,,,false,false
+(BC)25,种子生产器,1,Default,ItemPlacedInMachine,1,投入物品,,!seedmaker_banned,1,"[""!seedmaker_banned""]",,,20,,Default,,,"StardewValley.Object, Stardew Valley: OutputSeedMaker",[],按原作物匹配种子。可能出混合种子或上古种子,-1,-1,-1,false,false,,,,,,false,false
+(BC)182,晶球破开器,1,Default,ItemPlacedInMachine,1,投入物品,,,1,[],,,60,,Default,,,"StardewValley.Object, Stardew Valley: OutputGeodeCrusher",[],按原版晶球掉落表开出物品,-1,-1,-1,false,false,,,,,,false,false
+(BC)211,碎木机,1,Default_Hardwood_Rare,ItemPlacedInMachine,1,投入物品,(O)709,硬木,1,[],RANDOM 0.02,,180,,(O)724,(O)724,,,"[""(O)724""]",枫糖浆 ×1,-1,-1,-1,false,false,,,,,,false,false
+(BC)211,碎木机,1,Default_Hardwood_Rare,ItemPlacedInMachine,1,投入物品,(O)709,硬木,1,[],RANDOM 0.02,,180,,(O)725,(O)725,,,"[""(O)725""]",橡树树脂 ×1,-1,-1,-1,false,false,,,,,,false,false
+(BC)211,碎木机,1,Default_Hardwood_Rare,ItemPlacedInMachine,1,投入物品,(O)709,硬木,1,[],RANDOM 0.02,,180,,(O)726,(O)726,,,"[""(O)726""]",松焦油 ×1,-1,-1,-1,false,false,,,,,,false,false
+(BC)211,碎木机,2,Default_Hardwood_Common,ItemPlacedInMachine,1,投入物品,(O)709,硬木,1,[],,,180,,Wood_ExtraOutput,(O)388,,,"[""(O)388""]",木材 ×15–20,15,20,-1,false,false,,RANDOM .1,,,,true,false
+(BC)211,碎木机,2,Default_Hardwood_Common,ItemPlacedInMachine,1,投入物品,(O)709,硬木,1,[],,,180,,Wood_Default,(O)388,,,"[""(O)388""]",木材 ×5–10,5,10,-1,false,false,,,,,,true,false
+(BC)211,碎木机,3,Default_Driftwood,ItemPlacedInMachine,1,投入物品,(O)169,浮木,1,[],,,180,,(O)388,(O)388,,,"[""(O)388""]",木材 ×5–10,5,10,-1,false,false,,,,,,false,false
+(BC)10,蜂房,1,Default,"OutputCollected, MachinePutDown, DayUpdate",14,取出产物 + 放置设备 + 新一天,,,,[],!LOCATION_SEASON Target Winter,,,4,Default,FLAVORED_ITEM Honey NEARBY_FLOWER_ID,,,"[""(O)340""]",蜂蜜 ×1,-1,-1,-1,false,false,,,,,,false,true
+(BC)154,虫饵盒,1,Default,"OutputCollected, MachinePutDown",6,取出产物 + 放置设备,,,,[],,,,1,(O)685,(O)685,,,"[""(O)685""]",鱼饵 ×4–5,4,5,-1,false,false,,,,,,false,false
+(BC)117,汽水机,1,Default,DayUpdate,8,新一天,,,,[],,,0,,(O)167,(O)167,,,"[""(O)167""]",Joja 可乐 ×1,-1,-1,-1,false,false,,,,,,false,false
+(BC)246,咖啡机,1,Default,DayUpdate,8,新一天,,,,[],,,0,,(O)395,(O)395,,,"[""(O)395""]",咖啡 ×1,-1,-1,-1,false,false,,,,,,false,false
+(BC)231,太阳能板,1,Default,DayUpdate,8,新一天,,,,[],,,,,Default,,,"StardewValley.Object, Stardew Valley: OutputSolarPanel","[""(O)787""]",电池组。累计 7 个晴天,-1,-1,-1,false,false,,,,,,false,false
+(BC)280,真正完美的雕像,1,Default,DayUpdate,8,新一天,,,,[],,,0,,(O)74,(O)74,,,"[""(O)74""]",五彩碎片 ×1,-1,-1,-1,false,false,,,,,,false,false
+(BC)127,无尽财富之雕像,1,Default,DayUpdate,8,新一天,,,,[],,,0,,Default,,,"StardewValley.Object, Stardew Valley: OutputStatueOfEndlessFortune",[],当天 NPC 的最爱礼物，或原版随机奖励,-1,-1,-1,false,false,,,,,,false,false
+(BC)160,完美雕像,1,Default,DayUpdate,8,新一天,,,,[],,,0,,(O)386,(O)386,,,"[""(O)386""]",铱矿石 ×2–8,2,8,-1,false,false,,,,,,false,false
+(BC)128,蘑菇盒子,1,Default,DayUpdate,8,新一天,,,,[],,,,1,(O)422,(O)422,,,"[""(O)422""]",紫蘑菇 ×1,-1,-1,-1,false,false,,RANDOM .025,,,,true,false
+(BC)128,蘑菇盒子,1,Default,DayUpdate,8,新一天,,,,[],,,,1,(O)281,(O)281,,,"[""(O)281""]",鸡油菌 ×1,-1,-1,-1,false,false,,RANDOM .075,,,,true,false
+(BC)128,蘑菇盒子,1,Default,DayUpdate,8,新一天,,,,[],,,,1,(O)257,(O)257,,,"[""(O)257""]",羊肚菌 ×1,-1,-1,-1,false,false,,RANDOM .09,,,,true,false
+(BC)128,蘑菇盒子,1,Default,DayUpdate,8,新一天,,,,[],,,,1,(O)420,(O)420,,,"[""(O)420""]",红蘑菇 ×1,-1,-1,-1,false,false,,RANDOM .15,,,,true,false
+(BC)128,蘑菇盒子,1,Default,DayUpdate,8,新一天,,,,[],,,,1,(O)404,(O)404,,,"[""(O)404""]",普通蘑菇 ×1,-1,-1,-1,false,false,,,,,,true,false
+(BC)MushroomLog,蘑菇树桩,1,Default,DayUpdate,8,新一天,,,,[],,,,3,???,,,"StardewValley.Object, Stardew Valley: OutputMushroomLog","[""(O)404"",""(O)420"",""(O)422"",""(O)257"",""(O)281""]",产物、数量和品质由运行时计算,-1,-1,-1,false,false,,,,,,false,false
+(BC)BaitMaker,鱼饵制造机,1,Default,ItemPlacedInMachine,1,投入物品,,鱼类,1,"[""category_fish""]",,,10,,FLAVORED_ITEM Bait DROP_IN_ID,FLAVORED_ITEM Bait DROP_IN_ID,,,"[""(O)SpecificBait""]",鱼饵 ×5–10,5,10,-1,false,false,,,,,,false,false
+(BC)Dehydrator,烘干机,1,Raisins,ItemPlacedInMachine,1,投入物品,(O)398,葡萄,5,[],,,,1,(O)Raisins,(O)Raisins,,,"[""(O)Raisins""]",葡萄干 ×1,-1,-1,-1,false,false,,,,,,false,false
+(BC)Dehydrator,烘干机,2,DriedFruit,ItemPlacedInMachine,1,投入物品,,水果,5,"[""category_fruits""]",,,,1,FLAVORED_ITEM DriedFruit DROP_IN_ID,FLAVORED_ITEM DriedFruit DROP_IN_ID,,,"[""(O)DriedFruit""]",果干 ×1（沿用投入品质）,-1,-1,-1,false,false,,,,,,false,false
+(BC)Dehydrator,烘干机,3,DriedMushrooms,ItemPlacedInMachine,1,投入物品,,可食用蘑菇,5,"[""edible_mushroom""]",,,,1,FLAVORED_ITEM DriedMushroom DROP_IN_ID,FLAVORED_ITEM DriedMushroom DROP_IN_ID,,,"[""(O)DriedMushrooms""]",蘑菇干货 ×1（沿用投入品质）,-1,-1,-1,false,false,,,,,,false,false
+(BC)HeavyFurnace,重型熔炉,1,Default_CopperOre,ItemPlacedInMachine,1,投入物品,(O)378,铜矿石,25,[],,煤炭 ×3,30,,(O)334,(O)334,,,"[""(O)334""]",铜锭 ×5–6,5,6,-1,false,false,,,,,,false,false
+(BC)HeavyFurnace,重型熔炉,2,Default_IronOre,ItemPlacedInMachine,1,投入物品,(O)380,铁矿石,25,[],,煤炭 ×3,120,,(O)335,(O)335,,,"[""(O)335""]",铁锭 ×5–6,5,6,-1,false,false,,,,,,false,false
+(BC)HeavyFurnace,重型熔炉,3,Default_GoldOre,ItemPlacedInMachine,1,投入物品,(O)384,黄金矿石,25,[],,煤炭 ×3,300,,(O)336,(O)336,,,"[""(O)336""]",金锭 ×5–6,5,6,-1,false,false,,,,,,false,false
+(BC)HeavyFurnace,重型熔炉,4,Default_IridiumOre,ItemPlacedInMachine,1,投入物品,(O)386,铱矿石,25,[],,煤炭 ×3,480,,(O)337,(O)337,,,"[""(O)337""]",铱锭 ×5–6,5,6,-1,false,false,,,,,,false,false
+(BC)HeavyFurnace,重型熔炉,5,Default_Quartz,ItemPlacedInMachine,1,投入物品,(O)80,石英,5,[],,煤炭 ×3,90,,(O)338,(O)338,,,"[""(O)338""]",精炼石英 ×5–6,5,6,-1,false,false,,,,,,false,false
+(BC)HeavyFurnace,重型熔炉,6,Default_FireQuartz,ItemPlacedInMachine,1,投入物品,(O)82,火水晶,5,[],,煤炭 ×3,90,,(O)338,(O)338,,,"[""(O)338""]",精炼石英 ×15–20,15,20,-1,false,false,,,,,,false,false
+(BC)HeavyFurnace,重型熔炉,7,Default_Bouquet,ItemPlacedInMachine,1,投入物品,(O)458,花束,1,[],,煤炭 ×3,10,,(O)277,(O)277,,,"[""(O)277""]",枯萎的花束 ×1,-1,-1,-1,false,false,,,,,,false,false
+(BC)HeavyFurnace,重型熔炉,8,Default_RadioactiveOre,ItemPlacedInMachine,1,投入物品,(O)909,放射性矿石,25,[],,煤炭 ×3,560,,(O)910,(O)910,,,"[""(O)910""]",放射性矿锭 ×5–6,5,6,-1,false,false,,,,,,false,false
+(BC)Anvil,铁砧,1,Default,ItemPlacedInMachine,1,投入物品,,,1,[],,铱锭 ×3,0,,Default,,,"StardewValley.Object, Stardew Valley: OutputAnvil",[],重掷原饰品属性,-1,-1,-1,false,false,,,,,,false,false
+(BC)FishSmoker,熏鱼机,1,SmokedFish,ItemPlacedInMachine,1,投入物品,,鱼类,1,"[""category_fish""]",,煤炭 ×1,50,,FLAVORED_ITEM SmokedFish DROP_IN_ID DROP_IN_QUALITY,FLAVORED_ITEM SmokedFish DROP_IN_ID DROP_IN_QUALITY,,,"[""(O)SmokedFish""]",熏鱼 ×1（沿用投入品质）,-1,-1,-1,false,false,,,,,,false,false
+(BC)DeluxeWormBin,高级虫饵盒,1,Default,"OutputCollected, MachinePutDown",6,取出产物 + 放置设备,,,,[],,,,1,(O)DeluxeBait,(O)DeluxeBait,,,"[""(O)DeluxeBait""]",高级鱼饵 ×4–5,4,5,-1,false,false,,,,,,false,false

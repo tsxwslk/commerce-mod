@@ -1,0 +1,7 @@
+﻿seed_id,seed_name_zh,seed_name_en,harvest_id,harvest_name_zh,harvest_name_en,possible_harvest_ids,possible_harvest_names,seasons,growth_days,days_in_phase,regrow_days,harvest_min,harvest_max,harvest_max_raw,extra_harvest_chance,harvest_max_increase_per_farming_level,seed_object_price,base_price,features,category,color_options,tint_colors
+(O)427,郁金香球茎,Tulip Bulb,(O)591,郁金香,Tulip,"[""(O)591""]",郁金香,春,6,"[1,1,2,2]",,1,1,1,0,0,10,30,,-80,5,"[""#FFBAFF"",""#DFBFFF"",""#FFF600"",""#FF5000"",""#FF9EC1""]"
+(O)429,蓝爵士种子,Jazz Seeds,(O)597,蓝爵,Blue Jazz,"[""(O)597""]",蓝爵,春,7,"[1,2,2,2]",,1,1,1,0,0,15,50,,-80,6,"[""#237FFF"",""#6D83FF"",""#70CFFF"",""#BFE4FF"",""#5E79FF"",""#2896FF""]"
+(O)453,虞美人种子,Poppy Seeds,(O)376,虞美人花,Poppy,"[""(O)376""]",虞美人花,夏,7,"[1,2,2,2]",,1,1,1,0,0,50,140,,-80,3,"[""Red"",""#FEFEFE"",""#FFAA00""]"
+(O)455,夏季亮片种子,Spangle Seeds,(O)593,夏季亮片,Summer Spangle,"[""(O)593""]",夏季亮片,夏,8,"[1,2,3,2]",,1,1,1,0,0,25,90,,-80,6,"[""#00D0FF"",""#63FFD2"",""#FFD400"",""#FF907A"",""#FF00EE"",""#CE5BFF""]"
+(O)431,向日葵种子,Sunflower Seeds,(O)421,向日葵,Sunflower,"[""(O)421""]",向日葵,夏、秋,8,"[1,2,3,2]",,1,1,1,0,0,20,80,收获后另有 0–2 粒向日葵种子,-80,1,[]
+(O)425,玫瑰仙子种子,Fairy Seeds,(O)595,玫瑰仙子,Fairy Rose,"[""(O)595""]",玫瑰仙子,秋,12,"[1,4,4,3]",,1,1,1,0,0,100,290,,-80,6,"[""#BB00FF"",""#7789FF"",""#47E3FF"",""#FF7F90"",""#CDB2FF"",""#8C77FF""]"

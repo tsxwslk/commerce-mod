@@ -1,0 +1,6 @@
+﻿config_id,crop_id,crop_name,width,height,chance,harvest_id,harvest_name,min_stack,max_stack,chance_when_harvested,condition
+Cauliflower,(O)190,花椰菜,3,3,0.01,(O)190,花椰菜,15,21,1,
+Melon,(O)254,甜瓜,3,3,0.01,(O)254,甜瓜,15,21,1,
+Pumpkin,(O)276,南瓜,3,3,0.01,(O)276,南瓜,15,21,1,
+Powdermelon,(O)Powdermelon,霜瓜,3,3,0.01,(O)Powdermelon,霜瓜,15,21,1,
+QiFruit,(O)889,齐瓜,3,3,0.01,(O)889,齐瓜,20,26,1,

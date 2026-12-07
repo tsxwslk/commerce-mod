@@ -1,0 +1,9 @@
+﻿sapling_id,sapling_zh,sapling_en,fruit_id,fruit_zh,fruit_en,seasons,maturity_days,base_price,condition,chance
+(O)628,樱桃树苗,Cherry Sapling,(O)638,樱桃,Cherry,春,28,80,,1
+(O)629,杏子树苗,Apricot Sapling,(O)634,杏子,Apricot,春,28,50,,1
+(O)630,橙子树苗,Orange Sapling,(O)635,橙子,Orange,夏,28,100,,1
+(O)631,桃子树苗,Peach Sapling,(O)636,桃子,Peach,夏,28,140,,1
+(O)632,石榴树苗,Pomegranate Sapling,(O)637,石榴,Pomegranate,秋,28,140,,1
+(O)633,苹果树苗,Apple Sapling,(O)613,苹果,Apple,秋,28,100,,1
+(O)69,香蕉树苗,Banana Sapling,(O)91,香蕉,Banana,夏,28,150,,1
+(O)835,芒果幼苗,Mango Sapling,(O)834,芒果,Mango,夏,28,130,,1

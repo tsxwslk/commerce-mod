@@ -1,0 +1,4 @@
+﻿building_id,building_zh,rule_id,input_tags,input_zh,input_count,max_daily_conversions,output_id,output_zh,output_stack,source_chest,destination_chest,build_cost,build_days,build_materials
+Mill,磨坊,Default_UnmilledRice,"[""id_o_271""]",未碾米,1,-1,(O)423,大米,1,Input,Output,2500,2,木材 ×150、石头 ×50、布料 ×4
+Mill,磨坊,Default_Wheat,"[""id_o_262""]",小麦,1,-1,(O)246,大麦粉,1,Input,Output,2500,2,木材 ×150、石头 ×50、布料 ×4
+Mill,磨坊,Default_Beet,"[""id_o_284""]",甜菜,1,-1,(O)245,糖,3,Input,Output,2500,2,木材 ×150、石头 ×50、布料 ×4

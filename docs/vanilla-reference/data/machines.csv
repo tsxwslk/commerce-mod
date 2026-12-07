@@ -1,0 +1,40 @@
+﻿machine_id,name_zh,name_en,configured_rules,materials,craft_output_count,unlock_raw,shop_entries,extra_inputs,allow_fairy_dust,implementation
+(BC)90,碎骨机,Bone Mill,1,骨头碎片 ×10、粘土 ×3、石头 ×20,1,null,,,true,Data/Machines
+(BC)163,木桶,Cask,6,木材 ×20、硬木 ×1,1,null,,,true,Data/Machines
+(BC)114,煤炭窑,Charcoal Kiln,1,木材 ×20、铜锭 ×2,1,s Foraging 2,,,true,Data/Machines
+(BC)17,织布机,Loom,1,木材 ×60、纤维 ×30、松焦油 ×1,1,s Farming 7,,,true,Data/Machines
+(BC)13,熔炉,Furnace,8,铜矿石 ×20、石头 ×25,1,l 2,,煤炭 ×1,true,Data/Machines
+(BC)265,分解机,Deconstructor,1,,,,QiGemShop 齐钻 ×20,,true,Data/Machines
+(BC)12,小桶,Keg,8,木材 ×30、铜锭 ×1、铁锭 ×1、橡树树脂 ×1,1,s Farming 8,,,true,Data/Machines
+(BC)15,罐头瓶,Preserves Jar,4,木材 ×50、石头 ×40、煤炭 ×8,1,s Farming 4,,,true,Data/Machines
+(BC)16,压酪机,Cheese Press,4,木材 ×45、石头 ×45、硬木 ×10、铜锭 ×1,1,s Farming 6,,,true,Data/Machines
+(BC)20,回收机,Recycling Machine,5,木材 ×25、石头 ×25、铁锭 ×1,1,s Fishing 4,,,true,Data/Machines
+(BC)24,蛋黄酱机,Mayonnaise Machine,7,木材 ×15、石头 ×15、地晶 ×1、铜锭 ×1,1,s Farming 2,,,true,Data/Machines
+(BC)19,产油机,Oil Maker,4,史莱姆泥 ×50、硬木 ×20、金锭 ×1,1,s Farming 8,,,true,Data/Machines
+(BC)101,孵化器,Incubator,1,,,,,,false,Data/Machines
+(BC)254,鸵鸟孵化器,Ostrich Incubator,1,骨头碎片 ×50、硬木 ×50、火山晶石 ×20,1,null,,,false,Data/Machines
+(BC)156,史莱姆孵化器,Slime Incubator,1,铱锭 ×2、史莱姆泥 ×100,1,s Combat 8,,,false,Data/Machines
+(BC)158,史莱姆压蛋器,Slime Egg-Press,1,煤炭 ×25、火水晶 ×1、电池组 ×1,1,s Combat 6,,,true,Data/Machines
+(BC)21,宝石复制机,Crystalarium,1,石头 ×99、金锭 ×5、铱锭 ×2、电池组 ×1,1,s Mining 9,,,true,Data/Machines
+(BC)25,种子生产器,Seed Maker,1,木材 ×25、煤炭 ×10、金锭 ×1,1,s Farming 9,,,true,Data/Machines
+(BC)182,晶球破开器,Geode Crusher,1,金锭 ×2、石头 ×50、钻石 ×1,1,null,,,true,Data/Machines
+(BC)211,碎木机,Wood Chipper,3,,,,Carpenter 运行时定价、DesertFestival_Kent 卡利科三花蛋 ×25,,true,Data/Machines
+(BC)10,蜂房,Bee House,1,木材 ×40、煤炭 ×8、铁锭 ×1、枫糖浆 ×1,1,s Farming 3,,,true,Data/Machines
+(BC)154,虫饵盒,Worm Bin,1,硬木 ×15、金锭 ×1、铁锭 ×1、纤维 ×50,1,s Fishing 4,,,true,Data/Machines
+(BC)117,汽水机,Soda Machine,1,,,,,,true,Data/Machines
+(BC)246,咖啡机,Coffee Maker,1,,,,,,true,Data/Machines
+(BC)231,太阳能板,Solar Panel,1,精炼石英 ×10、铁锭 ×5、金锭 ×5,1,null,,,true,Data/Machines
+(BC)9,避雷针,Lightning Rod,0,铁锭 ×1、精炼石英 ×1、蝙蝠翅膀 ×5,1,s Foraging 6,,,true,Utility.performLightningUpdate
+(BC)105,树液采集器,Tapper,0,木材 ×40、铜锭 ×2,1,s Foraging 4,,,true,WildTrees.TapItems / Tree
+(BC)264,重型树液采集器,Heavy Tapper,0,硬木 ×30、放射性矿锭 ×1,1,null,QiGemShop 齐钻 ×20（图纸）,,true,WildTrees.TapItems / Tree
+(BC)280,真正完美的雕像,Statue Of True Perfection,1,,,,,,true,Data/Machines
+(BC)127,无尽财富之雕像,Statue Of Endless Fortune,1,,,,,,true,Data/Machines
+(BC)160,完美雕像,Statue Of Perfection,1,,,,,,true,Data/Machines
+(BC)128,蘑菇盒子,Mushroom Box,1,,,,,,true,Data/Machines
+(BC)MushroomLog,蘑菇树桩,Mushroom Log,1,硬木 ×10、苔藓 ×10,1,s Foraging 4,,,true,Data/Machines
+(BC)BaitMaker,鱼饵制造机,Bait Maker,1,铁锭 ×3、珊瑚 ×3、海胆 ×1,1,s Fishing 6,,,true,Data/Machines
+(BC)Dehydrator,烘干机,Dehydrator,3,木材 ×30、粘土 ×2、火水晶 ×1,1,null,SeedShop 5000 金（图纸）,,true,Data/Machines
+(BC)HeavyFurnace,重型熔炉,Heavy Furnace,8,熔炉 ×2、铁锭 ×3、石头 ×50,1,l 2,,煤炭 ×3,true,Data/Machines
+(BC)Anvil,铁砧,Anvil,1,铁锭 ×50,1,l 2,,铱锭 ×3,true,Data/Machines
+(BC)FishSmoker,熏鱼机,Fish Smoker,1,硬木 ×10、海凝胶 ×1、河凝胶 ×1、洞穴凝胶 ×1,1,null,FishShop 10000 金（图纸）,煤炭 ×1,true,Data/Machines
+(BC)DeluxeWormBin,高级虫饵盒,Deluxe Worm Bin,1,虫饵盒 ×1、苔藓 ×30,1,s Fishing 8,,,true,Data/Machines
