@@ -4,5 +4,3 @@ obj/
 .vs/
 *.user
 src/CommerceMod.ContentPack/assets/.*.png
-src/CommerceMod.ContentPack/assets/TexasPortrait.png
-src/CommerceMod.ContentPack/assets/ExusiaiPortrait.png
