@@ -49,11 +49,42 @@
       "FromFile": "assets/RoastedSummerVegetables.png"
     },
     {
+      "Action": "Load",
+      "Target": "Mods/tsxwslk.CommerceMod/SeaBass",
+      "FromFile": "assets/SeaBass.png"
+    },
+    {
+      "Action": "Load",
+      "Target": "Mods/tsxwslk.CommerceMod/SeaBassSeaweedSoup",
+      "FromFile": "assets/SeaBassSeaweedSoup.png"
+    },
+    {
+      "Action": "EditData",
+      "Target": "Data/Fish",
+      "Entries": {
+        "tsxwslk.CommerceMod_SeaBass": "Sea Bass/35/mixed/8/30/600 1900/spring summer/both//3/.55/.12/0"
+      }
+    },
+    {
+      "Action": "EditData",
+      "Target": "Data/Locations",
+      "TargetField": ["Beach", "Fish"],
+      "Entries": {
+        "tsxwslk.CommerceMod_SeaBass": {
+          "Id": "tsxwslk.CommerceMod_SeaBass",
+          "ItemId": "(O)tsxwslk.CommerceMod_SeaBass",
+          "Condition": "LOCATION_SEASON Here spring summer",
+          "Chance": 1
+        }
+      }
+    },
+    {
       "Action": "EditData",
       "Target": "Data/CookingRecipes",
       "Entries": {
         "tsxwslk.CommerceMod_PurslaneScrambledEggs": "tsxwslk.CommerceMod_Purslane 1 -5 1/1 10/tsxwslk.CommerceMod_PurslaneScrambledEggs/default",
-        "tsxwslk.CommerceMod_RoastedSummerVegetables": "256 1 260 1 247 1/1 10/tsxwslk.CommerceMod_RoastedSummerVegetables/"
+        "tsxwslk.CommerceMod_RoastedSummerVegetables": "256 1 260 1 247 1/1 10/tsxwslk.CommerceMod_RoastedSummerVegetables/",
+        "tsxwslk.CommerceMod_SeaBassSeaweedSoup": "tsxwslk.CommerceMod_SeaBass 1 152 1/1 10/tsxwslk.CommerceMod_SeaBassSeaweedSoup/"
       }
     },
     {
@@ -315,6 +346,28 @@
       "Action": "EditData",
       "Target": "Data/Objects",
       "Entries": {
+        "tsxwslk.CommerceMod_SeaBass": {
+          "Name": "Sea Bass",
+          "DisplayName": "{{i18n:sea-bass-name}}",
+          "Description": "{{i18n:sea-bass-description}}",
+          "Type": "Fish",
+          "Category": -4,
+          "Price": 90,
+          "Edibility": 14,
+          "Texture": "Mods/tsxwslk.CommerceMod/SeaBass",
+          "SpriteIndex": 0
+        },
+        "tsxwslk.CommerceMod_SeaBassSeaweedSoup": {
+          "Name": "Sea Bass and Seaweed Soup",
+          "DisplayName": "{{i18n:sea-bass-soup-name}}",
+          "Description": "{{i18n:sea-bass-soup-description}}",
+          "Type": "Cooking",
+          "Category": -7,
+          "Price": 280,
+          "Edibility": 44,
+          "Texture": "Mods/tsxwslk.CommerceMod/SeaBassSeaweedSoup",
+          "SpriteIndex": 0
+        },
         "tsxwslk.CommerceMod_Purslane": {
           "Name": "Purslane",
           "DisplayName": "{{i18n:purslane-name}}",

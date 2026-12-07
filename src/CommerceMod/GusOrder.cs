@@ -242,52 +242,46 @@ internal static class GusOrder
             return true;
 
         Order? order = GetActiveOrder();
-        bool tasting = board.HasTastingDelivery;
-        if (order is null && !tasting)
+        var choices = board.GetTastingDeliveryChoices().ToList();
+        if (order is not null)
+            choices.Insert(0, new Response("Commerce", translation.Get("services.merchant-orders")));
+        if (choices.Count == 0)
             return true;
 
         var vanillaOrder = who.team.specialOrders.FirstOrDefault(specialOrder => specialOrder.UsesDropBox(FridgeId));
-        if (vanillaOrder is null && (order is null || !tasting))
-        {
-            if (order is not null)
-                Game1.activeClickableMenu = new GusDeliveryMenu(order, translation);
-            else
-                board.OpenTastingDelivery();
-        }
+        if (vanillaOrder is null && choices.Count == 1)
+            OpenDelivery(choices[0].responseKey);
         else
         {
-            var choices = new List<Response>();
-            if (order is not null)
-                choices.Add(new Response("Commerce", translation.Get("services.merchant-orders")));
-            if (tasting)
-                choices.Add(new Response("Tasting", translation.Get("commission.summer-tasting.title")));
             if (vanillaOrder is not null)
                 choices.Add(new Response("Vanilla", vanillaOrder.GetName()));
             choices.Add(new Response("Cancel", translation.Get("gus-order.fridge-cancel")));
-            __instance.createQuestionDialogue(translation.Get("gus-order.fridge-choice"), choices.ToArray(), (_, response) =>
-            {
-                if (response == "Commerce" && order is not null && GetActiveOrder() == order)
-                    Game1.activeClickableMenu = new GusDeliveryMenu(order, translation);
-                else if (response == "Tasting")
-                    board.OpenTastingDelivery();
-                else if (response == "Vanilla")
-                {
-                    // Re-enter the game's action so the special order uses its own items and mutex.
-                    openingVanillaFridge = true;
-                    try
-                    {
-                        __instance.performAction(action, who, tileLocation);
-                    }
-                    finally
-                    {
-                        openingVanillaFridge = false;
-                    }
-                }
-            });
+            __instance.createQuestionDialogue(translation.Get("gus-order.fridge-choice"), choices.ToArray(), (_, response) => OpenDelivery(response));
         }
 
         __result = true;
         return false;
+
+        void OpenDelivery(string response)
+        {
+            if (response == "Commerce" && order is not null && GetActiveOrder() == order)
+                Game1.activeClickableMenu = new GusDeliveryMenu(order, translation);
+            else if (response == "Vanilla")
+            {
+                // Re-enter the game's action so the special order uses its own items and mutex.
+                openingVanillaFridge = true;
+                try
+                {
+                    __instance.performAction(action, who, tileLocation);
+                }
+                finally
+                {
+                    openingVanillaFridge = false;
+                }
+            }
+            else if (response is not ("Cancel" or "Commerce"))
+                board.OpenTastingDelivery(response);
+        }
     }
 
     internal static bool TryCompleteDelivery(Order order)

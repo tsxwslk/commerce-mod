@@ -18,6 +18,8 @@ internal sealed class CommerceBoard
     internal const string QuailEggId = "(O)tsxwslk.CommerceMod_QuailEgg";
     internal const string SummerRecipe = "tsxwslk.CommerceMod_RoastedSummerVegetables";
     internal const string SummerDish = "(O)" + SummerRecipe;
+    private const string SeaBassId = "(O)tsxwslk.CommerceMod_SeaBass";
+    private const string SeafoodRecipe = "tsxwslk.CommerceMod_SeaBassSeaweedSoup";
     private const string Accepted = "accepted";
     private const string Completed = "completed";
     private const string Expired = "expired";
@@ -47,7 +49,8 @@ internal sealed class CommerceBoard
 
     private sealed record Commission(string TextKey, string SaveKey, string QuestId,
         Material[] Materials, Func<bool> RewardAvailable, Action? GrantReward = null,
-        int GoldReward = 0, string? PortraitAsset = null, bool Weekly = false, Func<Farm, bool>? Prerequisite = null)
+        int GoldReward = 0, string? PortraitAsset = null, bool Weekly = false, Func<Farm, bool>? Prerequisite = null,
+        bool DeliverAtSaloon = false)
     {
         internal string LastDeliveryKey => SaveKey + "LastDeliveredDay";
         internal string DueDayKey => SaveKey + "DueDay";
@@ -73,7 +76,13 @@ internal sealed class CommerceBoard
         "tsxwslk.CommerceMod_SummerTasting",
         new Material[] { new("(O)256", 3), new("(O)260", 3), new("(O)247", 1) },
         () => ItemRegistry.GetData(SummerDish) is not null && CraftingRecipe.cookingRecipes.ContainsKey(SummerRecipe),
-        () => Game1.player.cookingRecipes.TryAdd(SummerRecipe, 0));
+        () => Game1.player.cookingRecipes.TryAdd(SummerRecipe, 0), DeliverAtSaloon: true);
+
+    private static readonly Commission SeafoodTasting = new("seafood-tasting", "tsxwslk.CommerceMod/SeafoodTasting",
+        "tsxwslk.CommerceMod_SeafoodTasting",
+        new Material[] { new(SeaBassId, 3), new("(O)152", 2) },
+        () => ItemRegistry.GetData("(O)" + SeafoodRecipe) is not null && CraftingRecipe.cookingRecipes.ContainsKey(SeafoodRecipe),
+        () => Game1.player.cookingRecipes.TryAdd(SeafoodRecipe, 0), DeliverAtSaloon: true);
 
     private static readonly Commission[] ArknightsCommissions =
     {
@@ -84,7 +93,8 @@ internal sealed class CommerceBoard
             new Material[] { new("(O)613", 3), new("(O)340", 2) }, () => true,
             GoldReward: 650, PortraitAsset: "Mods/tsxwslk.CommerceMod/ExusiaiPortrait", Weekly: true)
     };
-    private static readonly Commission[] Commissions = new[] { Bouquet, Pierre, Marnie, SummerTasting }.Concat(ArknightsCommissions).ToArray();
+    private static readonly Commission[] Commissions = new[] { Bouquet, Pierre, Marnie, SummerTasting, SeafoodTasting }
+        .Concat(ArknightsCommissions).ToArray();
 
     private readonly ITranslationHelper translation;
     private readonly IGameContentHelper content;
@@ -108,25 +118,37 @@ internal sealed class CommerceBoard
     internal static bool HasUnlockedPakChoi(Farm farm) => GetState(farm, Pierre) == Completed;
     internal static bool HasCompletedTasting(Farm farm) => GetState(farm, SummerTasting) == Completed;
 
-    internal bool HasTastingDelivery => MarketStock.IsCommerceFarmHost() && GetState(Game1.getFarm(), SummerTasting) == Accepted;
+    internal bool HasTastingDelivery => PendingTastings().Any();
 
-    internal void OpenTastingDelivery()
+    private static IEnumerable<Commission> PendingTastings()
     {
-        if (!HasTastingDelivery || Game1.currentLocation?.Name != "Saloon")
+        if (!MarketStock.IsCommerceFarmHost())
+            return Array.Empty<Commission>();
+        Farm farm = Game1.getFarm();
+        return Commissions.Where(commission => commission.DeliverAtSaloon && GetState(farm, commission) == Accepted);
+    }
+
+    internal IEnumerable<Response> GetTastingDeliveryChoices() => PendingTastings()
+        .Select(commission => new Response(commission.QuestId, Text(commission, "title")));
+
+    internal void OpenTastingDelivery(string questId)
+    {
+        if (Game1.currentLocation?.Name != "Saloon"
+            || PendingTastings().FirstOrDefault(commission => commission.QuestId == questId) is not Commission tasting)
             return;
 
-        ShowDetail(Text(SummerTasting, "title"),
-            Text(SummerTasting, "description", Details(SummerTasting)) + "^"
-                + translation.Get("commission.held", new { materials = FormatMaterials(SummerTasting, showHeld: true) }),
+        ShowDetail(Text(tasting, "title"),
+            Text(tasting, "description", Details(tasting)) + "^"
+                + translation.Get("commission.held", new { materials = FormatMaterials(tasting, showHeld: true) }),
             () => Game1.exitActiveMenu(),
             new CommerceServicesMenu.Option(translation.Get("commission.deliver"), () =>
             {
-                if (Game1.currentLocation?.Name != "Saloon" || !TryDeliver(SummerTasting, _ => Game1.exitActiveMenu()))
+                if (!TryDeliver(tasting, _ => Game1.exitActiveMenu()))
                     return;
 
-                Game1.activeClickableMenu = new CommerceServicesMenu(Text(SummerTasting, "title"),
+                Game1.activeClickableMenu = new CommerceServicesMenu(Text(tasting, "title"),
                     translation.Get("services.back"), () => Game1.exitActiveMenu(),
-                    Array.Empty<CommerceServicesMenu.Option>(), Text(SummerTasting, "completed"));
+                    Array.Empty<CommerceServicesMenu.Option>(), Text(tasting, "completed"));
             }));
     }
 
@@ -298,7 +320,7 @@ internal sealed class CommerceBoard
             if (GetDueDay(farm, commission) is int due)
                 description += "^" + VisitDeadline(due);
             description += "^" + translation.Get("commission.held", new { materials = FormatMaterials(commission, showHeld: true) });
-            options = commission == SummerTasting ? Array.Empty<CommerceServicesMenu.Option>()
+            options = commission.DeliverAtSaloon ? Array.Empty<CommerceServicesMenu.Option>()
                 : new[] { new CommerceServicesMenu.Option(translation.Get("commission.deliver"), () =>
                 {
                     if (TryDeliver(commission, openPage))
@@ -335,7 +357,7 @@ internal sealed class CommerceBoard
 
     private bool TryDeliver(Commission commission, Action<Tab> openPage)
     {
-        if (!MarketStock.IsCommerceFarmHost())
+        if (!MarketStock.IsCommerceFarmHost() || (commission.DeliverAtSaloon && Game1.currentLocation?.Name != "Saloon"))
             return false;
         Farm farm = Game1.getFarm();
         if (GetState(farm, commission) == Expired)
