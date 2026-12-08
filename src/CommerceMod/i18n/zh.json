@@ -26,7 +26,7 @@
   "restaurant.dishes-empty": "备餐箱里还没有成菜。放入后可以在这里上架。",
   "services.bar-menu": "酒吧菜单",
   "services.bar-drinks": "设置酒单",
-  "bar.dining-open": "酒吧营业中。顾客在 18:00–22:00 从巴士站分批出发。",
+  "bar.dining-open": "酒吧营业中。顾客在 18:10–22:00 从巴士站出发，与晚餐顾客错开。",
   "bar.dining-closed": "酒吧已打烊。可以先设置酒单和备餐箱。",
   "bar.prep-hint": "勾选本酒吧用于供酒的箱子。所有备餐箱里的酒合并供应。",
   "bar.dishes-hint": "点击酒品上架或撤下。",

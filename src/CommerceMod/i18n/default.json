@@ -26,7 +26,7 @@
   "restaurant.dishes-empty": "Put cooked dishes in a prep chest to list them here.",
   "services.bar-menu": "Bar Menu",
   "services.bar-drinks": "Set Bar Menu",
-  "bar.dining-open": "The bar is open. Guests set out from the bus stop between 6 PM and 10 PM.",
+  "bar.dining-open": "The bar is open. Guests set out from the bus stop between 6:10 PM and 10 PM, alternating with dinner guests.",
   "bar.dining-closed": "The bar is closed. You can still set up the bar menu and prep chests.",
   "bar.prep-hint": "Select the chests that supply this bar's menu.",
   "bar.dishes-hint": "Select an item to add or remove it from the bar menu.",

@@ -20,6 +20,7 @@ internal sealed class RestaurantGuests
     internal const string DinnerBuyerPrefix = "tsxwslk.CommerceMod_DinnerGuest";
     internal const string BarBuyerPrefix = "tsxwslk.CommerceMod_BarGuest";
     private const int ArrivalInterval = 10;
+    private const int EveningArrivalInterval = 2 * ArrivalInterval;
     private const int MealMinutes = 20;
     private const float WalkingSpeed = 320f;
     private const int PlateSize = 32;
@@ -33,8 +34,8 @@ internal sealed class RestaurantGuests
     private readonly MealService[] services =
     {
         new(12 * 60, 15 * 60, LunchBuyerPrefix, 0),
-        new(18 * 60, 21 * 60, DinnerBuyerPrefix, Outfits.Length / 2),
-        new(18 * 60, 22 * 60, BarBuyerPrefix, 2, AtBar: true)
+        new(18 * 60, 21 * 60, DinnerBuyerPrefix, Outfits.Length / 2, DepartureInterval: EveningArrivalInterval),
+        new(18 * 60 + ArrivalInterval, 22 * 60, BarBuyerPrefix, 2, AtBar: true, DepartureInterval: EveningArrivalInterval)
     };
     private int lastObservedMinute = -1;
 
@@ -59,7 +60,8 @@ internal sealed class RestaurantGuests
     private sealed record Seat(Furniture Chair, Furniture Table, Point Tile, int Facing, Vector2 Plate);
     private sealed record Entrance(GameLocation Bus, Point BusStart, Point BusDoor, Farm Farm, Point FarmDoor);
 
-    private sealed record MealService(int FirstDeparture, int LastDeparture, string BuyerPrefix, int OutfitOffset, bool AtBar = false)
+    private sealed record MealService(int FirstDeparture, int LastDeparture, string BuyerPrefix, int OutfitOffset,
+        bool AtBar = false, int DepartureInterval = ArrivalInterval)
     {
         internal int Dispatched;
         internal int LastAttempt = -1;
@@ -162,8 +164,13 @@ internal sealed class RestaurantGuests
         foreach (MealService service in services)
         {
             if (now < service.FirstDeparture || now > service.LastDeparture || now == service.LastAttempt
-                || now - service.LastDispatch < ArrivalInterval || service.Dispatched >= Outfits.Length)
+                || (now - service.FirstDeparture) % service.DepartureInterval >= ArrivalInterval
+                || now - service.LastDispatch < service.DepartureInterval || service.Dispatched >= Outfits.Length)
                 continue;
+
+            // Keep the shared approach clear, even if the previous guest is still walking in the next slot.
+            if (guests.Any(guest => guest.Stage is Stage.FromBus or Stage.ToDoor))
+                break;
 
             service.LastAttempt = now;
             int outfit = (Game1.dayOfMonth - 1 + service.OutfitOffset + service.Dispatched) % Outfits.Length;
