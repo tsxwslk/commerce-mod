@@ -367,7 +367,7 @@ internal sealed class RestaurantGuests
             int price = MarketPrice.GetSalePrice(food);
             Game1.MasterPlayer.Money = (int)Math.Min(int.MaxValue, (long)Game1.MasterPlayer.Money + price);
             var sale = new MarketLedger.Sale(Game1.year, Game1.seasonIndex, Game1.dayOfMonth, guest.Buyer,
-                food.QualifiedItemId, food.DisplayName, food.Quality, price);
+                food.QualifiedItemId, food.DisplayName, food.Quality, price, BuildingId: guest.Building.id.Value);
             ledger.RecordDiningSale(guest.Entrance.Farm, sale);
             return true;
         }

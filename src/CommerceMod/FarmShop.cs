@@ -86,13 +86,15 @@ internal static class FarmShop
 
     internal static IEnumerable<Building> GetBuildings(Farm farm) => farm.buildings.Where(IsShop);
 
-    private static bool IsShop(Building building) => building.buildingType.Value is BuildingId or UpgradedBuildingId;
+    internal static bool IsShop(Building? building) => building is not null && IsShopBlueprint(building.buildingType.Value);
+
+    internal static bool IsShopBlueprint(string id) => id is BuildingId or UpgradedBuildingId;
 
     internal static GameLocation? GetInterior(Building building) => !building.isUnderConstruction(ignoreUpgrades: false) ? building.GetIndoors() : null;
 
-    internal static bool IsOpen(GameLocation interior) => interior.modData.TryGetValue(OpenKey, out string? value) && value == "1";
+    internal static bool IsOpen(GameLocation interior) => BusinessHours.IsOpen(interior, interior.modData.GetValueOrDefault(OpenKey) == "1");
 
-    internal static void Toggle(GameLocation interior) => interior.modData[OpenKey] = IsOpen(interior) ? "0" : "1";
+    internal static void Toggle(GameLocation interior) => interior.modData[OpenKey] = interior.modData.GetValueOrDefault(OpenKey) == "1" ? "0" : "1";
 
     internal static Point GetOutsideDoor(Building building) => building.getPointForHumanDoor() + new Point(0, 1);
 

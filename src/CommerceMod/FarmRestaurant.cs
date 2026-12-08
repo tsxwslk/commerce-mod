@@ -82,8 +82,9 @@ internal static class FarmRestaurant
         building.modData[FurnishedKey] = "1";
     }
 
-    private static bool IsDiningBuilding(Building building) =>
-        building.buildingType.Value is BuildingId or BarBuildingId || IsUpgrade(building.buildingType.Value);
+    internal static bool IsDiningBuilding(Building? building) => building is not null && IsDiningBlueprint(building.buildingType.Value);
+
+    internal static bool IsDiningBlueprint(string id) => id is BuildingId or BarBuildingId || IsUpgrade(id);
 
     internal static bool IsUpgrade(string id) => id is LargeBuildingId or DeluxeBuildingId or LargeBarBuildingId or DeluxeBarBuildingId;
     internal static bool IsBar(Building? building) =>
@@ -96,8 +97,8 @@ internal static class FarmRestaurant
         && Game1.currentLocation?.ParentBuilding is Building building && IsDiningBuilding(building)
         && GetRoom(building) == Game1.currentLocation ? Game1.currentLocation : null;
 
-    internal static bool IsOpen(GameLocation room) => room.modData.GetValueOrDefault(OpenKey) == "1";
-    internal static void ToggleOpen(GameLocation room) => room.modData[OpenKey] = IsOpen(room) ? "0" : "1";
+    internal static bool IsOpen(GameLocation room) => BusinessHours.IsOpen(room, room.modData.GetValueOrDefault(OpenKey) == "1");
+    internal static void ToggleOpen(GameLocation room) => room.modData[OpenKey] = room.modData.GetValueOrDefault(OpenKey) == "1" ? "0" : "1";
 
     internal static IReadOnlySet<string> RecipeDishes() => recipeDishes ??= ReadRecipeDishes();
 
@@ -160,7 +161,7 @@ internal static class FarmRestaurant
         .GroupBy(item => item.QualifiedItemId)
         .ToDictionary(group => group.Key, group => group.Sum(item => item.Stack));
 
-    private static IEnumerable<Object> PrepStock(GameLocation room) => Chests(room).Where(IsPrepChest)
+    internal static IEnumerable<Object> PrepStock(GameLocation room) => Chests(room).Where(IsPrepChest)
         .SelectMany(chest => chest.GetItemsForPlayer(Game1.MasterPlayer.UniqueMultiplayerID).OfType<Object>());
 
     internal static bool HasFood(GameLocation room) => PrepStock(room).Any(item => item.Stack > 0

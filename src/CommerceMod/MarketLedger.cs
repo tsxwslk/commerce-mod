@@ -2,8 +2,12 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json;
+using HarmonyLib;
 using StardewModdingAPI;
 using StardewValley;
+using StardewValley.Buildings;
+using StardewValley.Menus;
+using Object = StardewValley.Object;
 
 namespace CommerceMod;
 
@@ -13,22 +17,87 @@ internal sealed class MarketLedger
     private const string LegacySaleKey = "tsxwslk.CommerceMod/LastMarketSale";
     private readonly ITranslationHelper translation;
 
-    internal sealed record Sale(int Year, int Season, int Day, string Buyer, string ItemId, string ItemName, int Quality, long Price, int Quantity = 1);
+    internal sealed record Sale(int Year, int Season, int Day, string Buyer, string ItemId, string ItemName, int Quality, long Price,
+        int Quantity = 1, Guid? BuildingId = null);
     internal enum ShoppingResult { Stock = 0, Substitute = 2 }
     internal sealed record ShoppingNote(string Buyer, string ItemId, string ItemName, ShoppingResult Result);
     internal sealed record WantedItem(string ItemId, string ItemName, int Quantity, bool FollowUp = false);
     internal sealed record ShoppingList(string Buyer, WantedItem[] Items, bool Finished = false);
-    internal sealed record OrderDelivery(string ItemId, int Quantity, int Reward);
+    internal sealed record OrderDelivery(string ItemId, int Quantity, int Reward, string? CommissionKey = null);
+    internal sealed record ConstructionExpense(string BuildingName, int Amount);
+    internal sealed record StockItem(string ItemId, string ItemName, int Quality, int Quantity);
     internal sealed record Day(int TotalDays, List<string> Visitors, List<Sale> Sales, int? LastArrivalMinute = null)
     {
         public List<OrderDelivery> OrderDeliveries { get; init; } = new();
         public List<ShoppingNote> ShoppingNotes { get; init; } = new();
         public List<ShoppingList> ShoppingLists { get; init; } = new();
+        public List<ConstructionExpense> ConstructionExpenses { get; init; } = new();
+        public long? ShippingRevenue { get; init; }
+        public Dictionary<Guid, StockItem[]>? ClosingStock { get; init; }
     }
     private sealed record Ledger(List<Day> Days, Sale? LastSale);
     internal sealed record DailyView(string Summary, string[] Transactions, string[] Demand);
+    internal sealed record BranchView(string Summary, string[] Transactions, string[]? Stock);
+    internal sealed record Settlement(string Summary, string[] Expenses);
 
     internal MarketLedger(ITranslationHelper translation) => this.translation = translation;
+
+    internal static void Register(IModHelper helper, string modId)
+    {
+        helper.Events.GameLoop.DayEnding += (_, _) => CaptureClosingStock();
+        var harmony = new Harmony(modId);
+        harmony.Patch(AccessTools.Method(typeof(Game1), nameof(Game1.showEndOfNightStuff)),
+            prefix: new HarmonyMethod(typeof(MarketLedger), nameof(CaptureShippingRevenue)));
+        harmony.Patch(AccessTools.Method(typeof(CarpenterMenu), nameof(CarpenterMenu.ConsumeResources)),
+            postfix: new HarmonyMethod(typeof(MarketLedger), nameof(RecordConstructionExpense)));
+    }
+
+    internal static IEnumerable<Building> GetBranches(Farm farm) => FarmShop.GetBuildings(farm).Concat(FarmRestaurant.GetBuildings(farm));
+
+    private static void CaptureClosingStock()
+    {
+        if (!MarketStock.IsCommerceFarmHost())
+            return;
+
+        Farm farm = Game1.getFarm();
+        Ledger ledger = Read(farm);
+        Day day = GetDay(ledger, Game1.Date.TotalDays);
+        var stock = new Dictionary<Guid, StockItem[]>();
+        foreach (Building building in GetBranches(farm))
+        {
+            if (GetStock(building) is StockItem[] items)
+                stock[building.id.Value] = items;
+        }
+        Write(farm, ledger, day with { ClosingStock = stock, ShippingRevenue = day.ShippingRevenue ?? 0 });
+    }
+
+    private static void CaptureShippingRevenue()
+    {
+        // Vanilla has settled the bin and collected mini-bin shipments before showing this summary.
+        if (!MarketStock.IsCommerceFarmHost() || Game1.Date.TotalDays == 0 || Game1.player.displayedShippedItems.Count == 0)
+            return;
+
+        Farm farm = Game1.getFarm();
+        Ledger ledger = Read(farm);
+        Day day = GetDay(ledger, Game1.Date.TotalDays - 1);
+        long revenue = Game1.player.displayedShippedItems.OfType<Object>()
+            .Sum(item => (long)item.sellToStorePrice(-1L) * item.Stack);
+        Write(farm, ledger, day with { ShippingRevenue = revenue });
+    }
+
+    private static void RecordConstructionExpense(CarpenterMenu __instance)
+    {
+        if (!MarketStock.IsCommerceFarmHost() || __instance.TargetLocation != Game1.getFarm()
+            || __instance.Blueprint is not CarpenterMenu.BlueprintEntry { BuildCost: > 0 } blueprint
+            || (!FarmShop.IsShopBlueprint(blueprint.Id) && !FarmRestaurant.IsDiningBlueprint(blueprint.Id)))
+            return;
+
+        Farm farm = Game1.getFarm();
+        Ledger ledger = Read(farm);
+        Day day = GetDay(ledger, Game1.Date.TotalDays);
+        day.ConstructionExpenses.Add(new ConstructionExpense(blueprint.DisplayName, blueprint.BuildCost));
+        Write(farm, ledger, day);
+    }
 
     internal Day GetToday(Farm farm) => GetDay(Read(farm), Game1.Date.TotalDays);
 
@@ -111,33 +180,20 @@ internal sealed class MarketLedger
 
     internal DailyView GetDailyView(bool yesterday)
     {
-        var date = new WorldDate(Game1.Date);
-        if (yesterday && date.TotalDays == 0)
+        WorldDate? date = GetLedgerDate(yesterday);
+        if (date is null)
             return new DailyView(translation.Get("market-ledger.before-start"), Array.Empty<string>(), Array.Empty<string>());
-        if (yesterday)
-            date.TotalDays--;
 
         Day day = GetDay(Read(Game1.getFarm()), date.TotalDays);
-        string dateLabel = Utility.getDateStringFor(date.DayOfMonth, date.SeasonIndex, date.Year);
         string summary = translation.Get("market-ledger.summary", new
         {
-            date = dateLabel,
+            date = FormatDate(date),
             visitors = day.Visitors.Count,
             sales = day.Sales.Sum(sale => sale.Quantity),
             retailRevenue = day.Sales.Sum(sale => sale.Price),
             orderRevenue = day.OrderDeliveries.Sum(delivery => (long)delivery.Reward)
         });
-        string[] transactions = day.Sales.GroupBy(sale => (sale.Buyer, sale.ItemId, sale.Quality))
-            .Select(group => translation.Get("market-ledger.sale-line", new
-            {
-                buyer = BuyerName(group.Key.Buyer), item = ItemRegistry.GetData(group.Key.ItemId)?.DisplayName ?? group.First().ItemName,
-                quality = translation.Get($"market-retail.quality-{group.Key.Quality}").ToString(),
-                count = group.Sum(sale => sale.Quantity), total = group.Sum(sale => sale.Price)
-            }).ToString())
-            .Concat(day.OrderDeliveries.Select(delivery => translation.Get("market-ledger.order-line", new
-            {
-                item = GusOrder.GetItemName(delivery.ItemId), delivery.Quantity, delivery.Reward
-            }).ToString())).ToArray();
+        string[] transactions = FormatTransactions(day.Sales).Concat(day.OrderDeliveries.Select(FormatOrder)).ToArray();
         string[] demand = day.ShoppingLists.Select(list => FormatShoppingList(list, day.Sales))
             .Concat(day.ShoppingNotes.Where(note => note.Result == ShoppingResult.Substitute).Distinct()
                 .Select(note => translation.Get("market-ledger.shopping-substitute", new
@@ -146,6 +202,93 @@ internal sealed class MarketLedger
                 }).ToString())).ToArray();
         return new DailyView(summary, transactions, demand);
     }
+
+    internal BranchView GetBranchView(Building building, bool yesterday)
+    {
+        WorldDate? date = GetLedgerDate(yesterday);
+        if (date is null)
+            return new BranchView(translation.Get("market-ledger.before-start"), Array.Empty<string>(), null);
+
+        Day day = GetDay(Read(Game1.getFarm()), date.TotalDays);
+        Guid buildingId = building.id.Value;
+        Sale[] sales = day.Sales.Where(sale => sale.BuildingId == buildingId).ToArray();
+        StockItem[]? items = yesterday ? day.ClosingStock?.GetValueOrDefault(buildingId) : GetStock(building);
+        string summary = translation.Get("market-ledger.branch-summary", new
+        {
+            date = FormatDate(date), buyers = sales.Select(sale => sale.Buyer).Distinct().Count(),
+            sales = sales.Sum(sale => sale.Quantity), revenue = sales.Sum(sale => sale.Price)
+        });
+        string[]? stock = items?.Select(item => translation.Get("market-ledger.branch-stock-line", new
+        {
+            item = ItemRegistry.GetData(item.ItemId)?.DisplayName ?? item.ItemName,
+            quality = translation.Get($"market-retail.quality-{item.Quality}").ToString(), item.Quantity
+        }).ToString()).ToArray();
+        return new BranchView(summary, FormatTransactions(sales).ToArray(), stock);
+    }
+
+    internal Settlement GetSettlement(bool yesterday)
+    {
+        WorldDate? date = GetLedgerDate(yesterday);
+        if (date is null)
+            return new Settlement(translation.Get("market-ledger.before-start"), Array.Empty<string>());
+
+        Day day = GetDay(Read(Game1.getFarm()), date.TotalDays);
+        long retail = day.Sales.Sum(sale => sale.Price);
+        long orders = day.OrderDeliveries.Sum(order => (long)order.Reward);
+        long construction = day.ConstructionExpenses.Sum(expense => (long)expense.Amount);
+        string shipping = day.ShippingRevenue is long revenue
+            ? translation.Get("market-ledger.gold", new { amount = revenue })
+            : translation.Get(yesterday ? "market-ledger.shipping-unknown" : "market-ledger.shipping-pending");
+        string summary = translation.Get("market-ledger.settlement", new
+        {
+            date = FormatDate(date), retail, orders, shipping, construction,
+            balance = retail + orders + day.ShippingRevenue.GetValueOrDefault() - construction
+        });
+        string[] expenses = day.ConstructionExpenses.Select(expense => translation.Get("market-ledger.construction-line", new
+        {
+            name = expense.BuildingName, amount = expense.Amount
+        }).ToString()).ToArray();
+        return new Settlement(summary, expenses);
+    }
+
+    private static StockItem[]? GetStock(Building building)
+    {
+        if (building.GetIndoors() is not GameLocation room)
+            return null;
+
+        IEnumerable<Object> stock = FarmShop.IsShop(building)
+            ? MarketStock.GetStockForQuotes(room).Where(MarketStock.CanDisplay)
+            : FarmRestaurant.PrepStock(room).Where(item => FarmRestaurant.CanServe(room, item.QualifiedItemId));
+        return stock.Where(item => item.Stack > 0)
+            .GroupBy(item => (item.QualifiedItemId, item.Quality))
+            .Select(group => new StockItem(group.Key.QualifiedItemId, group.First().DisplayName, group.Key.Quality, group.Sum(item => item.Stack)))
+            .OrderBy(item => item.ItemName, StringComparer.CurrentCulture).ThenBy(item => item.Quality).ToArray();
+    }
+
+    private IEnumerable<string> FormatTransactions(IEnumerable<Sale> sales) => sales.GroupBy(sale => (sale.Buyer, sale.ItemId, sale.Quality))
+        .Select(group => translation.Get("market-ledger.sale-line", new
+        {
+            buyer = BuyerName(group.Key.Buyer), item = ItemRegistry.GetData(group.Key.ItemId)?.DisplayName ?? group.First().ItemName,
+            quality = translation.Get($"market-retail.quality-{group.Key.Quality}").ToString(),
+            count = group.Sum(sale => sale.Quantity), total = group.Sum(sale => sale.Price)
+        }).ToString());
+
+    private string FormatOrder(OrderDelivery delivery) => delivery.CommissionKey is string key
+        ? translation.Get("market-ledger.commission-line", new { commission = translation.Get(key).ToString(), delivery.Reward })
+        : translation.Get("market-ledger.order-line", new { item = GusOrder.GetItemName(delivery.ItemId), delivery.Quantity, delivery.Reward });
+
+    private static WorldDate? GetLedgerDate(bool yesterday)
+    {
+        var date = new WorldDate(Game1.Date);
+        if (!yesterday)
+            return date;
+        if (date.TotalDays == 0)
+            return null;
+        date.TotalDays--;
+        return date;
+    }
+
+    private static string FormatDate(WorldDate date) => Utility.getDateStringFor(date.DayOfMonth, date.SeasonIndex, date.Year);
 
     internal string[] GetStockPlan(Farm farm, bool yesterday)
     {
@@ -274,7 +417,8 @@ internal sealed class MarketLedger
 
     private static void Write(Farm farm, Ledger ledger, Day day)
     {
-        ledger.Days.RemoveAll(entry => entry.TotalDays < day.TotalDays - 1 || entry.TotalDays >= day.TotalDays);
+        int today = Game1.Date.TotalDays;
+        ledger.Days.RemoveAll(entry => entry.TotalDays < today - 1 || entry.TotalDays > today || entry.TotalDays == day.TotalDays);
         ledger.Days.Add(day);
         farm.modData[LedgerKey] = JsonSerializer.Serialize(ledger);
         farm.modData.Remove(LegacySaleKey);

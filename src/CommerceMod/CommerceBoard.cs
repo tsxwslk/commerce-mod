@@ -108,11 +108,13 @@ internal sealed class CommerceBoard
 
     private readonly ITranslationHelper translation;
     private readonly IGameContentHelper content;
+    private readonly MarketLedger ledger;
 
-    internal CommerceBoard(ITranslationHelper translation, IGameContentHelper content)
+    internal CommerceBoard(ITranslationHelper translation, IGameContentHelper content, MarketLedger ledger)
     {
         this.translation = translation;
         this.content = content;
+        this.ledger = ledger;
     }
 
     internal static void RegisterQueries()
@@ -409,9 +411,13 @@ internal sealed class CommerceBoard
         foreach (var material in commission.Materials)
             material.TakeFrom(player);
         commission.GrantReward?.Invoke();
-        if (commission.GoldReward > 0)
-            player.Money = (int)Math.Min(int.MaxValue, (long)player.Money + commission.GoldReward);
         farm.modData[commission.SaveKey] = Completed;
+        if (commission.GoldReward > 0)
+        {
+            player.Money = (int)Math.Min(int.MaxValue, (long)player.Money + commission.GoldReward);
+            ledger.RecordOrderDelivery(farm, new MarketLedger.OrderDelivery("", 0, commission.GoldReward,
+                $"commission.{commission.TextKey}.title"));
+        }
         if (commission.Weekly)
             RecordLastDelivery(farm, commission);
         farm.modData.Remove(commission.DueDayKey);

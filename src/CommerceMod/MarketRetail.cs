@@ -348,7 +348,7 @@ internal sealed class MarketRetail
 
         long total = (long)quantity * price;
         var sale = new MarketLedger.Sale(Game1.year, Game1.seasonIndex, Game1.dayOfMonth, active.Buyer.Name,
-            item.QualifiedItemId, item.DisplayName, item.Quality, total, quantity);
+            item.QualifiedItemId, item.DisplayName, item.Quality, total, quantity, active.Shop?.id.Value);
         Game1.MasterPlayer.Money = (int)Math.Min(int.MaxValue, Game1.MasterPlayer.Money + total);
         Ledger.RecordSale(active.Farm, sale);
         if (!offer.Purchase.Exact)

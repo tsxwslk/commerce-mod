@@ -22,6 +22,7 @@ public sealed class ModEntry : Mod
         PurslaneForage.Register(helper);
 
         var retail = new MarketRetail(helper);
+        MarketLedger.Register(helper, ModManifest.UniqueID);
         new RestaurantGuests(helper, retail.Ledger, ModManifest.UniqueID);
         var services = new CommerceServices(helper, retail);
         helper.Events.GameLoop.SaveLoaded += (_, _) => services.SyncCommissionJournal();

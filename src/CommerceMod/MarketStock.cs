@@ -208,7 +208,7 @@ internal sealed class MarketStock
         stock.QualifiedItemId == display.QualifiedItemId && stock.Quality == display.Quality
         && stock.Stack > 0 && GetPrice(stock) > 0 && MarketPrice.GetSalePrice(stock) == unitPrice;
 
-    internal static bool CanSell(Object? item) => item is { Stack: 1 } && GetPrice(item) > 0;
+    internal static bool CanSell(Object? item) => item is { Stack: 1 } && !item.bigCraftable.Value && GetPrice(item) > 0;
 
     internal static bool CanDisplay(Object item) => !item.bigCraftable.Value && item is not Wallpaper
         && (item is not Furniture furniture || (furniture.getTilesWide() == 1 && furniture.getTilesHigh() == 1))

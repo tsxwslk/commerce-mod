@@ -4,6 +4,7 @@ using System.Linq;
 using Microsoft.Xna.Framework;
 using StardewModdingAPI;
 using StardewValley;
+using StardewValley.Buildings;
 using StardewValley.Enchantments;
 using StardewValley.Extensions;
 using StardewValley.Locations;
@@ -26,7 +27,7 @@ internal sealed class CommerceServices
     {
         translation = helper.Translation;
         this.marketRetail = marketRetail;
-        commerceBoard = new CommerceBoard(translation, helper.GameContent);
+        commerceBoard = new CommerceBoard(translation, helper.GameContent, marketRetail.Ledger);
         GameLocation.RegisterTileAction("tsxwslk.CommerceMod_Board", (location, _, who, _) =>
         {
             if (location != Game1.getFarm() || !who.IsLocalPlayer || !MarketStock.IsCommerceFarmHost())
@@ -51,24 +52,16 @@ internal sealed class CommerceServices
 
     private void OpenDiningMenu(GameLocation room)
     {
-        if (FarmRestaurant.CurrentRoom() != room)
+        if (FarmRestaurant.CurrentRoom() != room || room.ParentBuilding is not Building building)
             return;
 
         Action reopen = () => OpenDiningMenu(room);
         bool open = FarmRestaurant.IsOpen(room);
         bool bar = FarmRestaurant.IsBar(room.ParentBuilding);
-        var options = new List<CommerceServicesMenu.Option>
-        {
-            Option(open ? "farm-shop-close" : "farm-shop-open", () =>
-            {
-                if (FarmRestaurant.CurrentRoom() == room)
-                    FarmRestaurant.ToggleOpen(room);
-                reopen();
-            }),
-            Option("restaurant-prep-chests", () => OpenPrepChests(room, 0)),
-            Option(bar ? "bar-drinks" : "restaurant-dishes", () => OpenDiningDishes(room)),
-            Option("market-ledger", () => OpenMarketLedger(back: reopen))
-        };
+        var options = BusinessOptions(room, open, () => FarmRestaurant.ToggleOpen(room), reopen);
+        options.Add(Option("restaurant-prep-chests", () => OpenPrepChests(room, 0)));
+        options.Add(Option(bar ? "bar-drinks" : "restaurant-dishes", () => OpenDiningDishes(room)));
+        options.Add(Option("branch-ledger", () => OpenBranchLedger(building, false, reopen)));
         string venue = bar ? "bar" : "restaurant";
         ShowDetailedMenu(Text(venue + "-menu"), translation.Get($"{venue}.dining-{(open ? "open" : "closed")}"), Open, options.ToArray());
     }
@@ -132,15 +125,11 @@ internal sealed class CommerceServices
     {
         var options = new List<CommerceServicesMenu.Option>();
         GameLocation? shop = GetCurrentShop();
-        if (shop is not null)
+        if (shop?.ParentBuilding is Building building)
         {
-            bool open = FarmShop.IsOpen(shop);
-            options.Add(new(Text(open ? "farm-shop-close" : "farm-shop-open"), () =>
-            {
-                FarmShop.Toggle(shop);
-                OpenMarket();
-            }, open ? new Color(166, 222, 155) : new Color(244, 170, 159)));
+            options.AddRange(BusinessOptions(shop, FarmShop.IsOpen(shop), () => FarmShop.Toggle(shop), OpenMarket));
             options.Add(Option("restaurant-menu", () => OpenRestaurantMenu(shop)));
+            options.Add(Option("branch-ledger", () => OpenBranchLedger(building, false, OpenMarket)));
         }
         else if (marketRetail.GetFacingTable() is Furniture table)
         {
@@ -155,6 +144,79 @@ internal sealed class CommerceServices
         options.Add(Option("market-receipt", () => ShowDialogue(new List<string> { marketRetail.Ledger.GetLastSaleText() })));
         options.Add(Option("market-ledger", () => OpenMarketLedger()));
         ShowMenu(shop is null ? "market-retail" : "farm-shop", Open, options.ToArray());
+    }
+
+    private List<CommerceServicesMenu.Option> BusinessOptions(GameLocation room, bool open, Action toggle, Action back)
+    {
+        var options = new List<CommerceServicesMenu.Option>();
+        bool automatic = BusinessHours.IsAutomatic(room);
+        if (!automatic)
+        {
+            options.Add(new(Text(open ? "farm-shop-close" : "farm-shop-open"), () =>
+            {
+                if (Game1.currentLocation == room)
+                    toggle();
+                back();
+            }, open ? new Color(166, 222, 155) : new Color(244, 170, 159)));
+        }
+        options.Add(new(Text("business-hours"), () => OpenBusinessHours(room, back),
+            Subtitle: automatic ? Text(open ? "business-auto-open" : "business-auto-closed") : null));
+        return options;
+    }
+
+    private void OpenBusinessHours(GameLocation room, Action back)
+    {
+        if (Game1.currentLocation != room)
+            return;
+
+        bool automatic = BusinessHours.IsAutomatic(room);
+        BusinessHours.Window window = BusinessHours.GetWindow(room);
+        string description = translation.Get("business-hours.summary", new
+        {
+            mode = Text(automatic ? "business-automatic" : "business-manual"),
+            opening = BusinessHours.FormatTime(window.Opening), closing = BusinessHours.FormatTime(window.Closing)
+        });
+        ShowDetailedMenu(Text("business-hours"), description, back,
+            Option(automatic ? "business-use-manual" : "business-use-automatic", () =>
+            {
+                if (Game1.currentLocation == room)
+                    BusinessHours.SetAutomatic(room, !automatic);
+                OpenBusinessHours(room, back);
+            }),
+            Option("business-opening", () => OpenBusinessHourChoice(room, window, true, back)),
+            Option("business-closing", () => OpenBusinessHourChoice(room, window, false, back)));
+    }
+
+    private void OpenBusinessHourChoice(GameLocation room, BusinessHours.Window window, bool opening, Action back, int? page = null)
+    {
+        const int pageSize = 8;
+        int first = opening ? BusinessHours.Earliest : window.Opening;
+        int last = opening ? window.Closing : BusinessHours.Latest;
+        int[] times = Enumerable.Range(first / 100, last / 100 - first / 100 + 1)
+            .SelectMany(hour => Enumerable.Range(0, 6).Select(slot => hour * 100 + slot * 10))
+            .Where(time => (opening ? time >= first && time < last : time > first && time <= last)).ToArray();
+        int[] hours = times.Select(time => time / 100 * 100).Distinct().ToArray();
+        int current = page ?? Array.IndexOf(hours, (opening ? window.Opening : window.Closing) / 100 * 100) / pageSize;
+        string title = opening ? "business-opening" : "business-closing";
+        var options = hours.Skip(current * pageSize).Take(pageSize).Select(hour => new CommerceServicesMenu.Option(
+            translation.Get("business-hours.hour", new { hour = hour / 100 }), () => ChooseMinute(hour))).ToList();
+        if (current > 0)
+            options.Add(Option("previous-page", () => OpenBusinessHourChoice(room, window, opening, back, current - 1)));
+        if ((current + 1) * pageSize < hours.Length)
+            options.Add(Option("next-page", () => OpenBusinessHourChoice(room, window, opening, back, current + 1)));
+        ShowMenu(title, () => OpenBusinessHours(room, back), options.ToArray());
+
+        void ChooseMinute(int hour)
+        {
+            var minutes = times.Where(time => time / 100 == hour / 100).Select(time => new CommerceServicesMenu.Option(
+                BusinessHours.FormatTime(time), () =>
+                {
+                    if (Game1.currentLocation == room)
+                        BusinessHours.SaveWindow(room, opening ? window with { Opening = time } : window with { Closing = time });
+                    OpenBusinessHours(room, back);
+                })).ToArray();
+            ShowMenu(title, () => OpenBusinessHourChoice(room, window, opening, back, current), minutes);
+        }
     }
 
     private static GameLocation? GetCurrentShop() => MarketStock.IsCommerceFarmHost()
@@ -255,8 +317,61 @@ internal sealed class CommerceServices
         if (day.Demand.Length > 0)
             options.Add(Option("market-demand", () => OpenLedgerDetails("market-demand", day.Demand, 2, reopen, separator: "^^")));
         options.Add(Option("market-stock-plan", () => OpenStockPlan(reopen, yesterday)));
+        if (MarketLedger.GetBranches(Game1.getFarm()).Any())
+            options.Add(Option("branch-ledger", () => OpenBranchPicker(yesterday, reopen)));
+        options.Add(Option("market-settlement", () => OpenSettlement(yesterday, reopen)));
         options.Add(Option(yesterday ? "market-today" : "market-yesterday", () => OpenMarketLedger(!yesterday, back)));
         ShowDetailedMenu(Text("market-ledger"), day.Summary, back ?? OpenMarket, options.ToArray());
+    }
+
+    private string BranchName(Building building) => translation.Get("market-ledger.branch-name", new
+    {
+        type = Text(FarmShop.IsShop(building) ? "farm-shop" : FarmRestaurant.IsBar(building) ? "branch-bar" : "branch-restaurant"),
+        x = building.tileX.Value, y = building.tileY.Value
+    });
+
+    private void OpenBranchPicker(bool yesterday, Action back, int page = 0)
+    {
+        const int pageSize = 6;
+        Building[] branches = MarketLedger.GetBranches(Game1.getFarm())
+            .OrderBy(building => building.tileY.Value).ThenBy(building => building.tileX.Value).ToArray();
+        var options = branches.Skip(page * pageSize).Take(pageSize).Select(building => new CommerceServicesMenu.Option(
+            BranchName(building), () => OpenBranchLedger(building, yesterday, () => OpenBranchPicker(yesterday, back, page)))).ToList();
+        if (page > 0)
+            options.Add(Option("previous-page", () => OpenBranchPicker(yesterday, back, page - 1)));
+        if ((page + 1) * pageSize < branches.Length)
+            options.Add(Option("next-page", () => OpenBranchPicker(yesterday, back, page + 1)));
+        ShowMenu("branch-ledger", back, options.ToArray());
+    }
+
+    private void OpenBranchLedger(Building building, bool yesterday, Action back)
+    {
+        MarketLedger.BranchView day = marketRetail.Ledger.GetBranchView(building, yesterday);
+        Action reopen = () => OpenBranchLedger(building, yesterday, back);
+        var options = new List<CommerceServicesMenu.Option>();
+        if (day.Transactions.Length > 0)
+            options.Add(Option("market-transactions", () => OpenLedgerDetails("market-transactions", day.Transactions, 4, reopen)));
+        string stockLabel = yesterday ? "branch-closing-stock" : "branch-current-stock";
+        options.Add(Option(stockLabel, () =>
+        {
+            if (day.Stock is { Length: > 0 } stock)
+                OpenLedgerDetails(stockLabel, stock, 6, reopen);
+            else
+                ShowDetailedMenu(Text(stockLabel), translation.Get(day.Stock is null ? "market-ledger.stock-unknown" : "market-ledger.stock-empty"), reopen);
+        }));
+        options.Add(Option(yesterday ? "market-today" : "market-yesterday", () => OpenBranchLedger(building, !yesterday, back)));
+        ShowDetailedMenu(BranchName(building), day.Summary, back, options.ToArray());
+    }
+
+    private void OpenSettlement(bool yesterday, Action back)
+    {
+        MarketLedger.Settlement day = marketRetail.Ledger.GetSettlement(yesterday);
+        var options = new List<CommerceServicesMenu.Option>();
+        if (day.Expenses.Length > 0)
+            options.Add(Option("market-construction-expenses", () => OpenLedgerDetails("market-construction-expenses",
+                day.Expenses, 6, () => OpenSettlement(yesterday, back))));
+        options.Add(Option(yesterday ? "market-today" : "market-yesterday", () => OpenSettlement(!yesterday, back)));
+        ShowDetailedMenu(Text("market-settlement"), day.Summary, back, options.ToArray());
     }
 
     private void OpenStockPlan(Action back, bool yesterday)
