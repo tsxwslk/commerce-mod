@@ -50,6 +50,21 @@
     },
     {
       "Action": "Load",
+      "Target": "Mods/tsxwslk.CommerceMod/RoastedSpringVegetables",
+      "FromFile": "assets/RoastedSpringVegetables.png"
+    },
+    {
+      "Action": "Load",
+      "Target": "Mods/tsxwslk.CommerceMod/RoastedFallVegetables",
+      "FromFile": "assets/RoastedFallVegetables.png"
+    },
+    {
+      "Action": "Load",
+      "Target": "Mods/tsxwslk.CommerceMod/RoastedWinterVegetables",
+      "FromFile": "assets/RoastedWinterVegetables.png"
+    },
+    {
+      "Action": "Load",
       "Target": "Mods/tsxwslk.CommerceMod/SeaBass",
       "FromFile": "assets/SeaBass.png"
     },
@@ -83,7 +98,10 @@
       "Target": "Data/CookingRecipes",
       "Entries": {
         "tsxwslk.CommerceMod_PurslaneScrambledEggs": "tsxwslk.CommerceMod_Purslane 1 -5 1/1 10/tsxwslk.CommerceMod_PurslaneScrambledEggs/default",
+        "tsxwslk.CommerceMod_RoastedSpringVegetables": "192 1 190 1 247 1/1 10/tsxwslk.CommerceMod_RoastedSpringVegetables/",
         "tsxwslk.CommerceMod_RoastedSummerVegetables": "256 1 260 1 247 1/1 10/tsxwslk.CommerceMod_RoastedSummerVegetables/",
+        "tsxwslk.CommerceMod_RoastedFallVegetables": "272 1 280 1 247 1/1 10/tsxwslk.CommerceMod_RoastedFallVegetables/",
+        "tsxwslk.CommerceMod_RoastedWinterVegetables": "412 1 416 1 247 1/1 10/tsxwslk.CommerceMod_RoastedWinterVegetables/",
         "tsxwslk.CommerceMod_SeaBassSeaweedSoup": "tsxwslk.CommerceMod_SeaBass 1 152 1/1 10/tsxwslk.CommerceMod_SeaBassSeaweedSoup/"
       }
     },
@@ -215,6 +233,80 @@
           ],
           "AdditionalPlacementTiles": [
             { "TileArea": { "X": 3, "Y": 3, "Width": 1, "Height": 1 }, "OnlyNeedsToBePassable": true }
+          ]
+        },
+        "tsxwslk.CommerceMod_Bar": {
+          "Name": "{{i18n:bar-name}}",
+          "Description": "{{i18n:bar-description}}",
+          "Texture": "Buildings/Trailer Cabin",
+          "SourceRect": { "X": 0, "Y": 0, "Width": 80, "Height": 112 },
+          "Size": { "X": 5, "Y": 3 },
+          "HumanDoor": { "X": 2, "Y": 1 },
+          "CollisionMap": "XXXXX\nXXXXX\nOOOOX",
+          "SortTileOffset": 1,
+          "FadeWhenBehind": true,
+          "IndoorMap": "Shed",
+          "IndoorMapType": "StardewValley.Shed",
+          "Builder": "Robin",
+          "BuildCondition": "tsxwslk.CommerceMod_RestaurantUnlocked",
+          "BuildDays": 2,
+          "BuildCost": 10000,
+          "BuildMaterials": [
+            { "ItemId": "(O)388", "Amount": 150 },
+            { "ItemId": "(O)390", "Amount": 75 }
+          ],
+          "AdditionalPlacementTiles": [
+            { "TileArea": { "X": 2, "Y": 3, "Width": 1, "Height": 1 }, "OnlyNeedsToBePassable": true }
+          ]
+        },
+        "tsxwslk.CommerceMod_LargeBar": {
+          "Name": "{{i18n:large-bar-name}}",
+          "Description": "{{i18n:large-bar-description}}",
+          "Texture": "Buildings/Trailer Cabin",
+          "SourceRect": { "X": 80, "Y": 0, "Width": 80, "Height": 112 },
+          "Size": { "X": 5, "Y": 3 },
+          "HumanDoor": { "X": 2, "Y": 1 },
+          "CollisionMap": "XXXXX\nXXXXX\nOOOOX",
+          "SortTileOffset": 1,
+          "FadeWhenBehind": true,
+          "IndoorMap": "Shed2",
+          "IndoorMapType": "StardewValley.Shed",
+          "Builder": "Robin",
+          "BuildingToUpgrade": "tsxwslk.CommerceMod_Bar",
+          "BuildCondition": "tsxwslk.CommerceMod_RestaurantCanUpgrade tsxwslk.CommerceMod_Bar",
+          "BuildDays": 2,
+          "BuildCost": 20000,
+          "BuildMaterials": [
+            { "ItemId": "(O)388", "Amount": 250 },
+            { "ItemId": "(O)390", "Amount": 125 }
+          ],
+          "AdditionalPlacementTiles": [
+            { "TileArea": { "X": 2, "Y": 3, "Width": 1, "Height": 1 }, "OnlyNeedsToBePassable": true }
+          ]
+        },
+        "tsxwslk.CommerceMod_DeluxeBar": {
+          "Name": "{{i18n:deluxe-bar-name}}",
+          "Description": "{{i18n:deluxe-bar-description}}",
+          "Texture": "Buildings/Trailer Cabin",
+          "SourceRect": { "X": 160, "Y": 0, "Width": 80, "Height": 112 },
+          "Size": { "X": 5, "Y": 3 },
+          "HumanDoor": { "X": 2, "Y": 1 },
+          "CollisionMap": "XXXXX\nXXXXX\nOOOOX",
+          "SortTileOffset": 1,
+          "FadeWhenBehind": true,
+          "IndoorMap": "CommerceModDeluxeRestaurant",
+          "IndoorMapType": "StardewValley.Shed",
+          "Builder": "Robin",
+          "BuildingToUpgrade": "tsxwslk.CommerceMod_LargeBar",
+          "BuildCondition": "tsxwslk.CommerceMod_RestaurantCanUpgrade tsxwslk.CommerceMod_LargeBar",
+          "BuildDays": 2,
+          "BuildCost": 45000,
+          "BuildMaterials": [
+            { "ItemId": "(O)388", "Amount": 450 },
+            { "ItemId": "(O)390", "Amount": 250 }
+          ],
+          "AdditionalPlacementTiles": [
+            { "TileArea": { "X": 2, "Y": 3, "Width": 1, "Height": 1 }, "OnlyNeedsToBePassable": true }
           ]
         },
         "tsxwslk.CommerceMod_ProduceShop": {
@@ -390,6 +482,17 @@
           "Texture": "Mods/tsxwslk.CommerceMod/PurslaneScrambledEggs",
           "SpriteIndex": 0
         },
+        "tsxwslk.CommerceMod_RoastedSpringVegetables": {
+          "Name": "Roasted Spring Vegetables",
+          "DisplayName": "{{i18n:roasted-spring-vegetables-name}}",
+          "Description": "{{i18n:roasted-spring-vegetables-description}}",
+          "Type": "Cooking",
+          "Category": -7,
+          "Price": 390,
+          "Edibility": 40,
+          "Texture": "Mods/tsxwslk.CommerceMod/RoastedSpringVegetables",
+          "SpriteIndex": 0
+        },
         "tsxwslk.CommerceMod_RoastedSummerVegetables": {
           "Name": "Roasted Summer Vegetables",
           "DisplayName": "{{i18n:roasted-summer-vegetables-name}}",
@@ -399,6 +502,28 @@
           "Price": 350,
           "Edibility": 40,
           "Texture": "Mods/tsxwslk.CommerceMod/RoastedSummerVegetables",
+          "SpriteIndex": 0
+        },
+        "tsxwslk.CommerceMod_RoastedFallVegetables": {
+          "Name": "Roasted Fall Vegetables",
+          "DisplayName": "{{i18n:roasted-fall-vegetables-name}}",
+          "Description": "{{i18n:roasted-fall-vegetables-description}}",
+          "Type": "Cooking",
+          "Category": -7,
+          "Price": 360,
+          "Edibility": 40,
+          "Texture": "Mods/tsxwslk.CommerceMod/RoastedFallVegetables",
+          "SpriteIndex": 0
+        },
+        "tsxwslk.CommerceMod_RoastedWinterVegetables": {
+          "Name": "Roasted Winter Vegetables",
+          "DisplayName": "{{i18n:roasted-winter-vegetables-name}}",
+          "Description": "{{i18n:roasted-winter-vegetables-description}}",
+          "Type": "Cooking",
+          "Category": -7,
+          "Price": 300,
+          "Edibility": 40,
+          "Texture": "Mods/tsxwslk.CommerceMod/RoastedWinterVegetables",
           "SpriteIndex": 0
         },
         "tsxwslk.CommerceMod_QuailEgg": {

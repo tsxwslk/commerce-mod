@@ -18,6 +18,7 @@ internal sealed class RestaurantGuests
 {
     internal const string LunchBuyerPrefix = "tsxwslk.CommerceMod_LunchGuest";
     internal const string DinnerBuyerPrefix = "tsxwslk.CommerceMod_DinnerGuest";
+    internal const string BarBuyerPrefix = "tsxwslk.CommerceMod_BarGuest";
     private const int ArrivalInterval = 10;
     private const int MealMinutes = 20;
     private const float WalkingSpeed = 320f;
@@ -32,7 +33,8 @@ internal sealed class RestaurantGuests
     private readonly MealService[] services =
     {
         new(12 * 60, 15 * 60, LunchBuyerPrefix, 0),
-        new(18 * 60, 21 * 60, DinnerBuyerPrefix, Outfits.Length / 2)
+        new(18 * 60, 21 * 60, DinnerBuyerPrefix, Outfits.Length / 2),
+        new(18 * 60, 22 * 60, BarBuyerPrefix, 2, AtBar: true)
     };
     private int lastObservedMinute = -1;
 
@@ -57,7 +59,7 @@ internal sealed class RestaurantGuests
     private sealed record Seat(Furniture Chair, Furniture Table, Point Tile, int Facing, Vector2 Plate);
     private sealed record Entrance(GameLocation Bus, Point BusStart, Point BusDoor, Farm Farm, Point FarmDoor);
 
-    private sealed record MealService(int FirstDeparture, int LastDeparture, string BuyerPrefix, int OutfitOffset)
+    private sealed record MealService(int FirstDeparture, int LastDeparture, string BuyerPrefix, int OutfitOffset, bool AtBar = false)
     {
         internal int Dispatched;
         internal int LastAttempt = -1;
@@ -165,7 +167,7 @@ internal sealed class RestaurantGuests
 
             service.LastAttempt = now;
             int outfit = (Game1.dayOfMonth - 1 + service.OutfitOffset + service.Dispatched) % Outfits.Length;
-            if (MarketShopping.IsShoppingDay() && TryStartVisit(outfit, service.BuyerPrefix + (outfit + 1)))
+            if (MarketShopping.IsShoppingDay() && TryStartVisit(outfit, service))
             {
                 service.Dispatched++;
                 service.LastDispatch = now;
@@ -182,7 +184,7 @@ internal sealed class RestaurantGuests
         }
     }
 
-    private bool TryStartVisit(int index, string buyer)
+    private bool TryStartVisit(int index, MealService service)
     {
         Farm farm = Game1.getFarm();
         if (Game1.getLocationFromName("BusStop") is not GameLocation bus
@@ -209,7 +211,8 @@ internal sealed class RestaurantGuests
             return false;
 
         var entrance = new Entrance(bus, busStart, busDoor, farm, farmDoor);
-        foreach (Building building in FarmRestaurant.GetBuildings(farm).OrderBy(building => guests.Count(guest => guest.Building == building)))
+        foreach (Building building in FarmRestaurant.GetBuildings(farm).Where(building => FarmRestaurant.IsBar(building) == service.AtBar)
+            .OrderBy(building => guests.Count(guest => guest.Building == building)))
         {
             if (FarmRestaurant.GetRoom(building) is not GameLocation room || !FarmRestaurant.IsOpen(room)
                 || !FarmRestaurant.HasFood(room) || FarmShop.GetInsideDoor(room) is not Point inside
@@ -219,7 +222,7 @@ internal sealed class RestaurantGuests
                 continue;
 
             Farmer model = models[index] ??= CreateModel(Outfits[index]);
-            guests.Add(new Guest(index, buyer, model, entrance, building, room)
+            guests.Add(new Guest(index, service.BuyerPrefix + (index + 1), model, entrance, building, room)
             {
                 Stage = Stage.FromBus, Path = path, Destination = busDoor
             });

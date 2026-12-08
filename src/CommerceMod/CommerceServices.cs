@@ -41,8 +41,8 @@ internal sealed class CommerceServices
 
     public void OpenFromShortcut()
     {
-        if (FarmRestaurant.CurrentRoom() is GameLocation restaurant)
-            OpenDiningMenu(restaurant);
+        if (FarmRestaurant.CurrentRoom() is GameLocation diningRoom)
+            OpenDiningMenu(diningRoom);
         else if (GetCurrentShop() is not null || marketRetail.GetFacingTable() is not null)
             OpenMarket();
         else
@@ -56,6 +56,7 @@ internal sealed class CommerceServices
 
         Action reopen = () => OpenDiningMenu(room);
         bool open = FarmRestaurant.IsOpen(room);
+        bool bar = FarmRestaurant.IsBar(room.ParentBuilding);
         var options = new List<CommerceServicesMenu.Option>
         {
             Option(open ? "farm-shop-close" : "farm-shop-open", () =>
@@ -65,11 +66,11 @@ internal sealed class CommerceServices
                 reopen();
             }),
             Option("restaurant-prep-chests", () => OpenPrepChests(room, 0)),
-            Option("restaurant-dishes", () => OpenDiningDishes(room)),
+            Option(bar ? "bar-drinks" : "restaurant-dishes", () => OpenDiningDishes(room)),
             Option("market-ledger", () => OpenMarketLedger(back: reopen))
         };
-        ShowDetailedMenu(Text("restaurant-menu"), translation.Get(open ? "restaurant.dining-open" : "restaurant.dining-closed"),
-            Open, options.ToArray());
+        string venue = bar ? "bar" : "restaurant";
+        ShowDetailedMenu(Text(venue + "-menu"), translation.Get($"{venue}.dining-{(open ? "open" : "closed")}"), Open, options.ToArray());
     }
 
     private void OpenDiningDishes(GameLocation room)
@@ -106,7 +107,8 @@ internal sealed class CommerceServices
             options.Add(Option("previous-page", () => OpenPrepChests(room, page - 1)));
         if ((page + 1) * pageSize < chests.Length)
             options.Add(Option("next-page", () => OpenPrepChests(room, page + 1)));
-        ShowDetailedMenu(Text("restaurant-prep-chests"), translation.Get("restaurant.prep-hint"),
+        ShowDetailedMenu(Text("restaurant-prep-chests"),
+            translation.Get(FarmRestaurant.IsBar(room.ParentBuilding) ? "bar.prep-hint" : "restaurant.prep-hint"),
             () => OpenDiningMenu(room), options.ToArray());
     }
 
@@ -159,22 +161,31 @@ internal sealed class CommerceServices
         && FarmShop.GetBuildings(Game1.getFarm()).Any(building => FarmShop.GetInterior(building) == Game1.currentLocation)
         ? Game1.currentLocation : null;
 
-    private void OpenRestaurantMenu(GameLocation shop)
+    private void OpenRestaurantMenu(GameLocation shop, string? dishId = null)
     {
         if (GetCurrentShop() != shop)
             return;
 
-        string dish = ItemRegistry.GetDataOrErrorItem(CommerceBoard.SummerDish).DisplayName;
-        if (!Game1.player.cookingRecipes.ContainsKey(CommerceBoard.SummerRecipe))
+        string[] dishes = CommerceBoard.GetLearnedSeasonalDishes().ToArray();
+        if (dishes.Length == 0)
         {
             ShowDetailedMenu(Text("restaurant-menu"), translation.Get("restaurant.locked"), OpenMarket);
             return;
         }
 
+        if (dishes.Length > 1 && dishId is null)
+        {
+            ShowMenu("restaurant-menu", OpenMarket, dishes.Select(id => new CommerceServicesMenu.Option(
+                ItemRegistry.GetDataOrErrorItem(id).DisplayName, () => OpenRestaurantMenu(shop, id))).ToArray());
+            return;
+        }
+
+        string selected = dishId ?? dishes[0];
+        string dish = ItemRegistry.GetDataOrErrorItem(selected).DisplayName;
         Farmer player = Game1.player;
-        Furniture? listed = MarketStock.FindMenuTable(shop, CommerceBoard.SummerDish);
+        Furniture? listed = MarketStock.FindMenuTable(shop, selected);
         Object? display = listed?.heldObject.Value;
-        int held = player.Items.CountId(CommerceBoard.SummerDish);
+        int held = player.Items.CountId(selected);
         int stock = listed is null || display is null ? 0 : MarketStock.CountAvailable(shop, listed, display,
             int.MaxValue, MarketPrice.GetSalePrice(display));
         string status = translation.Get(listed is null ? "restaurant.unlisted" : "restaurant.listed", new { dish, held, stock });
@@ -184,21 +195,21 @@ internal sealed class CommerceServices
         {
             options.Add(new(translation.Get("restaurant.remove"), () =>
             {
-                if (GetCurrentShop() == shop && !MarketStock.TryRemoveMenuDish(shop, listed, CommerceBoard.SummerDish, player))
+                if (GetCurrentShop() == shop && !MarketStock.TryRemoveMenuDish(shop, listed, selected, player))
                     Game1.showRedMessage(translation.Get("restaurant.inventory-full"));
-                OpenRestaurantMenu(shop);
+                OpenRestaurantMenu(shop, selected);
             }));
         }
         else if (held > 0)
         {
             options.Add(new(translation.Get("restaurant.list"), () =>
             {
-                if (GetCurrentShop() == shop && !MarketStock.TryListMenuDish(shop, CommerceBoard.SummerDish, player))
+                if (GetCurrentShop() == shop && !MarketStock.TryListMenuDish(shop, selected, player))
                     Game1.showRedMessage(translation.Get("restaurant.no-table"));
-                OpenRestaurantMenu(shop);
+                OpenRestaurantMenu(shop, selected);
             }));
         }
-        ShowDetailedMenu(Text("restaurant-menu"), text, OpenMarket, options.ToArray());
+        ShowDetailedMenu(Text("restaurant-menu"), text, dishes.Length > 1 ? () => OpenRestaurantMenu(shop) : OpenMarket, options.ToArray());
     }
 
     private void OpenMarketPrices()

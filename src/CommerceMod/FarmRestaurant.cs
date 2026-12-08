@@ -5,6 +5,7 @@ using Microsoft.Xna.Framework;
 using StardewModdingAPI;
 using StardewValley;
 using StardewValley.Buildings;
+using StardewValley.GameData.Objects;
 using StardewValley.Objects;
 using Object = StardewValley.Object;
 
@@ -15,6 +16,9 @@ internal static class FarmRestaurant
     internal const string BuildingId = "tsxwslk.CommerceMod_Restaurant";
     internal const string LargeBuildingId = "tsxwslk.CommerceMod_LargeRestaurant";
     internal const string DeluxeBuildingId = "tsxwslk.CommerceMod_DeluxeRestaurant";
+    private const string BarBuildingId = "tsxwslk.CommerceMod_Bar";
+    private const string LargeBarBuildingId = "tsxwslk.CommerceMod_LargeBar";
+    private const string DeluxeBarBuildingId = "tsxwslk.CommerceMod_DeluxeBar";
     private const string OpenKey = "tsxwslk.CommerceMod/RestaurantOpen";
     private const string FurnishedKey = "tsxwslk.CommerceMod/RestaurantFurnished";
     private const string PrepKey = "tsxwslk.CommerceMod/RestaurantPrep";
@@ -32,7 +36,7 @@ internal static class FarmRestaurant
                 recipeDishes = null;
         };
         GameStateQuery.Register("tsxwslk.CommerceMod_RestaurantUnlocked", (_, _) =>
-            MarketStock.IsCommerceFarmHost() && CommerceBoard.HasCompletedTasting(Game1.getFarm()));
+            MarketStock.IsCommerceFarmHost() && CommerceBoard.HasCompletedSeasonalTasting(Game1.getFarm()));
         GameStateQuery.Register("tsxwslk.CommerceMod_RestaurantCanUpgrade", (query, _) =>
             query.Length == 2 && MarketStock.IsCommerceFarmHost() && GetBuildings(Game1.getFarm())
                 .Any(building => building.buildingType.Value == query[1] && GetRoom(building) is not null));
@@ -49,7 +53,7 @@ internal static class FarmRestaurant
         {
             if (!MarketStock.IsCommerceFarmHost() || e.Location != Game1.getFarm())
                 return;
-            foreach (Building building in e.Added.Where(IsRestaurant))
+            foreach (Building building in e.Added.Where(IsDiningBuilding))
                 Prepare(building);
         };
     }
@@ -78,16 +82,18 @@ internal static class FarmRestaurant
         building.modData[FurnishedKey] = "1";
     }
 
-    internal static bool IsRestaurant(Building building) => building.buildingType.Value == BuildingId
-        || IsUpgrade(building.buildingType.Value);
+    private static bool IsDiningBuilding(Building building) =>
+        building.buildingType.Value is BuildingId or BarBuildingId || IsUpgrade(building.buildingType.Value);
 
-    internal static bool IsUpgrade(string id) => id is LargeBuildingId or DeluxeBuildingId;
-    internal static IEnumerable<Building> GetBuildings(Farm farm) => farm.buildings.Where(IsRestaurant);
+    internal static bool IsUpgrade(string id) => id is LargeBuildingId or DeluxeBuildingId or LargeBarBuildingId or DeluxeBarBuildingId;
+    internal static bool IsBar(Building? building) =>
+        building?.buildingType.Value is BarBuildingId or LargeBarBuildingId or DeluxeBarBuildingId;
+    internal static IEnumerable<Building> GetBuildings(Farm farm) => farm.buildings.Where(IsDiningBuilding);
     internal static GameLocation? GetRoom(Building building) =>
         !building.isMoving && !building.isUnderConstruction(ignoreUpgrades: false) ? building.GetIndoors() : null;
 
     internal static GameLocation? CurrentRoom() => MarketStock.IsCommerceFarmHost()
-        && Game1.currentLocation?.ParentBuilding is Building building && IsRestaurant(building)
+        && Game1.currentLocation?.ParentBuilding is Building building && IsDiningBuilding(building)
         && GetRoom(building) == Game1.currentLocation ? Game1.currentLocation : null;
 
     internal static bool IsOpen(GameLocation room) => room.modData.GetValueOrDefault(OpenKey) == "1";
@@ -115,13 +121,26 @@ internal static class FarmRestaurant
         return dishes;
     }
 
-    internal static IEnumerable<string> MenuDishes(GameLocation room) =>
-        RecipeDishes().Where(id => IsListed(room, id));
+    internal static IEnumerable<string> MenuDishes(GameLocation room)
+    {
+        IEnumerable<string> menu = IsBar(room.ParentBuilding)
+            ? PrepStock(room).Select(item => item.QualifiedItemId).Distinct().Where(IsBarDrink)
+            : RecipeDishes();
+        return menu.Where(id => IsListed(room, id));
+    }
+
+    internal static bool CanServe(GameLocation room, string itemId) => IsBar(room.ParentBuilding)
+        ? IsBarDrink(itemId) : RecipeDishes().Contains(itemId);
+
+    private static bool IsBarDrink(string itemId) => itemId is "(O)348" or "(O)459" or "(O)346" or "(O)303"
+        || (itemId.StartsWith("(O)Cornucopia_", StringComparison.Ordinal)
+            && ItemRegistry.GetData(itemId)?.RawData is ObjectData { IsDrink: true, Edibility: > -300, Price: > 0 } drink
+            && drink.ContextTags?.Contains("alcohol_item") == true);
 
     internal static bool IsListed(GameLocation room, string itemId) => room.modData.ContainsKey(MenuKey + itemId);
     internal static void ToggleDish(GameLocation room, string itemId)
     {
-        if (!room.modData.Remove(MenuKey + itemId) && RecipeDishes().Contains(itemId))
+        if (!room.modData.Remove(MenuKey + itemId) && CanServe(room, itemId))
             room.modData[MenuKey + itemId] = "1";
     }
 
@@ -145,7 +164,7 @@ internal static class FarmRestaurant
         .SelectMany(chest => chest.GetItemsForPlayer(Game1.MasterPlayer.UniqueMultiplayerID).OfType<Object>());
 
     internal static bool HasFood(GameLocation room) => PrepStock(room).Any(item => item.Stack > 0
-        && IsListed(room, item.QualifiedItemId) && RecipeDishes().Contains(item.QualifiedItemId));
+        && IsListed(room, item.QualifiedItemId) && CanServe(room, item.QualifiedItemId));
 
     internal static Object? TakeServing(GameLocation room, string itemId)
     {

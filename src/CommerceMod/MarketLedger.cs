@@ -225,6 +225,8 @@ internal sealed class MarketLedger
             return translation.Get("restaurant.guest", new { number = buyer[RestaurantGuests.LunchBuyerPrefix.Length..] });
         if (buyer.StartsWith(RestaurantGuests.DinnerBuyerPrefix, StringComparison.Ordinal))
             return translation.Get("restaurant.dinner-guest", new { number = buyer[RestaurantGuests.DinnerBuyerPrefix.Length..] });
+        if (buyer.StartsWith(RestaurantGuests.BarBuyerPrefix, StringComparison.Ordinal))
+            return translation.Get("bar.guest", new { number = buyer[RestaurantGuests.BarBuyerPrefix.Length..] });
         return Game1.getCharacterFromName(buyer)?.displayName ?? buyer;
     }
 

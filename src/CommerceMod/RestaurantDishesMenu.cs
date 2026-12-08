@@ -29,6 +29,7 @@ internal sealed class RestaurantDishesMenu : IClickableMenu
     private readonly GameLocation room;
     private readonly ITranslationHelper translation;
     private readonly Action back;
+    private readonly bool bar;
     private readonly Dish[] dishes;
     private readonly List<ClickableComponent> slots = new();
     private readonly ClickableComponent backButton = Component(-10);
@@ -43,8 +44,8 @@ internal sealed class RestaurantDishesMenu : IClickableMenu
         this.room = room;
         this.translation = translation;
         this.back = back;
-        var recipeDishes = FarmRestaurant.RecipeDishes();
-        dishes = FarmRestaurant.CountServings(room).Where(entry => entry.Value > 0 && recipeDishes.Contains(entry.Key))
+        bar = FarmRestaurant.IsBar(room.ParentBuilding);
+        dishes = FarmRestaurant.CountServings(room).Where(entry => entry.Value > 0 && FarmRestaurant.CanServe(room, entry.Key))
             .Select(entry => new Dish(ItemRegistry.GetDataOrErrorItem(entry.Key), entry.Value))
             .OrderBy(dish => dish.Item.DisplayName, StringComparer.CurrentCulture)
             .ThenBy(dish => dish.Item.QualifiedItemId, StringComparer.Ordinal)
@@ -60,8 +61,10 @@ internal sealed class RestaurantDishesMenu : IClickableMenu
         b.Draw(Game1.staminaRect, new Rectangle(0, 0, Game1.uiViewport.Width, Game1.uiViewport.Height), Color.Black * 0.65f);
         drawTextureBox(b, xPositionOnScreen, yPositionOnScreen, width, height, Color.White);
         int center = xPositionOnScreen + width / 2;
-        SpriteText.drawStringHorizontallyCenteredAt(b, translation.Get("services.restaurant-dishes"), center, yPositionOnScreen + 16);
-        DrawText(b, translation.Get(dishes.Length == 0 ? "restaurant.dishes-empty" : "restaurant.dishes-hint"),
+        SpriteText.drawStringHorizontallyCenteredAt(b, translation.Get(bar ? "services.bar-drinks" : "services.restaurant-dishes"),
+            center, yPositionOnScreen + 16);
+        string venue = bar ? "bar" : "restaurant";
+        DrawText(b, translation.Get($"{venue}.dishes-{(dishes.Length == 0 ? "empty" : "hint")}"),
             center, yPositionOnScreen + 69, width - 2 * Margin, Game1.textColor);
 
         Point cursor = Game1.getMousePosition(ui_scale: true);
