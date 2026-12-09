@@ -3,9 +3,12 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json;
 using HarmonyLib;
+using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework.Graphics;
 using StardewModdingAPI;
 using StardewValley;
 using StardewValley.Characters;
+using StardewValley.SpecialOrders;
 using xTile.Dimensions;
 
 namespace CommerceMod;
@@ -25,6 +28,8 @@ internal static class GusOrder
     private static ITranslationHelper translation = null!;
     private static MarketLedger ledger = null!;
     private static CommerceBoard board = null!;
+    private static xTile.Map? fridgeMap;
+    private static Point? fridgeTile;
 
     internal sealed record Offer(string ItemId, int Reward, int Quantity = StarterQuantity, int? WeekStartDay = null)
     {
@@ -60,6 +65,13 @@ internal static class GusOrder
             SyncJournal();
         };
         helper.Events.GameLoop.DayStarted += (_, _) => SyncJournal();
+        helper.Events.Player.Warped += (_, e) =>
+        {
+            if (e.IsLocalPlayer)
+                fridgeMap = null;
+        };
+        helper.Events.GameLoop.ReturnedToTitle += (_, _) => fridgeMap = null;
+        helper.Events.Display.RenderedWorld += (_, e) => DrawFridgeMarker(e.SpriteBatch);
 
         var harmony = new Harmony(modId);
         harmony.Patch(AccessTools.Method(typeof(Crop), nameof(Crop.harvest)),
@@ -214,7 +226,7 @@ internal static class GusOrder
             item = GetItemName(order.ItemId), order.Quantity, order.Reward,
             date = Utility.getDateStringFor(due.DayOfMonth, due.SeasonIndex, due.Year)
         });
-        string title = translation.Get(order.WeekStartDay is null ? "gus-order.journal-title" : "gus-order.weekly-title");
+        string title = GetOrderTitle(order);
         CommerceJournal.Track(JournalId, title, objective, objective);
     }
 
@@ -225,9 +237,62 @@ internal static class GusOrder
         return order is { IsExpired: false, Delivered: false } ? order : null;
     }
 
+    private static string GetOrderTitle(Order order) =>
+        translation.Get(order.WeekStartDay is null ? "gus-order.journal-title" : "gus-order.weekly-title");
+
+    private static SpecialOrder? GetVanillaFridgeOrder(Farmer player) =>
+        player.team.specialOrders.FirstOrDefault(order => order.UsesDropBox(FridgeId));
+
+    private static bool IsFridgeDropBox(string[]? action) =>
+        action is { Length: >= 2 } && action[0] == "DropBox" && action[1] == FridgeId;
+
     private static bool IsFridgeAction(GameLocation location, string[]? action, Farmer player) =>
-        location.Name == "Saloon" && action is { Length: >= 2 }
-        && action[0] == "DropBox" && action[1] == FridgeId && player == Game1.player;
+        location.Name == "Saloon" && player == Game1.player && IsFridgeDropBox(action);
+
+    private static bool HasFridgeDelivery() =>
+        GetActiveOrder() is not null || board.HasTastingDelivery || GetVanillaFridgeOrder(Game1.player) is not null;
+
+    private static Point? FindFridgeTile(GameLocation saloon)
+    {
+        if (saloon.Map?.GetLayer("Buildings") is not { } layer)
+            return null;
+
+        for (int y = 0; y < layer.LayerHeight; y++)
+        {
+            for (int x = 0; x < layer.LayerWidth; x++)
+            {
+                if (layer.Tiles[x, y] is not null && IsFridgeDropBox(saloon.GetTilePropertySplitBySpaces("Action", "Buildings", x, y)))
+                    return new Point(x, y);
+            }
+        }
+        return null;
+    }
+
+    private static void DrawFridgeMarker(SpriteBatch batch)
+    {
+        if (Game1.eventUp || !MarketStock.IsCommerceFarmHost() || Game1.currentLocation is not { Name: "Saloon" } saloon
+            || saloon.Map is not { } map || !HasFridgeDelivery())
+            return;
+
+        if (fridgeMap != map)
+        {
+            fridgeMap = map;
+            fridgeTile = FindFridgeTile(saloon);
+        }
+        if (fridgeTile is not Point tile)
+            return;
+
+        const string marker = "?";
+        const float scale = 1.25f;
+        Vector2 position = tile.ToVector2() * Game1.tileSize + new Vector2(Game1.tileSize / 2f, -12f);
+        position.Y += 4f * (float)Math.Sin(Game1.currentGameTime.TotalGameTime.TotalMilliseconds / 250.0);
+        if (!Utility.isOnScreen(position, Game1.tileSize))
+            return;
+
+        Vector2 origin = Game1.dialogueFont.MeasureString(marker) * scale / 2f;
+        Utility.drawTextWithShadow(batch, marker, Game1.dialogueFont, Game1.GlobalToLocal(Game1.viewport, position) - origin,
+            Color.Gold, scale, layerDepth: 1f);
+    }
 
     private static void EnableFridgeAction(GameLocation __instance, string[] action, Farmer who, ref bool __result)
     {
@@ -244,11 +309,11 @@ internal static class GusOrder
         Order? order = GetActiveOrder();
         var choices = board.GetTastingDeliveryChoices().ToList();
         if (order is not null)
-            choices.Insert(0, new Response("Commerce", translation.Get("services.merchant-orders")));
+            choices.Insert(0, new Response("Commerce", GetOrderTitle(order)));
         if (choices.Count == 0)
             return true;
 
-        var vanillaOrder = who.team.specialOrders.FirstOrDefault(specialOrder => specialOrder.UsesDropBox(FridgeId));
+        SpecialOrder? vanillaOrder = GetVanillaFridgeOrder(who);
         if (vanillaOrder is null && choices.Count == 1)
             OpenDelivery(choices[0].responseKey);
         else

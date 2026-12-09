@@ -15,6 +15,7 @@ public sealed class ModEntry : Mod
     {
         TreeDrawPatch.Apply(ModManifest.UniqueID, Monitor);
         MapControlsConfig config = MapControlsConfig.Load(helper);
+        config.RegisterMenu(helper, ModManifest);
         FarmShop.Register(helper, ModManifest.UniqueID);
         FarmRestaurant.Register(helper);
         CommerceBoard.RegisterQueries();
@@ -24,7 +25,8 @@ public sealed class ModEntry : Mod
         var retail = new MarketRetail(helper);
         MarketLedger.Register(helper, ModManifest.UniqueID);
         new RestaurantGuests(helper, retail.Ledger, ModManifest.UniqueID);
-        var services = new CommerceServices(helper, retail);
+        var contracts = new ProcurementContracts(helper, config, retail.Ledger);
+        var services = new CommerceServices(helper, retail, contracts);
         helper.Events.GameLoop.SaveLoaded += (_, _) => services.SyncCommissionJournal();
         helper.Events.GameLoop.DayStarted += (_, _) => services.SyncCommissionJournal();
         BouquetWorkbench.Register(ModManifest.UniqueID, helper.Translation);
@@ -34,7 +36,7 @@ public sealed class ModEntry : Mod
         helper.Events.GameLoop.DayStarted += (_, _) => FarmhouseLayout.FurnishStarterHouse();
         helper.Events.GameLoop.DayStarted += InitializeTileIndicators;
         helper.Events.Input.ButtonsChanged += (_, _) => HandleShortcuts(config, services);
-        helper.Events.Display.RenderedWorld += (_, e) => CommerceBoard.DrawAvailableMarker(e.SpriteBatch);
+        helper.Events.Display.RenderedWorld += (_, e) => services.Board.DrawAvailableMarker(e.SpriteBatch);
         helper.Events.Display.MenuChanged += (_, e) => (e.OldMenu as FarmOverviewMenu)?.Dispose();
     }
 

@@ -23,7 +23,8 @@ internal sealed class MarketLedger
     internal sealed record ShoppingNote(string Buyer, string ItemId, string ItemName, ShoppingResult Result);
     internal sealed record WantedItem(string ItemId, string ItemName, int Quantity, bool FollowUp = false);
     internal sealed record ShoppingList(string Buyer, WantedItem[] Items, bool Finished = false);
-    internal sealed record OrderDelivery(string ItemId, int Quantity, int Reward, string? CommissionKey = null);
+    internal sealed record OrderDelivery(string ItemId, int Quantity, int Reward, string? CommissionKey = null,
+        string? ContractBuyer = null, string? ContractItemName = null);
     internal sealed record ConstructionExpense(string BuildingName, int Amount);
     internal sealed record StockItem(string ItemId, string ItemName, int Quality, int Quantity);
     internal sealed record Day(int TotalDays, List<string> Visitors, List<Sale> Sales, int? LastArrivalMinute = null)
@@ -273,9 +274,17 @@ internal sealed class MarketLedger
             count = group.Sum(sale => sale.Quantity), total = group.Sum(sale => sale.Price)
         }).ToString());
 
-    private string FormatOrder(OrderDelivery delivery) => delivery.CommissionKey is string key
-        ? translation.Get("market-ledger.commission-line", new { commission = translation.Get(key).ToString(), delivery.Reward })
-        : translation.Get("market-ledger.order-line", new { item = GusOrder.GetItemName(delivery.ItemId), delivery.Quantity, delivery.Reward });
+    private string FormatOrder(OrderDelivery delivery)
+    {
+        if (delivery.ContractBuyer is string buyer)
+            return translation.Get("market-ledger.contract-line", new
+            {
+                buyer = BuyerName(buyer), item = delivery.ContractItemName ?? GusOrder.GetItemName(delivery.ItemId), delivery.Quantity, delivery.Reward
+            });
+        if (delivery.CommissionKey is string key)
+            return translation.Get("market-ledger.commission-line", new { commission = translation.Get(key).ToString(), delivery.Reward });
+        return translation.Get("market-ledger.order-line", new { item = GusOrder.GetItemName(delivery.ItemId), delivery.Quantity, delivery.Reward });
+    }
 
     private static WorldDate? GetLedgerDate(bool yesterday)
     {

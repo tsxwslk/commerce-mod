@@ -23,11 +23,11 @@ internal sealed class CommerceServices
     private readonly MarketRetail marketRetail;
     private readonly CommerceBoard commerceBoard;
 
-    public CommerceServices(IModHelper helper, MarketRetail marketRetail)
+    internal CommerceServices(IModHelper helper, MarketRetail marketRetail, ProcurementContracts contracts)
     {
         translation = helper.Translation;
         this.marketRetail = marketRetail;
-        commerceBoard = new CommerceBoard(translation, helper.GameContent, marketRetail.Ledger);
+        commerceBoard = new CommerceBoard(translation, helper.GameContent, marketRetail.Ledger, contracts);
         GameLocation.RegisterTileAction("tsxwslk.CommerceMod_Board", (location, _, who, _) =>
         {
             if (location != Game1.getFarm() || !who.IsLocalPlayer || !MarketStock.IsCommerceFarmHost())

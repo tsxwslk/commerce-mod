@@ -22,7 +22,7 @@ internal sealed class CommerceBoard
     private const string Completed = "completed";
     private const string Expired = "expired";
     private const int ArknightsVisitDays = 2;
-    private enum Tab { Available, Active, Completed }
+    private enum Tab { Available, Active, Completed, Contracts }
     private static readonly Tab[] Tabs = Enum.GetValues<Tab>();
 
     private sealed record Material(string Id, int Count, string[]? Alternatives = null, string? NameKey = null)
@@ -109,12 +109,14 @@ internal sealed class CommerceBoard
     private readonly ITranslationHelper translation;
     private readonly IGameContentHelper content;
     private readonly MarketLedger ledger;
+    private readonly ProcurementContracts contracts;
 
-    internal CommerceBoard(ITranslationHelper translation, IGameContentHelper content, MarketLedger ledger)
+    internal CommerceBoard(ITranslationHelper translation, IGameContentHelper content, MarketLedger ledger, ProcurementContracts contracts)
     {
         this.translation = translation;
         this.content = content;
         this.ledger = ledger;
+        this.contracts = contracts;
     }
 
     internal static void RegisterQueries()
@@ -171,7 +173,7 @@ internal sealed class CommerceBoard
             }));
     }
 
-    internal static void DrawAvailableMarker(SpriteBatch batch)
+    internal void DrawAvailableMarker(SpriteBatch batch)
     {
         if (Game1.eventUp || !MarketStock.IsCommerceFarmHost() || Game1.currentLocation is not Farm farm
             || !farm.TryGetMapPropertyAs("CommerceBoardRoof", out Point roof, false))
@@ -186,8 +188,8 @@ internal sealed class CommerceBoard
             Color.White, 0f, new Vector2(1.5f, 4f), 4f, SpriteEffects.None, 1f);
     }
 
-    internal static bool HasAvailableOrder(Farm farm) => Commissions.Any(commission => CanAccept(farm, commission))
-        || GusOrder.GetOffer() is not null;
+    private bool HasAvailableOrder(Farm farm) => Commissions.Any(commission => CanAccept(farm, commission))
+        || GusOrder.GetOffer() is not null || contracts.HasAvailableOffer();
 
     internal void Open(Action? back = null) => OpenTab(Tab.Available, back);
 
@@ -196,6 +198,14 @@ internal sealed class CommerceBoard
         if (!MarketStock.IsCommerceFarmHost())
             return;
         void OpenPage(Tab page) => OpenTab(page, back);
+        var tabs = Tabs.Select(page => new CommerceServicesMenu.Option(translation.Get($"commerce-board.tab-{TabKey(page)}"),
+            () => OpenPage(page))).ToArray();
+        if (tab == Tab.Contracts)
+        {
+            contracts.Open(back, () => OpenPage(Tab.Contracts), tabs, (int)tab);
+            return;
+        }
+
         Farm farm = Game1.getFarm();
         var options = new List<CommerceServicesMenu.Option>();
         foreach (Commission commission in Commissions)
@@ -246,8 +256,6 @@ internal sealed class CommerceBoard
                 description = description is null ? gusStatus : description + "^" + gusStatus;
         }
 
-        var tabs = Tabs.Select(page => new CommerceServicesMenu.Option(translation.Get($"commerce-board.tab-{TabKey(page)}"),
-            () => OpenTab(page, back))).ToArray();
         Game1.activeClickableMenu = new CommerceServicesMenu(translation.Get("services.commerce-board"),
             translation.Get("services.back"), back, options.ToArray(), description, tabs: tabs, selectedTab: (int)tab);
         Game1.playSound("bigSelect");
@@ -257,6 +265,7 @@ internal sealed class CommerceBoard
     {
         Tab.Available => "available",
         Tab.Active => "active",
+        Tab.Contracts => "contracts",
         _ => "completed"
     };
 
@@ -311,7 +320,7 @@ internal sealed class CommerceBoard
     private void ShowDetail(string title, string description, Action back, params CommerceServicesMenu.Option[] options) =>
         Game1.activeClickableMenu = new CommerceServicesMenu(title, translation.Get("services.back"), back, options, description);
 
-    private static string FormatDate(int day)
+    internal static string FormatDate(int day)
     {
         var date = new WorldDate { TotalDays = day };
         return Utility.getDateStringFor(date.DayOfMonth, date.SeasonIndex, date.Year);

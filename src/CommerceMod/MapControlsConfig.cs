@@ -1,3 +1,4 @@
+using System;
 using StardewModdingAPI;
 using StardewModdingAPI.Utilities;
 
@@ -11,6 +12,22 @@ internal sealed class MapControlsConfig
     public KeybindList ZoomOut { get; set; } = new(SButton.OemComma);
     public KeybindList FarmOverview { get; set; } = new(SButton.V);
     public KeybindList CommerceServices { get; set; } = new(SButton.Q);
+    public bool IncludeCornucopiaInContracts { get; set; }
+
+    internal void RegisterMenu(IModHelper helper, IManifest manifest)
+    {
+        helper.Events.GameLoop.GameLaunched += (_, _) =>
+        {
+            var api = helper.ModRegistry.GetApi<IConfigMenuApi>("spacechase0.GenericModConfigMenu");
+            if (api is null)
+                return;
+
+            api.Register(manifest, () => IncludeCornucopiaInContracts = false, () => helper.WriteConfig(this));
+            api.AddBoolOption(manifest, () => IncludeCornucopiaInContracts, value => IncludeCornucopiaInContracts = value,
+                () => helper.Translation.Get("contracts.config-cornucopia"),
+                () => helper.Translation.Get("contracts.config-cornucopia-tooltip"), nameof(IncludeCornucopiaInContracts));
+        };
+    }
 
     internal static MapControlsConfig Load(IModHelper helper)
     {
@@ -41,4 +58,11 @@ internal sealed class MapControlsConfig
 
         return config;
     }
+}
+
+public interface IConfigMenuApi
+{
+    void Register(IManifest mod, Action reset, Action save, bool titleScreenOnly = false);
+    void AddBoolOption(IManifest mod, Func<bool> getValue, Action<bool> setValue, Func<string> name,
+        Func<string> tooltip, string fieldId);
 }

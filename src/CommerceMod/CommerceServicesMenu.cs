@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Input;
@@ -18,10 +19,14 @@ internal sealed class CommerceServicesMenu : IClickableMenu
     private const int ButtonHeight = 64;
     private const int TabHeight = 48;
 
-    internal sealed record Option(string Label, Action Select, Color? Tint = null, bool Completed = false, string? Subtitle = null);
+    internal sealed record Option(string Label, Action Select, Color? Tint = null, bool Completed = false,
+        string? Subtitle = null, bool Enabled = true);
 
     private readonly string title;
     private readonly string? description;
+    private readonly bool fitDescription;
+    private string wrappedDescription = "";
+    private float descriptionScale = 1f;
     private readonly Texture2D? portrait;
     private Rectangle portraitBounds;
     private int descriptionWidth;
@@ -33,10 +38,11 @@ internal sealed class CommerceServicesMenu : IClickableMenu
     private readonly List<ClickableComponent> tabButtons = new();
 
     public CommerceServicesMenu(string title, string backLabel, Action? back, Option[] options, string? description = null,
-        Texture2D? portrait = null, Option[]? tabs = null, int selectedTab = 0)
+        Texture2D? portrait = null, Option[]? tabs = null, int selectedTab = 0, bool fitDescription = false)
     {
         this.title = title;
         this.description = description;
+        this.fitDescription = fitDescription;
         this.portrait = portrait;
         this.back = back;
         this.tabs = tabs ?? Array.Empty<Option>();
@@ -78,7 +84,10 @@ internal sealed class CommerceServicesMenu : IClickableMenu
         b.Draw(Game1.staminaRect, new Rectangle(0, 0, Game1.uiViewport.Width, Game1.uiViewport.Height), Color.Black * 0.65f);
         drawTextureBox(b, xPositionOnScreen, yPositionOnScreen, width, height, Color.White);
         SpriteText.drawStringHorizontallyCenteredAt(b, title, xPositionOnScreen + width / 2, yPositionOnScreen + 16);
-        if (description is not null)
+        if (fitDescription && description is not null)
+            b.DrawString(Game1.smallFont, wrappedDescription, new Vector2(xPositionOnScreen + Margin, yPositionOnScreen + ContentStart),
+                Game1.textColor, 0f, Vector2.Zero, descriptionScale, SpriteEffects.None, 0.88f);
+        else if (description is not null)
             SpriteText.drawString(b, description, xPositionOnScreen + width - Margin - descriptionWidth,
                 yPositionOnScreen + ContentStart, width: descriptionWidth);
         if (portrait is not null)
@@ -98,8 +107,8 @@ internal sealed class CommerceServicesMenu : IClickableMenu
             Rectangle box = button.bounds;
             Option option = options[button.myID];
             Color? tint = option.Tint;
-            Color fill = tint ?? Color.White;
-            if (box.Contains(cursor))
+            Color fill = option.Enabled ? tint ?? Color.White : Color.LightGray;
+            if (option.Enabled && box.Contains(cursor))
             {
                 var highlight = new Color(255, 238, 174);
                 fill = tint.HasValue ? Color.Lerp(fill, highlight, 0.35f) : highlight;
@@ -116,8 +125,9 @@ internal sealed class CommerceServicesMenu : IClickableMenu
             }
             if (option.Subtitle is string subtitle)
             {
-                DrawOptionText(b, button.name, box, box.Y + 21, Game1.textColor);
-                DrawOptionText(b, subtitle, box, box.Y + 44, Game1.textColor * 0.8f);
+                Color color = option.Enabled ? Game1.textColor : Game1.textColor * 0.65f;
+                DrawOptionText(b, button.name, box, box.Y + 21, color);
+                DrawOptionText(b, subtitle, box, box.Y + 44, color * 0.8f);
             }
             else
                 SpriteText.drawStringHorizontallyCenteredAt(b, button.name, labelX, box.Y + 17);
@@ -167,7 +177,9 @@ internal sealed class CommerceServicesMenu : IClickableMenu
             if (!button.containsPoint(x, y))
                 continue;
 
-            options[button.myID].Select();
+            Option option = options[button.myID];
+            if (option.Enabled)
+                option.Select();
             return;
         }
 
@@ -201,7 +213,7 @@ internal sealed class CommerceServicesMenu : IClickableMenu
 
     private void PositionButtons()
     {
-        width = Math.Max(240, Math.Min(960, Game1.uiViewport.Width - 2 * Margin));
+        width = Math.Max(240, Math.Min(fitDescription ? 1120 : 960, Game1.uiViewport.Width - 2 * Margin));
         int contentWidth = width - 2 * Margin;
         int portraitColumn = portrait is null ? 0 : Math.Min(212, contentWidth / 4);
         descriptionWidth = contentWidth - portraitColumn;
@@ -215,9 +227,25 @@ internal sealed class CommerceServicesMenu : IClickableMenu
             portraitHeight = (int)(portrait.Height * scale);
         }
         int contentOffset = ContentStart;
+        int buttonArea = Margin + (options.Length + Columns - 1) / Columns * (ButtonHeight + Gap) - Gap;
+        int descriptionHeight = 0;
+        if (description is not null)
+        {
+            if (fitDescription)
+            {
+                wrappedDescription = string.Join("\n", description.Split('^')
+                    .Select(line => Game1.parseText(line, Game1.smallFont, descriptionWidth)));
+                Vector2 size = Game1.smallFont.MeasureString(wrappedDescription);
+                int availableHeight = Math.Max(1, Game1.uiViewport.Height - 2 * Gap - contentOffset - buttonArea - Gap);
+                descriptionScale = Math.Min(1f, Math.Min(descriptionWidth / Math.Max(1f, size.X), availableHeight / Math.Max(1f, size.Y)));
+                descriptionHeight = (int)Math.Ceiling(size.Y * descriptionScale);
+            }
+            else
+                descriptionHeight = SpriteText.getHeightOfString(description, descriptionWidth);
+        }
         if (description is not null || portrait is not null)
-            contentOffset += Math.Max(description is null ? 0 : SpriteText.getHeightOfString(description, descriptionWidth), portraitHeight) + Gap;
-        height = contentOffset + Margin + (options.Length + Columns - 1) / Columns * (ButtonHeight + Gap) - Gap;
+            contentOffset += Math.Max(descriptionHeight, portraitHeight) + Gap;
+        height = contentOffset + buttonArea;
         xPositionOnScreen = (Game1.uiViewport.Width - width) / 2;
         yPositionOnScreen = (Game1.uiViewport.Height - height) / 2;
         portraitBounds = new Rectangle(xPositionOnScreen + Margin + (portraitColumn - portraitWidth) / 2,
