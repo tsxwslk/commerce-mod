@@ -21,7 +21,7 @@ internal sealed class MarketLedger
         int Quantity = 1, Guid? BuildingId = null);
     internal enum ShoppingResult { Stock = 0, Substitute = 2 }
     internal sealed record ShoppingNote(string Buyer, string ItemId, string ItemName, ShoppingResult Result);
-    internal sealed record WantedItem(string ItemId, string ItemName, int Quantity, bool FollowUp = false);
+    internal sealed record WantedItem(string ItemId, string ItemName, int Quantity, bool FollowUp = false, int? Fulfilled = null);
     internal sealed record ShoppingList(string Buyer, WantedItem[] Items, bool Finished = false);
     internal sealed record OrderDelivery(string ItemId, int Quantity, int Reward, string? CommissionKey = null,
         string? ContractBuyer = null, string? ContractItemName = null);
@@ -36,7 +36,11 @@ internal sealed class MarketLedger
         public long? ShippingRevenue { get; init; }
         public Dictionary<Guid, StockItem[]>? ClosingStock { get; init; }
     }
-    private sealed record Ledger(List<Day> Days, Sale? LastSale);
+    private sealed record Ledger(List<Day> Days, Sale? LastSale)
+    {
+        public Dictionary<string, int> LastRetailVisits { get; init; } = new();
+        public Dictionary<string, List<WantedItem>> PendingRetailWishes { get; init; } = new();
+    }
     internal sealed record DailyView(string Summary, string[] Transactions, string[] Demand);
     internal sealed record BranchView(string Summary, string[] Transactions, string[]? Stock);
     internal sealed record Settlement(string Summary, string[] Expenses);
@@ -107,6 +111,7 @@ internal sealed class MarketLedger
         Ledger ledger = Read(farm);
         Day day = GetDay(ledger, Game1.Date.TotalDays);
         day.Visitors.Add(buyer);
+        ledger.LastRetailVisits[buyer] = day.TotalDays;
         day.ShoppingLists.Add(new ShoppingList(buyer, shopping.Wishes
             .Select(wish => new WantedItem(wish.ItemId, ItemRegistry.GetDataOrErrorItem(wish.ItemId).DisplayName, wish.Quantity, wish.FollowUp)).ToArray()));
         Write(farm, ledger, day with { LastArrivalMinute = minute });
@@ -114,12 +119,30 @@ internal sealed class MarketLedger
 
     internal IReadOnlyList<MarketShopping.Wish> GetFollowUps(Farm farm, string buyer)
     {
-        Day yesterday = GetDay(Read(farm), Game1.Date.TotalDays - 1);
-        return GetFollowUps(yesterday, buyer);
+        Ledger ledger = Read(farm);
+        return GetFollowUps(ledger, buyer, Game1.Date.TotalDays);
     }
 
-    private static IReadOnlyList<MarketShopping.Wish> GetFollowUps(Day yesterday, string buyer)
+    internal IEnumerable<NPC> GetRetailRotation(Farm farm) => GetRetailRotation(Read(farm));
+
+    private static IEnumerable<NPC> GetRetailRotation(Ledger ledger)
     {
+        int today = Game1.Date.TotalDays;
+        // Rotate ties by date so alphabetical order doesn't decide who gets the morning slots.
+        NPC[] residents = RetailVillagers.Residents().ToArray();
+        int offset = today % Math.Max(1, residents.Length);
+        return residents.Skip(offset).Concat(residents.Take(offset))
+            .OrderBy(npc => ledger.LastRetailVisits.GetValueOrDefault(npc.Name, -1));
+    }
+
+    private static IReadOnlyList<MarketShopping.Wish> GetFollowUps(Ledger ledger, string buyer, int today)
+    {
+        if (ledger.PendingRetailWishes.TryGetValue(buyer, out List<WantedItem>? pending))
+            return pending.Select(wanted => ItemRegistry.Create(wanted.ItemId, allowNull: true) is Object item
+                ? new MarketShopping.Wish(wanted.ItemId, item.Category, wanted.Quantity, FollowUp: true) : null)
+                .OfType<MarketShopping.Wish>().ToArray();
+
+        Day yesterday = GetDay(ledger, today - 1);
         ShoppingList? list = yesterday.ShoppingLists.FirstOrDefault(entry => entry.Buyer == buyer && entry.Finished);
         if (list is null)
             return Array.Empty<MarketShopping.Wish>();
@@ -136,14 +159,22 @@ internal sealed class MarketLedger
         return wishes;
     }
 
-    internal void RecordDeparture(Farm farm, string buyer)
+    internal void RecordDeparture(Farm farm, string buyer, MarketShopping shopping)
     {
         Ledger ledger = Read(farm);
         Day day = GetDay(ledger, Game1.Date.TotalDays);
         int index = day.ShoppingLists.FindIndex(list => list.Buyer == buyer && !list.Finished);
         if (index < 0)
             return;
-        day.ShoppingLists[index] = day.ShoppingLists[index] with { Finished = true };
+        ledger.PendingRetailWishes[buyer] = shopping.Wishes.Where(wish => !wish.FollowUp && shopping.GetRemaining(wish) > 0)
+            .Select(wish => new WantedItem(wish.ItemId, ItemRegistry.GetDataOrErrorItem(wish.ItemId).DisplayName,
+                shopping.GetRemaining(wish), true)).ToList();
+        day.ShoppingLists[index] = day.ShoppingLists[index] with
+        {
+            Finished = true,
+            Items = day.ShoppingLists[index].Items.Zip(shopping.Wishes, (item, wish) =>
+                item with { Fulfilled = wish.Quantity - shopping.GetRemaining(wish) }).ToArray()
+        };
         Write(farm, ledger, day);
     }
 
@@ -308,9 +339,9 @@ internal sealed class MarketLedger
             ? previous.ShoppingLists.Where(list => list.Finished).DistinctBy(list => list.Buyer)
                 .SelectMany(list => list.Items.Select(item => item with
                 {
-                    Quantity = item.Quantity - CountBought(previous.Sales, list.Buyer, item.ItemId)
+                    Quantity = item.Quantity - (item.Fulfilled ?? CountBought(previous.Sales, list.Buyer, item.ItemId))
                 }))
-            : GetExpectedDemand(GetDay(ledger, today), previous);
+            : GetExpectedDemand(farm, ledger, GetDay(ledger, today));
 
         return items.Where(item => item.Quantity > 0)
             .GroupBy(item => MarketShopping.NormalizeItemId(item.ItemId))
@@ -319,25 +350,22 @@ internal sealed class MarketLedger
             .Select(entry => translation.Get("market-ledger.stock-line", entry).ToString()).ToArray();
     }
 
-    private static IEnumerable<WantedItem> GetExpectedDemand(Day today, Day yesterday)
+    private static IEnumerable<WantedItem> GetExpectedDemand(Farm farm, Ledger ledger, Day today)
     {
         if (!MarketShopping.IsShoppingDay())
             yield break;
 
-        foreach (string buyer in MarketShopping.Buyers)
+        foreach (ShoppingList visit in today.ShoppingLists)
         {
-            ShoppingList? visit = today.ShoppingLists.FirstOrDefault(list => list.Buyer == buyer);
-            if (visit is not null)
-            {
-                foreach (WantedItem item in visit.Items)
-                    yield return item;
-            }
-            else if (Game1.getCharacterFromName(buyer) is NPC npc && !npc.isMarried())
-            {
-                var shopping = new MarketShopping(buyer, GetFollowUps(yesterday, buyer));
-                foreach (MarketShopping.Wish wish in shopping.Wishes)
-                    yield return new WantedItem(wish.ItemId, ItemRegistry.GetDataOrErrorItem(wish.ItemId).DisplayName, wish.Quantity, wish.FollowUp);
-            }
+            foreach (WantedItem item in visit.Items)
+                yield return item;
+        }
+        foreach (NPC npc in GetRetailRotation(ledger)
+            .Where(npc => !today.Visitors.Contains(npc.Name) && RetailVillagers.CanVisitToday(npc, farm)))
+        {
+            var shopping = new MarketShopping(npc, GetFollowUps(ledger, npc.Name, today.TotalDays));
+            foreach (MarketShopping.Wish wish in shopping.Wishes)
+                yield return new WantedItem(wish.ItemId, ItemRegistry.GetDataOrErrorItem(wish.ItemId).DisplayName, wish.Quantity, wish.FollowUp);
         }
     }
 
@@ -346,7 +374,7 @@ internal sealed class MarketLedger
         string buyer = BuyerName(list.Buyer);
         var lines = list.Items.Select(wanted =>
         {
-            int bought = CountBought(sales, list.Buyer, wanted.ItemId);
+            int bought = wanted.Fulfilled ?? CountBought(sales, list.Buyer, wanted.ItemId);
             string item = FormatWantedName(MarketShopping.NormalizeItemId(wanted.ItemId), wanted.ItemName);
             if (wanted.FollowUp)
                 item = translation.Get("market-ledger.follow-up", new { item });

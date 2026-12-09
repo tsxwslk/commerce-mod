@@ -374,14 +374,26 @@ internal sealed class CommerceServices
         ShowDetailedMenu(Text("market-settlement"), day.Summary, back, options.ToArray());
     }
 
-    private void OpenStockPlan(Action back, bool yesterday)
+    private void OpenStockPlan(Action back, bool yesterday, int page = 0)
     {
+        const int pageSize = 8;
         string[] lines = marketRetail.Ledger.GetStockPlan(Game1.getFarm(), yesterday);
+        int pageCount = Math.Max(1, (lines.Length + pageSize - 1) / pageSize);
+        page = Math.Clamp(page, 0, pageCount - 1);
         string title = Text(yesterday ? "market-stock-yesterday" : "market-stock-today");
-        string description = lines.Length > 0 ? string.Join("^", lines)
+        if (pageCount > 1)
+            title = $"{title} {page + 1}/{pageCount}";
+        string description = lines.Length > 0 ? string.Join("^", lines.Skip(page * pageSize).Take(pageSize))
             : translation.Get(yesterday ? "market-ledger.no-shortages" : "market-ledger.no-expected-demand");
-        ShowDetailedMenu(title, description, back,
-            Option(yesterday ? "market-stock-today" : "market-stock-yesterday", () => OpenStockPlan(back, !yesterday)));
+        var options = new List<CommerceServicesMenu.Option>
+        {
+            Option(yesterday ? "market-stock-today" : "market-stock-yesterday", () => OpenStockPlan(back, !yesterday))
+        };
+        if (page > 0)
+            options.Add(Option("previous-page", () => OpenStockPlan(back, yesterday, page - 1)));
+        if (page + 1 < pageCount)
+            options.Add(Option("next-page", () => OpenStockPlan(back, yesterday, page + 1)));
+        ShowDetailedMenu(title, description, back, options.ToArray());
     }
 
     private void OpenLedgerDetails(string titleKey, string[] lines, int pageSize, Action back, string separator = "^", int page = 0)

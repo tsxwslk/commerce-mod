@@ -109,12 +109,14 @@ internal sealed class RestaurantGuests
         }
     }
 
-    internal RestaurantGuests(IModHelper helper, MarketLedger ledger, string modId)
+    internal static bool UsingFarmApproach => instance.guests.Any(guest => guest.Stage is Stage.FromBus or Stage.ToDoor or Stage.ToBus);
+
+    internal RestaurantGuests(IModHelper helper, MarketRetail retail, string modId)
     {
-        this.ledger = ledger;
+        ledger = retail.Ledger;
         instance = this;
         helper.Events.GameLoop.UpdateTicked += (_, _) =>
-            Update((float)Game1.currentGameTime.ElapsedGameTime.TotalSeconds);
+            Update((float)Game1.currentGameTime.ElapsedGameTime.TotalSeconds, retail.UsingFarmApproach);
         helper.Events.GameLoop.DayStarted += (_, _) => Reset();
         helper.Events.GameLoop.ReturnedToTitle += (_, _) =>
         {
@@ -144,7 +146,7 @@ internal sealed class RestaurantGuests
         lastObservedMinute = -1;
     }
 
-    private void Update(float elapsed)
+    private void Update(float elapsed, bool retailOnApproach)
     {
         if (!MarketStock.IsCommerceFarmHost() || Game1.eventUp || !Game1.shouldTimePass())
             return;
@@ -169,7 +171,7 @@ internal sealed class RestaurantGuests
                 continue;
 
             // Keep the shared approach clear, even if the previous guest is still walking in the next slot.
-            if (guests.Any(guest => guest.Stage is Stage.FromBus or Stage.ToDoor))
+            if (retailOnApproach || guests.Any(guest => guest.Stage is Stage.FromBus or Stage.ToDoor))
                 break;
 
             service.LastAttempt = now;
@@ -184,7 +186,7 @@ internal sealed class RestaurantGuests
         elapsed = Math.Clamp(elapsed, 0, 0.1f);
         for (int i = 0; i < guests.Count;)
         {
-            if (Advance(guests[i], now, elapsed))
+            if (Advance(guests[i], now, elapsed, retailOnApproach))
                 i++;
             else
                 guests.RemoveAt(i);
@@ -238,7 +240,7 @@ internal sealed class RestaurantGuests
         return false;
     }
 
-    private bool Advance(Guest guest, int now, float elapsed)
+    private bool Advance(Guest guest, int now, float elapsed, bool retailOnApproach)
     {
         bool roomExists = guest.Entrance.Farm.buildings.Contains(guest.Building)
             && FarmRestaurant.GetRoom(guest.Building) == guest.Room;
@@ -287,6 +289,8 @@ internal sealed class RestaurantGuests
                     && mealSeat.Chair.IsSeatHere(guest.Room) && mealSeat.Table.IsSeatHere(guest.Room)
                     && mealSeat.Chair.TileLocation.ToPoint() == mealSeat.Tile) || Leave(guest);
             case Stage.ToExit:
+                if (retailOnApproach)
+                    return true;
                 Point outside = FarmShop.GetOutsideDoor(guest.Building);
                 if (!roomExists || !MarketRetail.IsWalkable(guest.Entrance.Farm, outside))
                     return false;

@@ -24,7 +24,7 @@ public sealed class ModEntry : Mod
 
         var retail = new MarketRetail(helper);
         MarketLedger.Register(helper, ModManifest.UniqueID);
-        new RestaurantGuests(helper, retail.Ledger, ModManifest.UniqueID);
+        new RestaurantGuests(helper, retail, ModManifest.UniqueID);
         var contracts = new ProcurementContracts(helper, config, retail.Ledger);
         var services = new CommerceServices(helper, retail, contracts);
         helper.Events.GameLoop.SaveLoaded += (_, _) => services.SyncCommissionJournal();

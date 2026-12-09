@@ -11,8 +11,6 @@ namespace CommerceMod;
 
 internal sealed class MarketShopping
 {
-    internal static IReadOnlyList<string> Buyers { get; } = new[] { "Lewis", "Linus" };
-
     internal static bool IsShoppingDay() => !Utility.isFestivalDay() && !Utility.IsPassiveFestivalDay();
 
     private static readonly (int Category, string[] Items)[] LewisPreferences =
@@ -32,6 +30,19 @@ internal sealed class MarketShopping
         (Object.EggCategory, new[] { "(O)176" })
     };
 
+    private static readonly (int Category, string[] Items)[] ResidentPreferences =
+    {
+        (Object.VegetableCategory, new[] { "(O)24", "(O)190", "(O)256", "(O)272", "(O)280", CommerceBoard.PakChoiId }),
+        (Object.FruitsCategory, new[] { "(O)254", "(O)258", "(O)282", "(O)613", "(O)634", "(O)636", "(O)637", "(O)638" }),
+        (Object.flowersCategory, new[] { "(O)591", "(O)593", "(O)595", "(O)597", CommerceBoard.BouquetId }),
+        (Object.GreensCategory, new[] { "(O)16", "(O)20", "(O)22", "(O)78", "(O)257" }),
+        (Object.FishCategory, new[] { "(O)129", "(O)136", "(O)142", "(O)701", "(O)702" }),
+        (Object.EggCategory, new[] { "(O)176", "(O)442" }),
+        (Object.MilkCategory, new[] { "(O)184", "(O)436" }),
+        (Object.artisanGoodsCategory, new[] { "(O)306", "(O)340", "(O)424", "(O)426", "(O)428" }),
+        (Object.CookingCategory, new[] { "(O)194", "(O)196", "(O)200", "(O)211", "(O)220", "(O)223", "(O)224", "(O)608" })
+    };
+
     internal sealed record Wish(string ItemId, int Category, int Quantity, bool FollowUp = false);
     internal sealed record Purchase(Wish? Wish, int Quantity, bool Exact);
     internal IReadOnlyList<Wish> Wishes { get; }
@@ -40,28 +51,56 @@ internal sealed class MarketShopping
     internal bool HasBought { get; private set; }
     internal bool HasRemaining => Wishes.Any(wish => GetRemaining(wish) > 0);
 
-    internal MarketShopping(string buyer, IReadOnlyList<Wish> followUps)
+    internal MarketShopping(NPC buyer, IReadOnlyList<Wish> followUps)
     {
-        var preferences = buyer == "Lewis" ? LewisPreferences : LinusPreferences;
-        string seed = FormattableString.Invariant($"{Game1.uniqueIDForThisGame}/{Game1.Date.TotalDays}/{buyer}");
+        string seed = FormattableString.Invariant($"{Game1.uniqueIDForThisGame}/{Game1.Date.TotalDays}/{buyer.Name}");
         byte[] hash = SHA256.HashData(Encoding.UTF8.GetBytes(seed));
+        desiredQuantity = 2 + hash[4] % 3;
+        IEnumerable<Wish> daily = buyer.Name switch
+        {
+            "Lewis" => PickOriginalWishes(LewisPreferences, hash),
+            "Linus" => PickOriginalWishes(LinusPreferences, hash),
+            _ => PickResidentWishes(buyer, hash)
+        };
+        Wishes = followUps.Concat(daily).GroupBy(wish => wish.Category).Select(group => group.First()).Take(2).ToArray();
+    }
+
+    private IEnumerable<Wish> PickOriginalWishes((int Category, string[] Items)[] preferences, byte[] hash)
+    {
         int first = BinaryPrimitives.ReadUInt16LittleEndian(hash) % preferences.Length;
         int second = (first + 1 + hash[2] % (preferences.Length - 1)) % preferences.Length;
-        desiredQuantity = 2 + hash[4] % 3;
-        Wishes = followUps.Concat(new[]
-        {
-            PickWish(preferences[first], hash[5], desiredQuantity),
-            PickWish(preferences[second], hash[6], desiredQuantity)
-        }).GroupBy(wish => wish.Category).Select(group => group.First()).Take(2).ToArray();
+        return new[] { PickWish(preferences[first], hash[5], desiredQuantity), PickWish(preferences[second], hash[6], desiredQuantity) };
+    }
+
+    private IEnumerable<Wish> PickResidentWishes(NPC buyer, byte[] hash)
+    {
+        var random = new Random(BinaryPrimitives.ReadInt32LittleEndian(hash));
+        return ResidentPreferences.SelectMany(preference => preference.Items.Where(IsAvailable)
+            .Select(id => (preference.Category, Item: ItemRegistry.Create<Object>(id))))
+            .Select(entry =>
+            {
+                int weight = buyer.getGiftTasteForThisItem(entry.Item) switch
+                {
+                    NPC.gift_taste_love => 8,
+                    NPC.gift_taste_like => 4,
+                    NPC.gift_taste_neutral => 2,
+                    _ => 1
+                };
+                return (Wish: new Wish(entry.Item.QualifiedItemId, entry.Category, desiredQuantity),
+                    Rank: -Math.Log(1 - random.NextDouble()) / weight);
+            })
+            .OrderBy(entry => entry.Rank).Select(entry => entry.Wish);
     }
 
     private static Wish PickWish((int Category, string[] Items) preference, byte roll, int quantity)
     {
-        string[] items = preference.Items.Where(id => ItemRegistry.GetData(id) is not null
-            && (id != CommerceBoard.BouquetId || CommerceBoard.HasCompleted(Game1.getFarm()))
-            && (id != CommerceBoard.PakChoiId || (Game1.season == Season.Spring && CommerceBoard.HasUnlockedPakChoi(Game1.getFarm())))).ToArray();
+        string[] items = preference.Items.Where(IsAvailable).ToArray();
         return new Wish(items[roll % items.Length], preference.Category, quantity);
     }
+
+    private static bool IsAvailable(string id) => ItemRegistry.GetData(id) is not null
+        && (id != CommerceBoard.BouquetId || CommerceBoard.HasCompleted(Game1.getFarm()))
+        && (id != CommerceBoard.PakChoiId || (Game1.season == Season.Spring && CommerceBoard.HasUnlockedPakChoi(Game1.getFarm())));
 
     internal Purchase? ChoosePurchase(Object item, bool allowFallback)
     {
@@ -92,7 +131,7 @@ internal sealed class MarketShopping
 
     internal static bool Matches(string wish, string item) => NormalizeItemId(wish) == NormalizeItemId(item);
 
-    private int GetRemaining(Wish wish) => wish.Quantity - purchases.GetValueOrDefault(wish);
+    internal int GetRemaining(Wish wish) => wish.Quantity - purchases.GetValueOrDefault(wish);
 
     internal void RecordPurchase(Purchase purchase, int quantity)
     {

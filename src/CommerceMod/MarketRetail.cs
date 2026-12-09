@@ -15,21 +15,19 @@ namespace CommerceMod;
 internal sealed class MarketRetail
 {
     private const string OpenKey = "tsxwslk.CommerceMod/StallOpen";
-    private const int FirstArrivalTime = 1000;
-    private const int LastArrivalTime = 2200;
-    private const int MinutesBetweenArrivals = 30;
-    private const int MaxVisitMinutes = 150;
+    private const int MinutesBetweenArrivals = 10;
 
     private static readonly Point[] Steps = { new(0, 1), new(1, 0), new(0, -1), new(-1, 0) };
     private readonly ITranslationHelper translation;
-    private Visit? visit;
+    private readonly Dictionary<NPC, Visit> visits = new();
     private int lastCheckTime = -1;
 
     internal MarketLedger Ledger { get; }
 
     private enum VisitStage { ToShop, ToCounter, ToShopExit, ToFarmExit }
 
-    private sealed record Visit(Farm Farm, NPC Buyer, GameLocation Origin, Vector2 OriginPosition, int OriginFacing,
+    private sealed record Visit(Farm Farm, NPC Buyer, GameLocation Origin, Vector2 OriginPosition, int OriginFacing, int OriginSpeed,
+        float OriginAddedSpeed, bool OriginIgnoredSchedule, int DepartureTime, int ScheduleTime,
         Point Entrance, int Deadline, GameLocation Location, Point Destination, VisitStage Stage,
         PathFindController? Movement, Building? Shop, Offer? Offer, HashSet<Building> AttemptedShops,
         HashSet<Furniture> SkippedCounters, MarketShopping Shopping);
@@ -45,10 +43,12 @@ internal sealed class MarketRetail
         Ledger = new MarketLedger(translation);
         helper.Events.GameLoop.OneSecondUpdateTicked += (_, _) => Update();
         helper.Events.GameLoop.DayStarted += (_, _) => lastCheckTime = -1;
-        helper.Events.GameLoop.DayEnding += (_, _) => FinishVisit();
-        helper.Events.GameLoop.Saving += (_, _) => FinishVisit();
-        helper.Events.GameLoop.ReturnedToTitle += (_, _) => visit = null;
+        helper.Events.GameLoop.DayEnding += (_, _) => FinishAllVisits();
+        helper.Events.GameLoop.Saving += (_, _) => FinishAllVisits();
+        helper.Events.GameLoop.ReturnedToTitle += (_, _) => visits.Clear();
     }
+
+    internal bool UsingFarmApproach => visits.Values.Any(visit => visit.Location == visit.Farm);
 
     internal static bool IsOpen(Furniture table) => table.IsTable() &&
         (table.modData.TryGetValue(OpenKey, out string? value) ? value == "1" : MarketStock.IsMarketFurniture(table));
@@ -77,69 +77,73 @@ internal sealed class MarketRetail
         if (!MarketStock.IsCommerceFarmHost())
             return;
 
-        if (visit is Visit active)
-        {
+        foreach (Visit active in visits.Values.ToArray())
             UpdateVisit(active);
-            return;
-        }
 
-        if (Game1.timeOfDay is < FirstArrivalTime or > LastArrivalTime || lastCheckTime == Game1.timeOfDay
+        if (Game1.timeOfDay is < RetailVillagers.FirstArrival or > RetailVillagers.LastArrival || lastCheckTime == Game1.timeOfDay
             || Game1.eventUp || !Game1.shouldTimePass())
             return;
 
-        lastCheckTime = Game1.timeOfDay;
-        if (!MarketShopping.IsShoppingDay())
+        if (UsingFarmApproach || RestaurantGuests.UsingFarmApproach || !MarketShopping.IsShoppingDay())
             return;
 
+        lastCheckTime = Game1.timeOfDay;
         Farm farm = Game1.getFarm();
         MarketLedger.Day day = Ledger.GetToday(farm);
         int now = Utility.ConvertTimeToMinutes(Game1.timeOfDay);
-        if (MarketShopping.Buyers.All(day.Visitors.Contains)
-            || (day.LastArrivalMinute is int lastArrival && now - lastArrival < MinutesBetweenArrivals))
+        if (day.LastArrivalMinute is int lastArrival && now >= lastArrival && now - lastArrival < MinutesBetweenArrivals)
             return;
 
-        TryStartVisit(farm, now, day.Visitors);
+        TryStartVisit(farm, now, day);
     }
 
-    private void TryStartVisit(Farm farm, int now, IReadOnlyCollection<string> visitors)
+    private void TryStartVisit(Farm farm, int now, MarketLedger.Day day)
     {
-        if (!farm.TryGetMapPropertyAs("BusStopEntry", out Point entrance, false) || !IsWalkable(farm, entrance))
+        if (!farm.TryGetMapPropertyAs("BusStopEntry", out Point entrance, false))
             return;
 
-        foreach (string name in MarketShopping.Buyers)
+        bool entranceOpen = IsWalkable(farm, entrance);
+        var occupied = visits.Values.Select(visit => visit.Shop).OfType<Building>().ToHashSet();
+        bool openStand = HasStockedCounter(farm);
+        if (!openStand && !FarmShop.GetBuildings(farm).Any(building => !building.isMoving && !occupied.Contains(building)
+            && FarmShop.GetInterior(building) is GameLocation shop && FarmShop.IsOpen(shop) && HasStockedCounter(shop)))
+            return;
+
+        var visited = day.Visitors.ToHashSet(StringComparer.Ordinal);
+        foreach (var candidate in Ledger.GetRetailRotation(farm).Where(npc => !visited.Contains(npc.Name))
+            .Select(npc => (Buyer: npc, Deadline: RetailVillagers.GetDeadline(npc, farm, Game1.timeOfDay)))
+            .Where(candidate => candidate.Deadline.HasValue))
         {
-            if (visitors.Contains(name))
+            NPC buyer = candidate.Buyer;
+            GameLocation origin = buyer.currentLocation;
+            if (origin != farm && !entranceOpen)
                 continue;
-
-            NPC? buyer = Game1.getCharacterFromName(name);
-            if (buyer?.currentLocation is not GameLocation origin || origin == farm || buyer.IsInvisible
-                || buyer.isMarried() || buyer.isSleeping.Value || buyer.ignoreScheduleToday || buyer.isMoving()
-                || buyer.controller is not null || buyer.temporaryController is not null
-                || buyer.doingEndOfRouteAnimation.Value || buyer.IsWalkingInSquare || buyer.Schedule is null)
-                continue;
-
-            int nextAppointment = buyer.Schedule.Keys.Where(time => time > Game1.timeOfDay && time < 2600)
-                .Select(Utility.ConvertTimeToMinutes).DefaultIfEmpty(now + MaxVisitMinutes + 10).Min();
-            int deadline = Math.Min(now + MaxVisitMinutes, nextAppointment - 10);
-            if (deadline - now < 60)
-                continue;
-
+            Point start = origin == farm ? buyer.TilePoint : entrance;
             var attempted = new HashSet<Building>();
-            var shopping = new MarketShopping(buyer.Name, Ledger.GetFollowUps(farm, buyer.Name));
-            ShopRoute? shopRoute = FindShopRoute(farm, entrance, attempted, shopping);
-            CounterRoute? stall = shopRoute is null ? FindCounter(farm, entrance, shopping) : null;
+            var shopping = new MarketShopping(buyer, Ledger.GetFollowUps(farm, buyer.Name));
+            // Leave time to reach the counter and come back before the next vanilla departure.
+            int deadline = candidate.Deadline.GetValueOrDefault();
+            int walkingBudget = deadline - now - 20;
+            ShopRoute? shopRoute = FindShopRoute(farm, start, occupied, shopping, walkingBudget);
+            CounterRoute? stall = shopRoute is null && openStand ? FindCounter(farm, start, shopping) : null;
             Stack<Point>? route = shopRoute?.Path ?? stall?.Path;
-            if (route is null)
+            if (route is null || route.Count > walkingBudget)
                 continue;
             if (shopRoute is not null)
                 attempted.Add(shopRoute.Shop);
 
             Vector2 startPosition = buyer.Position;
             int startFacing = buyer.FacingDirection;
+            int speed = buyer.speed;
+            float addedSpeed = buyer.addedSpeed;
+            int scheduleTime = buyer.lastAttemptedSchedule;
+            bool ignoredSchedule = buyer.ignoreScheduleToday;
             buyer.ignoreScheduleToday = true;
-            WarpBuyer(buyer, farm, entrance);
+            if (origin != farm)
+                WarpBuyer(buyer, farm, start);
             Point destination = shopRoute?.Door ?? stall!.Counter;
-            var arrival = new Visit(farm, buyer, origin, startPosition, startFacing, entrance, deadline, farm, destination,
+            var arrival = new Visit(farm, buyer, origin, startPosition, startFacing, speed, addedSpeed,
+                ignoredSchedule, Game1.timeOfDay, scheduleTime, start, deadline, farm, destination,
                 shopRoute is null ? VisitStage.ToCounter : VisitStage.ToShop, null, shopRoute?.Shop, stall?.Offer, attempted, new(), shopping);
             Move(arrival, farm, route, destination, arrival.Stage, stall?.Offer);
             Ledger.RecordArrival(farm, buyer.Name, now, shopping);
@@ -147,12 +151,15 @@ internal sealed class MarketRetail
         }
     }
 
+    private static bool HasStockedCounter(GameLocation location) => location.furniture.Any(table => table.IsTable()
+        && (location is not Farm || IsOpen(table)) && MarketStock.CanSell(table.heldObject.Value));
+
     private void UpdateVisit(Visit active)
     {
         if (active.Buyer.currentLocation != active.Location || active.Movement?.pausedTimer >= 5000
             || Utility.ConvertTimeToMinutes(Game1.timeOfDay) >= active.Deadline)
         {
-            FinishVisit();
+            FinishVisit(active, resumeSchedule: true);
             return;
         }
 
@@ -161,7 +168,7 @@ internal sealed class MarketRetail
 
         if (active.Movement?.pathToEndPoint.Count > 0 || active.Buyer.TilePoint != active.Destination)
         {
-            FinishVisit();
+            FinishVisit(active, resumeSchedule: true);
             return;
         }
 
@@ -184,26 +191,27 @@ internal sealed class MarketRetail
                 else if (FarmShop.GetInsideDoor(active.Location) is Point insideDoor)
                     WalkToExit(active, active.Location, insideDoor, VisitStage.ToShopExit);
                 else
-                    FinishVisit();
+                    FinishVisit(active, resumeSchedule: true);
                 break;
             case VisitStage.ToShopExit:
                 if (active.Shop is not Building shop || !active.Farm.buildings.Contains(shop))
                 {
-                    FinishVisit();
+                    FinishVisit(active, resumeSchedule: true);
                     break;
                 }
+                if (UsingFarmApproach || RestaurantGuests.UsingFarmApproach)
+                    break;
                 Point outsideDoor = FarmShop.GetOutsideDoor(shop);
                 if (!IsWalkable(active.Farm, outsideDoor))
                 {
-                    FinishVisit();
+                    FinishVisit(active, resumeSchedule: true);
                     break;
                 }
                 WarpBuyer(active.Buyer, active.Farm, outsideDoor);
-                visit = active with { Location = active.Farm, Shop = null };
-                ContinueShopping(visit);
+                ContinueShopping(active with { Location = active.Farm, Shop = null });
                 break;
             case VisitStage.ToFarmExit:
-                FinishVisit();
+                FinishVisit(active, resumeSchedule: true);
                 break;
         }
     }
@@ -227,8 +235,11 @@ internal sealed class MarketRetail
 
     private void ContinueShopping(Visit active)
     {
-        if (active.Shopping.HasRemaining && HasTimeToShop(active)
-            && FindShopRoute(active.Farm, active.Buyer.TilePoint, active.AttemptedShops, active.Shopping) is ShopRoute next)
+        int minutesRemaining = active.Deadline - Utility.ConvertTimeToMinutes(Game1.timeOfDay);
+        if (active.Shopping.HasRemaining && minutesRemaining >= 30
+            && FindShopRoute(active.Farm, active.Buyer.TilePoint, active.AttemptedShops.Concat(visits.Values
+                .Where(other => other.Buyer != active.Buyer).Select(other => other.Shop).OfType<Building>()).ToHashSet(),
+                active.Shopping, minutesRemaining - 20) is ShopRoute next)
         {
             active.AttemptedShops.Add(next.Shop);
             Move(active with { Shop = next.Shop }, active.Farm, next.Path, next.Door, VisitStage.ToShop);
@@ -242,7 +253,8 @@ internal sealed class MarketRetail
     private static bool IsShopOpen(Visit active) => active.Shop is Building shop && !shop.isMoving
         && active.Farm.buildings.Contains(shop) && FarmShop.GetInterior(shop) == active.Location && FarmShop.IsOpen(active.Location);
 
-    private static ShopRoute? FindShopRoute(Farm farm, Point start, HashSet<Building> attempted, MarketShopping shopping)
+    private static ShopRoute? FindShopRoute(Farm farm, Point start, HashSet<Building> attempted, MarketShopping shopping,
+        int maxWalk)
     {
         var shops = new List<(Building Building, Point Door, (int FollowUp, int Covered, int Exact, int Match, int Priority, int MissingQuantity) Rank)>();
         foreach (Building building in FarmShop.GetBuildings(farm))
@@ -266,7 +278,7 @@ internal sealed class MarketRetail
         }
         foreach (var ranked in shops.GroupBy(shop => shop.Rank).OrderBy(group => group.Key))
         {
-            if (FindRoute(farm, start, ranked.Select(shop => shop.Door), out Point door) is Stack<Point> route)
+            if (FindRoute(farm, start, ranked.Select(shop => shop.Door), out Point door) is Stack<Point> route && route.Count <= maxWalk)
                 return new ShopRoute(ranked.First(shop => shop.Door == door).Building, door, route);
         }
         return null;
@@ -289,7 +301,7 @@ internal sealed class MarketRetail
         Stack<Point>? route = FindRoute(location, active.Buyer.TilePoint, new[] { exit }, out _);
         if (route is null)
         {
-            FinishVisit();
+            FinishVisit(active, resumeSchedule: true);
             return;
         }
 
@@ -300,9 +312,10 @@ internal sealed class MarketRetail
     {
         int facing = offer is not null ? FaceTable(destination, offer.Table) : 1;
         PathFindController? movement = route.Count > 0 ? CreateMovement(route, active.Buyer, location, facing) : null;
-        visit = active with { Location = location, Destination = destination, Stage = stage, Movement = movement, Offer = offer };
+        visits[active.Buyer] = active with { Location = location, Destination = destination, Stage = stage, Movement = movement, Offer = offer };
         active.Buyer.controller = movement;
         active.Buyer.speed = 4;
+        active.Buyer.addedSpeed = 0;
         if (movement is null)
             active.Buyer.faceDirection(facing);
     }
@@ -366,15 +379,18 @@ internal sealed class MarketRetail
     private void RecordShoppingNote(Visit active, Object item, MarketLedger.ShoppingResult result) =>
         Ledger.RecordShoppingNote(active.Farm, new MarketLedger.ShoppingNote(active.Buyer.Name, item.QualifiedItemId, item.DisplayName, result));
 
-    private void FinishVisit()
+    private void FinishAllVisits()
     {
-        if (visit is not Visit active)
-            return;
+        foreach (Visit active in visits.Values.ToArray())
+            FinishVisit(active, resumeSchedule: false);
+    }
 
-        visit = null;
-        Ledger.RecordDeparture(active.Farm, active.Buyer.Name);
+    private void FinishVisit(Visit active, bool resumeSchedule)
+    {
         NPC buyer = active.Buyer;
-        buyer.ignoreScheduleToday = false;
+        visits.Remove(buyer);
+        Ledger.RecordDeparture(active.Farm, buyer.Name, active.Shopping);
+        buyer.ignoreScheduleToday = active.OriginIgnoredSchedule;
         if (buyer.controller == active.Movement)
             buyer.controller = null;
         if (buyer.currentLocation != active.Location)
@@ -384,6 +400,17 @@ internal sealed class MarketRetail
         Game1.warpCharacter(buyer, active.Origin, active.OriginPosition / Game1.tileSize);
         buyer.Position = active.OriginPosition;
         buyer.faceDirection(active.OriginFacing);
+        buyer.speed = active.OriginSpeed;
+        buyer.addedSpeed = active.OriginAddedSpeed;
+
+        // A time skip may cross the resident's next departure while shopping.
+        if (resumeSchedule && !buyer.ignoreScheduleToday
+            && buyer.Schedule?.Keys.Where(time => time > active.DepartureTime && time <= Game1.timeOfDay)
+            .OrderBy(time => time).FirstOrDefault() is > 0 and int missedDeparture)
+        {
+            buyer.lastAttemptedSchedule = Math.Min(active.ScheduleTime, missedDeparture - 1);
+            buyer.checkSchedule(missedDeparture);
+        }
     }
 
     private static IEnumerable<Offer> GetOffers(GameLocation location, MarketShopping shopping, HashSet<Furniture>? skipped,
