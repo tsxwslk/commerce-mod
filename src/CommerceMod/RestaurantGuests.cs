@@ -21,7 +21,12 @@ internal sealed class RestaurantGuests
     internal const string BarBuyerPrefix = "tsxwslk.CommerceMod_BarGuest";
     private const int ArrivalInterval = 10;
     private const int EveningArrivalInterval = 2 * ArrivalInterval;
-    private const int MealMinutes = 20;
+    private const int MealMinutes = 30;
+    private const int LunchGuestLimit = 12;
+    private const int DinnerGuestLimit = 10;
+    private const int BarGuestLimit = 12;
+    private const int DinnerOutfitOffset = LunchGuestLimit;
+    private const int BarOutfitOffset = LunchGuestLimit + DinnerGuestLimit + 2;
     private const float WalkingSpeed = 320f;
     private const int PlateSize = 32;
     private static readonly Point[] Steps = { new(0, -1), new(1, 0), new(0, 1), new(-1, 0) };
@@ -30,12 +35,11 @@ internal sealed class RestaurantGuests
     private static RestaurantGuests instance = null!;
     private readonly MarketLedger ledger;
     private readonly List<Guest> guests = new();
-    private readonly Farmer?[] models = new Farmer?[Outfits.Length];
     private readonly MealService[] services =
     {
-        new(12 * 60, 15 * 60, LunchBuyerPrefix, 0),
-        new(18 * 60, 21 * 60, DinnerBuyerPrefix, Outfits.Length / 2, DepartureInterval: EveningArrivalInterval),
-        new(18 * 60 + ArrivalInterval, 22 * 60, BarBuyerPrefix, 2, AtBar: true, DepartureInterval: EveningArrivalInterval)
+        new(12 * 60, 15 * 60, LunchBuyerPrefix, 0, LunchGuestLimit),
+        new(18 * 60, 21 * 60, DinnerBuyerPrefix, DinnerOutfitOffset, DinnerGuestLimit, DepartureInterval: EveningArrivalInterval),
+        new(18 * 60 + ArrivalInterval, 22 * 60, BarBuyerPrefix, BarOutfitOffset, BarGuestLimit, AtBar: true, DepartureInterval: EveningArrivalInterval)
     };
     private int lastObservedMinute = -1;
 
@@ -44,7 +48,7 @@ internal sealed class RestaurantGuests
     private sealed record Outfit(bool Male, int Hair, Color HairColor, int Skin, string Shirt, string Pants, Color PantsColor,
         int Hat = -1, int Accessory = -1, string Shoes = "2");
 
-    // Alternating the four male and four female outfits from the approved preview.
+    // The first eight outfits came from the approved preview. Later entries expand the same style with distinct vanilla clothing combinations.
     private static readonly Outfit[] Outfits =
     {
         new(true, 6, new(115, 63, 35), 2, "1002", "0", new(58, 80, 114), 1),
@@ -54,13 +58,41 @@ internal sealed class RestaurantGuests
         new(true, 11, new(78, 48, 34), 4, "1032", "0", new(45, 56, 68), 0),
         new(false, 36, new(112, 57, 39), 4, "1044", "4", new(107, 67, 51)),
         new(true, 1, new(168, 102, 48), 0, "1016", "0", new(64, 95, 66), Shoes: "5"),
-        new(false, 39, new(174, 121, 54), 0, "1039", "2", new(46, 76, 85), 5)
+        new(false, 39, new(174, 121, 54), 0, "1039", "2", new(46, 76, 85), 5),
+        new(true, 22, new(80, 48, 34), 3, "1008", "0", new(88, 73, 57), Shoes: "4"),
+        new(false, 6, new(138, 83, 54), 3, "1020", "4", new(125, 74, 63), Accessory: 6),
+        new(true, 24, new(55, 42, 37), 5, "1024", "0", new(63, 75, 86), 5, Shoes: "3"),
+        new(false, 9, new(174, 109, 55), 5, "1032", "2", new(109, 72, 111), Shoes: "5"),
+        new(true, 36, new(123, 67, 42), 4, "1044", "0", new(112, 73, 48), Accessory: 6, Shoes: "4"),
+        new(false, 11, new(79, 48, 35), 4, "1016", "4", new(61, 88, 103), 1, Shoes: "3"),
+        new(true, 39, new(171, 112, 58), 1, "1039", "0", new(70, 91, 64), 0, Shoes: "5"),
+        new(false, 1, new(118, 68, 44), 1, "1002", "2", new(117, 65, 72), Accessory: 6, Shoes: "4"),
+        new(true, 22, new(146, 81, 52), 6, "1032", "0", new(73, 72, 94), Shoes: "3"),
+        new(false, 24, new(60, 43, 38), 6, "1008", "4", new(74, 97, 72), 5, Shoes: "5"),
+        new(true, 6, new(68, 49, 40), 0, "1024", "0", new(116, 75, 57), 1, Accessory: 6),
+        new(false, 36, new(147, 86, 52), 0, "1020", "2", new(66, 81, 117), Shoes: "3"),
+        new(true, 11, new(173, 116, 65), 2, "1008", "0", new(54, 89, 78), 5, Shoes: "5"),
+        new(false, 39, new(79, 52, 42), 2, "1044", "4", new(132, 91, 54), Accessory: 6, Shoes: "4"),
+        new(true, 1, new(102, 64, 43), 7, "1039", "0", new(90, 78, 58), Shoes: "3"),
+        new(false, 22, new(166, 103, 62), 7, "1016", "2", new(76, 94, 107), 0, Shoes: "5"),
+        new(true, 24, new(137, 76, 49), 3, "1002", "0", new(83, 65, 94), 5, Shoes: "4"),
+        new(false, 6, new(91, 57, 43), 3, "1024", "4", new(93, 111, 86), Shoes: "3"),
+        new(true, 36, new(188, 131, 72), 5, "1020", "0", new(119, 77, 54), Shoes: "5"),
+        new(false, 11, new(134, 75, 46), 5, "1039", "2", new(93, 69, 113), 1, Accessory: 6),
+        new(true, 39, new(88, 55, 43), 1, "1044", "0", new(58, 83, 105), 0),
+        new(false, 1, new(180, 121, 66), 1, "1032", "4", new(119, 79, 66), Shoes: "4"),
+        new(true, 9, new(117, 70, 50), 6, "1016", "0", new(68, 92, 78), 1, Shoes: "3"),
+        new(false, 24, new(108, 65, 46), 6, "1002", "2", new(58, 84, 115), 5, Shoes: "5"),
+        new(true, 22, new(181, 124, 73), 4, "1024", "0", new(123, 81, 60), Shoes: "4"),
+        new(false, 39, new(63, 45, 39), 4, "1032", "4", new(95, 77, 119), Accessory: 6, Shoes: "3"),
+        new(true, 24, new(76, 53, 44), 2, "1008", "0", new(102, 78, 58), Accessory: 6, Shoes: "5"),
+        new(false, 9, new(183, 125, 67), 2, "1044", "2", new(66, 93, 108), 0, Shoes: "4")
     };
 
     private sealed record Seat(Furniture Chair, Furniture Table, Point Tile, int Facing, Vector2 Plate);
     private sealed record Entrance(GameLocation Bus, Point BusStart, Point BusDoor, Farm Farm, Point FarmDoor);
 
-    private sealed record MealService(int FirstDeparture, int LastDeparture, string BuyerPrefix, int OutfitOffset,
+    private sealed record MealService(int FirstDeparture, int LastDeparture, string BuyerPrefix, int OutfitOffset, int GuestLimit,
         bool AtBar = false, int DepartureInterval = ArrivalInterval)
     {
         internal int Dispatched;
@@ -118,13 +150,7 @@ internal sealed class RestaurantGuests
         helper.Events.GameLoop.UpdateTicked += (_, _) =>
             Update((float)Game1.currentGameTime.ElapsedGameTime.TotalSeconds, retail.UsingFarmApproach);
         helper.Events.GameLoop.DayStarted += (_, _) => Reset();
-        helper.Events.GameLoop.ReturnedToTitle += (_, _) =>
-        {
-            Reset();
-            foreach (Farmer? model in models)
-                model?.unload();
-            Array.Clear(models, 0, models.Length);
-        };
+        helper.Events.GameLoop.ReturnedToTitle += (_, _) => Reset();
         var harmony = new Harmony(modId);
         harmony.Patch(AccessTools.DeclaredMethod(typeof(GameLocation), "drawCharacters"),
             postfix: new HarmonyMethod(typeof(RestaurantGuests), nameof(DrawGuests)));
@@ -137,6 +163,8 @@ internal sealed class RestaurantGuests
 
     private void Reset()
     {
+        foreach (Guest guest in guests)
+            guest.Model.unload();
         guests.Clear();
         foreach (MealService service in services)
         {
@@ -167,7 +195,7 @@ internal sealed class RestaurantGuests
         {
             if (now < service.FirstDeparture || now > service.LastDeparture || now == service.LastAttempt
                 || (now - service.FirstDeparture) % service.DepartureInterval >= ArrivalInterval
-                || now - service.LastDispatch < service.DepartureInterval || service.Dispatched >= Outfits.Length)
+                || now - service.LastDispatch < service.DepartureInterval || service.Dispatched >= service.GuestLimit)
                 continue;
 
             // Keep the shared approach clear, even if the previous guest is still walking in the next slot.
@@ -189,7 +217,10 @@ internal sealed class RestaurantGuests
             if (Advance(guests[i], now, elapsed, retailOnApproach))
                 i++;
             else
+            {
+                guests[i].Model.unload();
                 guests.RemoveAt(i);
+            }
         }
     }
 
@@ -230,8 +261,8 @@ internal sealed class RestaurantGuests
                 || MarketRetail.FindRoute(farm, farmDoor, new[] { FarmShop.GetOutsideDoor(building) }, out _) is null)
                 continue;
 
-            Farmer model = models[index] ??= CreateModel(Outfits[index]);
-            guests.Add(new Guest(index, service.BuyerPrefix + (index + 1), model, entrance, building, room)
+            Farmer model = CreateModel(Outfits[index]);
+            guests.Add(new Guest(index, service.BuyerPrefix + (service.Dispatched + 1), model, entrance, building, room)
             {
                 Stage = Stage.FromBus, Path = path, Destination = busDoor
             });
