@@ -15,6 +15,11 @@ internal static class RetailVillagers
     private const int ReturnBuffer = 10;
     private const int MinimumVisit = 30;
     private const int MaximumVisit = 120;
+    private static readonly HashSet<string> ResidentsWithoutWalkingSprites = new(StringComparer.Ordinal)
+    {
+        "Gunther",
+        "Mr. Qi"
+    };
     private static readonly Lazy<string[]> VanillaResidents = new(ReadResidents);
 
     internal static IEnumerable<NPC> Residents()
@@ -30,7 +35,7 @@ internal static class RetailVillagers
     {
         using var content = new ContentManager(Game1.content.ServiceProvider, Game1.content.RootDirectory);
         return content.Load<Dictionary<string, CharacterData>>("Data/Characters")
-            .Where(entry => entry.Value.Home is { Count: > 0 })
+            .Where(entry => entry.Value.Home is { Count: > 0 } && !ResidentsWithoutWalkingSprites.Contains(entry.Key))
             .Select(entry => entry.Key).OrderBy(name => name, StringComparer.Ordinal).ToArray();
     }
 

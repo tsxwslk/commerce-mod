@@ -199,8 +199,6 @@ internal sealed class MarketRetail
                     FinishVisit(active, resumeSchedule: true);
                     break;
                 }
-                if (UsingFarmApproach || RestaurantGuests.UsingFarmApproach)
-                    break;
                 Point outsideDoor = FarmShop.GetOutsideDoor(shop);
                 if (!IsWalkable(active.Farm, outsideDoor))
                 {
@@ -223,9 +221,10 @@ internal sealed class MarketRetail
             && active.Destination == FarmShop.GetOutsideDoor(building)
             && FarmShop.GetInsideDoor(shop) is Point insideDoor && IsWalkable(shop, insideDoor))
         {
-            if (FindCounter(shop, insideDoor, active.Shopping) is CounterRoute counter)
+            if (FindShopEntryCounter(shop, insideDoor, active.Shopping) is CounterRoute counter)
             {
                 WarpBuyer(active.Buyer, shop, insideDoor);
+                active.Buyer.faceDirection(0);
                 Move(active, shop, counter.Path, counter.Counter, VisitStage.ToCounter, counter.Offer);
                 return;
             }
@@ -444,6 +443,20 @@ internal sealed class MarketRetail
                 return new CounterRoute(counters[counter], counter, route);
         }
         return null;
+    }
+
+    private static CounterRoute? FindShopEntryCounter(GameLocation shop, Point insideDoor, MarketShopping shopping)
+    {
+        Point firstStep = insideDoor + new Point(0, -1);
+        if (!IsWalkable(shop, firstStep))
+            return null;
+
+        CounterRoute? counter = FindCounter(shop, firstStep, shopping);
+        if (counter is null)
+            return null;
+
+        counter.Path.Push(firstStep);
+        return counter;
     }
 
     private static IEnumerable<Point> CounterTiles(Furniture table)
