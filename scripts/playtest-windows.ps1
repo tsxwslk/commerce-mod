@@ -1,5 +1,8 @@
 param(
-    [string]$GamePath = $env:STARDEW_GAME_PATH
+    [string]$GamePath = $env:STARDEW_GAME_PATH,
+    [string[]]$ExtraMods = @(),
+    [switch]$SkipEasyValley,
+    [switch]$PrepareOnly
 )
 
 $ErrorActionPreference = 'Stop'
@@ -50,33 +53,16 @@ try {
     $mapProject = Join-Path $repo 'src\CommerceMod.ContentPack'
     $hookProject = Join-Path $PSScriptRoot 'WindowsPlaytest\WindowsPlaytest.csproj'
 
+    . (Join-Path $PSScriptRoot 'PlaytestMods.ps1')
+    $gameMods = Join-Path $GamePath 'Mods'
+    $plan = @(Resolve-PlaytestMods -ModsPath $gameMods -ExtraMods $ExtraMods -SkipEasyValley:$SkipEasyValley)
+
     & dotnet build (Join-Path $modProject 'CommerceMod.csproj') "-p:GamePath=$GamePath"
     if ($LASTEXITCODE -ne 0) { throw 'CommerceMod build failed.' }
     & dotnet build $hookProject "-p:GamePath=$GamePath"
     if ($LASTEXITCODE -ne 0) { throw 'Windows playtest isolation build failed.' }
 
-    $gameMods = Join-Path $GamePath 'Mods'
-    $dependencyIds = @{'SMAPI.ConsoleCommands' = 'ConsoleCommands'; 'Pathoschild.ContentPatcher' = 'ContentPatcher'}
-    $dependencies = @{}
-    foreach ($file in Get-ChildItem -LiteralPath $gameMods -Filter 'manifest.json' -File -Recurse) {
-        try {
-            $manifest = Get-Content -LiteralPath $file.FullName -Raw -Encoding UTF8 | ConvertFrom-Json
-            if (-not $manifest.UniqueID -or -not $dependencyIds.ContainsKey($manifest.UniqueID)) { continue }
-            $version = [version]($manifest.Version -split '-', 2)[0]
-        } catch {
-            continue
-        }
-        if (-not $dependencies.ContainsKey($manifest.UniqueID) -or $version -gt $dependencies[$manifest.UniqueID].Version) {
-            $dependencies[$manifest.UniqueID] = @{Directory = $file.DirectoryName; Version = $version}
-        }
-    }
-    foreach ($id in $dependencyIds.Keys) {
-        if (-not $dependencies.ContainsKey($id)) { throw "Required mod $id was not found in $gameMods." }
-        $destination = Join-Path $mods $dependencyIds[$id]
-        $null = New-Item -ItemType Directory -Path $destination -Force
-        Get-ChildItem -LiteralPath $dependencies[$id].Directory | Where-Object Name -ne 'config.json' |
-            Copy-Item -Destination $destination -Recurse -Force
-    }
+    Sync-PlaytestMods -Plan $plan -ModsPath $mods -StatePath (Join-Path $playtest 'extra-mods.json')
 
     $code = Join-Path $mods 'CommerceMod'
     $maps = Join-Path $mods 'CommerceModMaps'
@@ -91,6 +77,10 @@ try {
     Write-Host "Playtest mods:  $mods"
     Write-Host "Playtest saves: $(Join-Path $gameData 'Saves')"
     Write-Host "SMAPI log:      $(Join-Path $gameData 'ErrorLogs\SMAPI-latest.txt')"
+    if ($PrepareOnly) {
+        Write-Host 'Playtest files prepared; the game was not launched.'
+        return
+    }
 
     $launch = New-Object System.Diagnostics.ProcessStartInfo
     $launch.FileName = $launcher

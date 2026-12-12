@@ -18,6 +18,11 @@ internal sealed class CommerceBoard
     internal const string QuailEggId = "(O)tsxwslk.CommerceMod_QuailEgg";
     private const string SeaBassId = "(O)tsxwslk.CommerceMod_SeaBass";
     private const string SeafoodRecipe = "tsxwslk.CommerceMod_SeaBassSeaweedSoup";
+    internal const string MeatTastingRecipe = "tsxwslk.CommerceMod_MeatTastingPlatter";
+    private const string MeatTastingPlatterId = "(O)tsxwslk.CommerceMod_MeatTastingPlatter";
+    internal const string ChickenMeatId = "(O)tsxwslk.CommerceMod_ChickenMeat";
+    internal const string BeefId = "(O)tsxwslk.CommerceMod_Beef";
+    internal const string PorkId = "(O)tsxwslk.CommerceMod_Pork";
     private const string Accepted = "accepted";
     private const string Completed = "completed";
     private const string Expired = "expired";
@@ -48,7 +53,7 @@ internal sealed class CommerceBoard
     private sealed record Commission(string TextKey, string SaveKey, string QuestId,
         Material[] Materials, Func<bool> RewardAvailable, Action? GrantReward = null,
         int GoldReward = 0, string? PortraitAsset = null, bool Weekly = false, Func<Farm, bool>? Prerequisite = null,
-        bool DeliverAtSaloon = false, Season? AvailableSeason = null, string? RecipeId = null)
+        bool DeliverAtSaloon = false, Season? AvailableSeason = null, string? RecipeId = null, Action? OnAccept = null)
     {
         internal string LastDeliveryKey => SaveKey + "LastDeliveredDay";
         internal string DueDayKey => SaveKey + "DueDay";
@@ -94,6 +99,21 @@ internal sealed class CommerceBoard
         () => ItemRegistry.GetData("(O)" + SeafoodRecipe) is not null && CraftingRecipe.cookingRecipes.ContainsKey(SeafoodRecipe),
         () => Game1.player.cookingRecipes.TryAdd(SeafoodRecipe, 0), DeliverAtSaloon: true);
 
+    private static readonly Commission MeatTasting = new("meat-tasting", "tsxwslk.CommerceMod/MeatTasting",
+        "tsxwslk.CommerceMod_MeatTasting", new Material[] { new(MeatTastingPlatterId, 1) },
+        () => ItemRegistry.GetData("(O)" + MeatTastingRecipe) is not null && CraftingRecipe.cookingRecipes.ContainsKey(MeatTastingRecipe),
+        GrantReward: () =>
+        {
+            Game1.getFarm().modData[MeatSupplyKey] = "1";
+            Game1.player.cookingRecipes.Remove(MeatTastingRecipe);
+            Game1.player.cookingRecipes.TryAdd("tsxwslk.CommerceMod_ChickenRoast", 0);
+            Game1.player.cookingRecipes.TryAdd("tsxwslk.CommerceMod_BeefStew", 0);
+            Game1.player.cookingRecipes.TryAdd("tsxwslk.CommerceMod_PorkChop", 0);
+        }, DeliverAtSaloon: true, RecipeId: MeatTastingRecipe,
+        OnAccept: () => Game1.player.cookingRecipes.TryAdd(MeatTastingRecipe, 0),
+        Prerequisite: farm => FarmRestaurant.GetBuildings(farm).Any(building => !FarmRestaurant.IsBar(building)
+            && FarmRestaurant.GetRoom(building) is not null) && MarketLedger.HasStableDiningTraffic(farm));
+
     private static readonly Commission[] ArknightsCommissions =
     {
         new("texas", "tsxwslk.CommerceMod/TexasCommission", "tsxwslk.CommerceMod_TexasCommission",
@@ -104,7 +124,9 @@ internal sealed class CommerceBoard
             GoldReward: 650, PortraitAsset: "Mods/tsxwslk.CommerceMod/ExusiaiPortrait", Weekly: true)
     };
     private static readonly Commission[] Commissions = new[] { Bouquet, Pierre, Marnie }.Concat(SeasonalTastings)
-        .Append(SeafoodTasting).Concat(ArknightsCommissions).ToArray();
+        .Append(SeafoodTasting).Append(MeatTasting).Concat(ArknightsCommissions).ToArray();
+
+    private const string MeatSupplyKey = "tsxwslk.CommerceMod/MeatSupplyUnlocked";
 
     private readonly ITranslationHelper translation;
     private readonly IGameContentHelper content;
@@ -126,10 +148,17 @@ internal sealed class CommerceBoard
             && HasUnlockedPakChoi(Game1.getFarm()));
         GameStateQuery.Register("tsxwslk.CommerceMod_QuailUnlocked", (_, _) => Context.IsWorldReady
             && Game1.GetFarmTypeID() == ModEntry.CommerceFarmId && GetState(Game1.getFarm(), Marnie) == Completed);
+        GameStateQuery.Register("tsxwslk.CommerceMod_MeatTrialAvailable", (_, _) => Context.IsWorldReady
+            && Game1.GetFarmTypeID() == ModEntry.CommerceFarmId
+            && GetState(Game1.getFarm(), MeatTasting) == Accepted);
+        GameStateQuery.Register("tsxwslk.CommerceMod_MeatSupplyUnlocked", (_, _) => Context.IsWorldReady
+            && Game1.GetFarmTypeID() == ModEntry.CommerceFarmId
+            && HasMeatSupply(Game1.getFarm()));
     }
 
     internal static bool HasCompleted(Farm farm) => GetState(farm, Bouquet) == Completed;
     internal static bool HasUnlockedPakChoi(Farm farm) => GetState(farm, Pierre) == Completed;
+    internal static bool HasMeatSupply(Farm farm) => farm.modData.ContainsKey(MeatSupplyKey);
     internal static bool HasCompletedSeasonalTasting(Farm farm) =>
         SeasonalTastings.Any(commission => GetState(farm, commission) == Completed);
 
@@ -167,9 +196,13 @@ internal sealed class CommerceBoard
                 if (!TryDeliver(tasting, _ => Game1.exitActiveMenu()))
                     return;
 
-                Game1.activeClickableMenu = new CommerceServicesMenu(Text(tasting, "title"),
-                    translation.Get("services.back"), () => Game1.exitActiveMenu(),
-                    Array.Empty<CommerceServicesMenu.Option>(), Text(tasting, "completed", Details(tasting)));
+                Game1.exitActiveMenu();
+                // This menu can replace the question dialogue opened by the fridge action.
+                // Clear the dialogue/time pause state as well as the farmer input lock.
+                Game1.dialogueUp = false;
+                Game1.pauseTime = 0f;
+                Game1.player.forceCanMove();
+                Game1.showGlobalMessage(Text(tasting, "completed", Details(tasting)));
             }));
     }
 
@@ -254,6 +287,12 @@ internal sealed class CommerceBoard
                 : !GusOrder.HasInvitation() && offer is null ? translation.Get("gus-order.locked").ToString() : null;
             if (gusStatus is not null)
                 description = description is null ? gusStatus : description + "^" + gusStatus;
+
+            if (GetState(farm, MeatTasting) is null && !CanAccept(farm, MeatTasting))
+            {
+                string meatStatus = translation.Get("commission.meat-tasting.locked");
+                description = description is null ? meatStatus : description + "^" + meatStatus;
+            }
         }
 
         Game1.activeClickableMenu = new CommerceServicesMenu(translation.Get("services.commerce-board"),
@@ -368,6 +407,7 @@ internal sealed class CommerceBoard
                     farm.modData[commission.SaveKey] = Accepted;
                     if (commission.Weekly || commission.AvailableSeason is not null)
                         RecordDueDay(farm, commission);
+                    commission.OnAccept?.Invoke();
                     SyncJournal(farm, commission);
                     OpenCommission(commission, Tab.Active, openPage);
                 }
@@ -442,6 +482,9 @@ internal sealed class CommerceBoard
         Farm farm = Game1.getFarm();
         foreach (Commission commission in Commissions)
         {
+            // Ensure older saves with an accepted tasting can cook its trial dish after updating.
+            if (ReferenceEquals(commission, MeatTasting) && GetState(farm, commission) == Accepted)
+                Game1.player.cookingRecipes.TryAdd(MeatTastingRecipe, 0);
             // The old one-time orders saved completion without a delivery date.
             if (commission.Weekly && GetState(farm, commission) == Completed && GetLastDelivery(farm, commission) is null)
                 RecordLastDelivery(farm, commission);

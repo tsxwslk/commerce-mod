@@ -102,7 +102,11 @@
         "tsxwslk.CommerceMod_RoastedSummerVegetables": "256 1 260 1 247 1/1 10/tsxwslk.CommerceMod_RoastedSummerVegetables/",
         "tsxwslk.CommerceMod_RoastedFallVegetables": "272 1 280 1 247 1/1 10/tsxwslk.CommerceMod_RoastedFallVegetables/",
         "tsxwslk.CommerceMod_RoastedWinterVegetables": "412 1 416 1 247 1/1 10/tsxwslk.CommerceMod_RoastedWinterVegetables/",
-        "tsxwslk.CommerceMod_SeaBassSeaweedSoup": "tsxwslk.CommerceMod_SeaBass 1 152 1/1 10/tsxwslk.CommerceMod_SeaBassSeaweedSoup/"
+        "tsxwslk.CommerceMod_SeaBassSeaweedSoup": "tsxwslk.CommerceMod_SeaBass 1 152 1/1 10/tsxwslk.CommerceMod_SeaBassSeaweedSoup/",
+        "tsxwslk.CommerceMod_MeatTastingPlatter": "tsxwslk.CommerceMod_MeatTrialPack 1 176 1 184 1/1 10/tsxwslk.CommerceMod_MeatTastingPlatter/",
+        "tsxwslk.CommerceMod_ChickenRoast": "tsxwslk.CommerceMod_ChickenMeat 1 247 1/1 10/tsxwslk.CommerceMod_ChickenRoast/",
+        "tsxwslk.CommerceMod_BeefStew": "tsxwslk.CommerceMod_Beef 1 192 1/1 10/tsxwslk.CommerceMod_BeefStew/",
+        "tsxwslk.CommerceMod_PorkChop": "tsxwslk.CommerceMod_Pork 1 247 1/1 10/tsxwslk.CommerceMod_PorkChop/"
       }
     },
     {
@@ -436,6 +440,49 @@
     },
     {
       "Action": "EditData",
+      "Target": "Data/Shops",
+      "TargetField": ["AnimalShop", "Items"],
+      "Entries": {
+        "tsxwslk.CommerceMod_MeatTrialPack": {
+          "Id": "tsxwslk.CommerceMod_MeatTrialPack",
+          "ItemId": "(O)tsxwslk.CommerceMod_MeatTrialPack",
+          "Condition": "tsxwslk.CommerceMod_MeatTrialAvailable",
+          "Price": 1200,
+          "IgnoreShopPriceModifiers": true,
+          "AvailableStock": 3,
+          "ApplyProfitMargins": true
+        },
+        "tsxwslk.CommerceMod_ChickenMeat": {
+          "Id": "tsxwslk.CommerceMod_ChickenMeat",
+          "ItemId": "(O)tsxwslk.CommerceMod_ChickenMeat",
+          "Condition": "tsxwslk.CommerceMod_MeatSupplyUnlocked",
+          "Price": 220,
+          "AvailableStock": 20,
+          "IgnoreShopPriceModifiers": true,
+          "ApplyProfitMargins": true
+        },
+        "tsxwslk.CommerceMod_Beef": {
+          "Id": "tsxwslk.CommerceMod_Beef",
+          "ItemId": "(O)tsxwslk.CommerceMod_Beef",
+          "Condition": "tsxwslk.CommerceMod_MeatSupplyUnlocked",
+          "Price": 360,
+          "AvailableStock": 15,
+          "IgnoreShopPriceModifiers": true,
+          "ApplyProfitMargins": true
+        },
+        "tsxwslk.CommerceMod_Pork": {
+          "Id": "tsxwslk.CommerceMod_Pork",
+          "ItemId": "(O)tsxwslk.CommerceMod_Pork",
+          "Condition": "tsxwslk.CommerceMod_MeatSupplyUnlocked",
+          "Price": 280,
+          "AvailableStock": 15,
+          "IgnoreShopPriceModifiers": true,
+          "ApplyProfitMargins": true
+        }
+      }
+    },
+    {
+      "Action": "EditData",
       "Target": "Data/Objects",
       "Entries": {
         "tsxwslk.CommerceMod_SeaBass": {
@@ -459,6 +506,94 @@
           "Edibility": 44,
           "Texture": "Mods/tsxwslk.CommerceMod/SeaBassSeaweedSoup",
           "SpriteIndex": 0
+        },
+        "tsxwslk.CommerceMod_MeatTrialPack": {
+          "Name": "Meat Tasting Supply Pack",
+          "DisplayName": "{{i18n:meat-trial-pack-name}}",
+          "Description": "{{i18n:meat-trial-pack-description}}",
+          "Type": "Basic",
+          "Category": -14,
+          "Price": 1200,
+          "Edibility": -300,
+          "Texture": "Maps/springobjects",
+          "SpriteIndex": 166
+        },
+        "tsxwslk.CommerceMod_ChickenMeat": {
+          "Name": "Chicken Meat",
+          "DisplayName": "{{i18n:chicken-meat-name}}",
+          "Description": "{{i18n:chicken-meat-description}}",
+          "Type": "Basic",
+          "Category": -14,
+          "Price": 220,
+          "Edibility": 8,
+          "Texture": "Maps/springobjects",
+          "SpriteIndex": 684
+        },
+        "tsxwslk.CommerceMod_Beef": {
+          "Name": "Beef",
+          "DisplayName": "{{i18n:beef-name}}",
+          "Description": "{{i18n:beef-description}}",
+          "Type": "Basic",
+          "Category": -14,
+          "Price": 360,
+          "Edibility": 8,
+          "Texture": "Maps/springobjects",
+          "SpriteIndex": 684
+        },
+        "tsxwslk.CommerceMod_Pork": {
+          "Name": "Pork",
+          "DisplayName": "{{i18n:pork-name}}",
+          "Description": "{{i18n:pork-description}}",
+          "Type": "Basic",
+          "Category": -14,
+          "Price": 280,
+          "Edibility": 8,
+          "Texture": "Maps/springobjects",
+          "SpriteIndex": 684
+        },
+        "tsxwslk.CommerceMod_MeatTastingPlatter": {
+          "Name": "Meat Tasting Platter",
+          "DisplayName": "{{i18n:meat-tasting-platter-name}}",
+          "Description": "{{i18n:meat-tasting-platter-description}}",
+          "Type": "Cooking",
+          "Category": -7,
+          "Price": 520,
+          "Edibility": 52,
+          "Texture": "Maps/springobjects",
+          "SpriteIndex": 213
+        },
+        "tsxwslk.CommerceMod_ChickenRoast": {
+          "Name": "Roast Chicken",
+          "DisplayName": "{{i18n:roast-chicken-name}}",
+          "Description": "{{i18n:roast-chicken-description}}",
+          "Type": "Cooking",
+          "Category": -7,
+          "Price": 460,
+          "Edibility": 52,
+          "Texture": "Maps/springobjects",
+          "SpriteIndex": 212
+        },
+        "tsxwslk.CommerceMod_BeefStew": {
+          "Name": "Beef Stew",
+          "DisplayName": "{{i18n:beef-stew-name}}",
+          "Description": "{{i18n:beef-stew-description}}",
+          "Type": "Cooking",
+          "Category": -7,
+          "Price": 620,
+          "Edibility": 60,
+          "Texture": "Maps/springobjects",
+          "SpriteIndex": 214
+        },
+        "tsxwslk.CommerceMod_PorkChop": {
+          "Name": "Pork Chop",
+          "DisplayName": "{{i18n:pork-chop-name}}",
+          "Description": "{{i18n:pork-chop-description}}",
+          "Type": "Cooking",
+          "Category": -7,
+          "Price": 540,
+          "Edibility": 56,
+          "Texture": "Maps/springobjects",
+          "SpriteIndex": 202
         },
         "tsxwslk.CommerceMod_Purslane": {
           "Name": "Purslane",

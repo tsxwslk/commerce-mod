@@ -8,10 +8,11 @@ internal sealed class MapControlsConfig
 {
     public int FarmOverviewBindingVersion { get; set; }
     public int ZoomBindingVersion { get; set; }
+    public int CommerceServicesBindingVersion { get; set; }
     public KeybindList ZoomIn { get; set; } = new(SButton.OemPeriod);
     public KeybindList ZoomOut { get; set; } = new(SButton.OemComma);
     public KeybindList FarmOverview { get; set; } = new(SButton.V);
-    public KeybindList CommerceServices { get; set; } = new(SButton.Q);
+    public KeybindList CommerceServices { get; set; } = new(SButton.F8);
     public bool IncludeCornucopiaInContracts { get; set; }
 
     internal void RegisterMenu(IModHelper helper, IManifest manifest)
@@ -34,6 +35,7 @@ internal sealed class MapControlsConfig
         MapControlsConfig config = helper.ReadConfig<MapControlsConfig>();
         bool migrateOverview = config.FarmOverviewBindingVersion == 0;
         bool migrateZoom = config.ZoomBindingVersion == 0;
+        bool migrateCommerceServices = config.CommerceServicesBindingVersion == 0;
 
         if (migrateOverview)
         {
@@ -53,7 +55,15 @@ internal sealed class MapControlsConfig
             config.ZoomBindingVersion = 1;
         }
 
-        if (migrateOverview || migrateZoom)
+        if (migrateCommerceServices)
+        {
+            if (config.CommerceServices.ToString() == nameof(SButton.Q))
+                config.CommerceServices = new KeybindList(SButton.F8);
+
+            config.CommerceServicesBindingVersion = 1;
+        }
+
+        if (migrateOverview || migrateZoom || migrateCommerceServices)
             helper.WriteConfig(config);
 
         return config;

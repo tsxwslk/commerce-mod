@@ -109,12 +109,8 @@ internal sealed class CommerceServices
     {
         var options = new List<CommerceServicesMenu.Option>
         {
-            Option("calendar", () => Game1.activeClickableMenu = new Billboard()),
             Option("boards", OpenBoards),
-            Option("shops", OpenShops),
-            Option("villagers", () => OpenVillagers(0)),
-            Option("walnuts", ShowWalnutHint),
-            Option("enchant", OpenEnchantments)
+            Option("shops", OpenShops)
         };
         if (Game1.GetFarmTypeID() == ModEntry.CommerceFarmId)
             options.Add(Option("market-retail", OpenMarket));

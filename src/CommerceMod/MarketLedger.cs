@@ -15,6 +15,8 @@ internal sealed class MarketLedger
 {
     private const string LedgerKey = "tsxwslk.CommerceMod/MarketLedger";
     private const string LegacySaleKey = "tsxwslk.CommerceMod/LastMarketSale";
+    private const string DiningCoversKey = "tsxwslk.CommerceMod/DiningCovers";
+    private const int StableDiningCovers = 10;
     private readonly ITranslationHelper translation;
 
     internal sealed record Sale(int Year, int Season, int Day, string Buyer, string ItemId, string ItemName, int Quality, long Price,
@@ -180,6 +182,21 @@ internal sealed class MarketLedger
 
     internal void RecordDiningSale(Farm farm, Sale sale) => RecordSale(farm, sale, dining: true);
 
+    internal static bool HasStableDiningTraffic(Farm farm)
+    {
+        if (!int.TryParse(farm.modData.GetValueOrDefault(DiningCoversKey), out int covers))
+        {
+            HashSet<Guid> restaurants = FarmRestaurant.GetBuildings(farm)
+                .Where(building => !FarmRestaurant.IsBar(building))
+                .Select(building => building.id.Value).ToHashSet();
+            covers = Read(farm).Days.SelectMany(day => day.Sales)
+                .Count(sale => sale.BuildingId is Guid buildingId && restaurants.Contains(buildingId));
+            farm.modData[DiningCoversKey] = covers.ToString();
+        }
+
+        return covers >= StableDiningCovers;
+    }
+
     internal void RecordSale(Farm farm, Sale sale, bool dining = false)
     {
         Ledger ledger = Read(farm);
@@ -188,6 +205,12 @@ internal sealed class MarketLedger
             day.Visitors.Add(sale.Buyer);
         day.Sales.Add(sale);
         Write(farm, ledger with { LastSale = sale }, day);
+        bool restaurantSale = dining && sale.BuildingId is Guid buildingId
+            && FarmRestaurant.GetBuildings(farm).Any(building => building.id.Value == buildingId && !FarmRestaurant.IsBar(building));
+        if (restaurantSale && int.TryParse(farm.modData.GetValueOrDefault(DiningCoversKey), out int covers))
+            farm.modData[DiningCoversKey] = (covers + 1).ToString();
+        else if (restaurantSale)
+            farm.modData[DiningCoversKey] = "1";
     }
 
     internal void RecordOrderDelivery(Farm farm, OrderDelivery delivery)

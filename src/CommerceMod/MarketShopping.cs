@@ -40,7 +40,8 @@ internal sealed class MarketShopping
         (Object.EggCategory, new[] { "(O)176", "(O)442" }),
         (Object.MilkCategory, new[] { "(O)184", "(O)436" }),
         (Object.artisanGoodsCategory, new[] { "(O)306", "(O)340", "(O)424", "(O)426", "(O)428" }),
-        (Object.CookingCategory, new[] { "(O)194", "(O)196", "(O)200", "(O)211", "(O)220", "(O)223", "(O)224", "(O)608" })
+        (Object.CookingCategory, new[] { "(O)194", "(O)196", "(O)200", "(O)211", "(O)220", "(O)223", "(O)224", "(O)608" }),
+        (Object.meatCategory, new[] { CommerceBoard.ChickenMeatId, CommerceBoard.BeefId, CommerceBoard.PorkId })
     };
 
     internal sealed record Wish(string ItemId, int Category, int Quantity, bool FollowUp = false);
@@ -100,7 +101,10 @@ internal sealed class MarketShopping
 
     private static bool IsAvailable(string id) => ItemRegistry.GetData(id) is not null
         && (id != CommerceBoard.BouquetId || CommerceBoard.HasCompleted(Game1.getFarm()))
-        && (id != CommerceBoard.PakChoiId || (Game1.season == Season.Spring && CommerceBoard.HasUnlockedPakChoi(Game1.getFarm())));
+        && (id != CommerceBoard.PakChoiId || (Game1.season == Season.Spring && CommerceBoard.HasUnlockedPakChoi(Game1.getFarm())))
+        && (!IsMeat(id) || CommerceBoard.HasMeatSupply(Game1.getFarm()));
+
+    private static bool IsMeat(string id) => id is CommerceBoard.ChickenMeatId or CommerceBoard.BeefId or CommerceBoard.PorkId;
 
     internal Purchase? ChoosePurchase(Object item, bool allowFallback)
     {
