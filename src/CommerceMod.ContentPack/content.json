@@ -402,13 +402,13 @@
     },
     {
       "Action": "Load",
-      "Target": "Mods/tsxwslk.CommerceMod/PakChoiObjects",
-      "FromFile": "assets/PakChoiObjects.png"
+      "Target": "Mods/tsxwslk.CommerceMod/SpringProduce",
+      "FromFile": "assets/SpringProduce.png"
     },
     {
       "Action": "Load",
       "Target": "Mods/tsxwslk.CommerceMod/PakChoiCrop",
-      "FromFile": "assets/PakChoiCrop.png"
+      "FromFile": "assets/SpringCrops.png"
     },
     {
       "Action": "EditData",
@@ -418,8 +418,25 @@
           "Seasons": ["Spring"],
           "DaysInPhase": [1, 1, 1, 2],
           "HarvestItemId": "tsxwslk.CommerceMod_PakChoi",
+          "HarvestMinStack": 2,
+          "HarvestMaxStack": 4,
           "Texture": "Mods/tsxwslk.CommerceMod/PakChoiCrop",
           "SpriteIndex": 0
+        },
+        "tsxwslk.CommerceMod_ShepherdsPurseSeeds": {
+          "Seasons": ["Spring"],
+          "DaysInPhase": [1, 1, 1],
+          "HarvestItemId": "tsxwslk.CommerceMod_ShepherdsPurse",
+          "Texture": "Mods/tsxwslk.CommerceMod/PakChoiCrop",
+          "SpriteIndex": 1
+        },
+        "tsxwslk.CommerceMod_CrownDaisySeeds": {
+          "Seasons": ["Spring"],
+          "DaysInPhase": [1, 2, 2, 2],
+          "RegrowDays": 3,
+          "HarvestItemId": "tsxwslk.CommerceMod_CrownDaisy",
+          "Texture": "Mods/tsxwslk.CommerceMod/PakChoiCrop",
+          "SpriteIndex": 2
         }
       }
     },
@@ -431,8 +448,24 @@
         "tsxwslk.CommerceMod_PakChoiSeeds": {
           "Id": "tsxwslk.CommerceMod_PakChoiSeeds",
           "ItemId": "(O)tsxwslk.CommerceMod_PakChoiSeeds",
-          "Condition": "tsxwslk.CommerceMod_PakChoiInStock",
+          "Condition": "SEASON spring, tsxwslk.CommerceMod_SpringSeedsUnlocked",
           "Price": 35,
+          "IgnoreShopPriceModifiers": true,
+          "ApplyProfitMargins": true
+        },
+        "tsxwslk.CommerceMod_ShepherdsPurseSeeds": {
+          "Id": "tsxwslk.CommerceMod_ShepherdsPurseSeeds",
+          "ItemId": "(O)tsxwslk.CommerceMod_ShepherdsPurseSeeds",
+          "Condition": "SEASON spring, tsxwslk.CommerceMod_SpringSeedsUnlocked",
+          "Price": 20,
+          "IgnoreShopPriceModifiers": true,
+          "ApplyProfitMargins": true
+        },
+        "tsxwslk.CommerceMod_CrownDaisySeeds": {
+          "Id": "tsxwslk.CommerceMod_CrownDaisySeeds",
+          "ItemId": "(O)tsxwslk.CommerceMod_CrownDaisySeeds",
+          "Condition": "SEASON spring, tsxwslk.CommerceMod_SpringSeedsUnlocked",
+          "Price": 80,
           "IgnoreShopPriceModifiers": true,
           "ApplyProfitMargins": true
         }
@@ -673,25 +706,67 @@
           "SpriteIndex": 0
         },
         "tsxwslk.CommerceMod_PakChoiSeeds": {
-          "Name": "Commerce Pak Choi Seeds",
-          "DisplayName": "{{i18n:pak-choi-seeds-name}}",
-          "Description": "{{i18n:pak-choi-seeds-description}}",
+          "Name": "Commerce Fava Bean Seeds",
+          "DisplayName": "{{i18n:fava-bean-seeds-name}}",
+          "Description": "{{i18n:fava-bean-seeds-description}}",
           "Type": "Seeds",
           "Category": -74,
           "Price": 17,
-          "Texture": "Maps/springobjects",
-          "SpriteIndex": 491
+          "Texture": "Mods/tsxwslk.CommerceMod/SpringProduce",
+          "SpriteIndex": 0
         },
         "tsxwslk.CommerceMod_PakChoi": {
-          "Name": "Commerce Pak Choi",
-          "DisplayName": "{{i18n:pak-choi-name}}",
-          "Description": "{{i18n:pak-choi-description}}",
+          "Name": "Commerce Fava Bean",
+          "DisplayName": "{{i18n:fava-bean-name}}",
+          "Description": "{{i18n:fava-bean-description}}",
           "Type": "Basic",
           "Category": -75,
-          "Price": 65,
+          "Price": 22,
           "Edibility": 12,
-          "Texture": "Mods/tsxwslk.CommerceMod/PakChoiObjects",
+          "Texture": "Mods/tsxwslk.CommerceMod/SpringProduce",
           "SpriteIndex": 1
+        },
+        "tsxwslk.CommerceMod_ShepherdsPurseSeeds": {
+          "Name": "Commerce Shepherd's Purse Seeds",
+          "DisplayName": "{{i18n:shepherds-purse-seeds-name}}",
+          "Description": "{{i18n:shepherds-purse-seeds-description}}",
+          "Type": "Seeds",
+          "Category": -74,
+          "Price": 10,
+          "Texture": "Mods/tsxwslk.CommerceMod/SpringProduce",
+          "SpriteIndex": 2
+        },
+        "tsxwslk.CommerceMod_ShepherdsPurse": {
+          "Name": "Commerce Shepherd's Purse",
+          "DisplayName": "{{i18n:shepherds-purse-name}}",
+          "Description": "{{i18n:shepherds-purse-description}}",
+          "Type": "Basic",
+          "Category": -75,
+          "Price": 35,
+          "Edibility": 8,
+          "Texture": "Mods/tsxwslk.CommerceMod/SpringProduce",
+          "SpriteIndex": 3
+        },
+        "tsxwslk.CommerceMod_CrownDaisySeeds": {
+          "Name": "Commerce Crown Daisy Seeds",
+          "DisplayName": "{{i18n:crown-daisy-seeds-name}}",
+          "Description": "{{i18n:crown-daisy-seeds-description}}",
+          "Type": "Seeds",
+          "Category": -74,
+          "Price": 40,
+          "Texture": "Mods/tsxwslk.CommerceMod/SpringProduce",
+          "SpriteIndex": 4
+        },
+        "tsxwslk.CommerceMod_CrownDaisy": {
+          "Name": "Commerce Crown Daisy",
+          "DisplayName": "{{i18n:crown-daisy-name}}",
+          "Description": "{{i18n:crown-daisy-description}}",
+          "Type": "Basic",
+          "Category": -75,
+          "Price": 40,
+          "Edibility": 10,
+          "Texture": "Mods/tsxwslk.CommerceMod/SpringProduce",
+          "SpriteIndex": 5
         },
         "tsxwslk.CommerceMod_SpringBouquet": {
           "Name": "Spring Bouquet",

@@ -14,12 +14,14 @@ public sealed class ModEntry : Mod
     public override void Entry(IModHelper helper)
     {
         TreeDrawPatch.Apply(ModManifest.UniqueID, Monitor);
+        CrownDaisyDrawPatch.Apply(ModManifest.UniqueID);
         MapControlsConfig config = MapControlsConfig.Load(helper);
         config.RegisterMenu(helper, ModManifest);
         FarmShop.Register(helper, ModManifest.UniqueID);
         FarmRestaurant.Register(helper);
         CommerceBoard.RegisterQueries();
         new ChestBrowser(helper).Register(ModManifest.UniqueID);
+        PierreShop.Register(helper, ModManifest.UniqueID);
         PurslaneForage.Register(helper);
 
         var retail = new MarketRetail(helper);

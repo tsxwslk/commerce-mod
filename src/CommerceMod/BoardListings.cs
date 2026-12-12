@@ -51,7 +51,7 @@ internal sealed partial class CommerceBoard
     private static string[] RewardIcons(Commission c) => c.TextKey switch
     {
         "bouquet" => new[] { "(BC)" + WorkbenchId },
-        "pierre" => new[] { "(O)tsxwslk.CommerceMod_PakChoiSeeds" },
+        "pierre" => SpringSeeds,
         "marnie" => new[] { QuailEggId },
         "meat-tasting" => new[] { ChickenMeatId, BeefId, PorkId, "(O)tsxwslk.CommerceMod_ChickenRoast",
             "(O)tsxwslk.CommerceMod_BeefStew", "(O)tsxwslk.CommerceMod_PorkChop" },

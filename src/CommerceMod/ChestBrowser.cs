@@ -17,20 +17,24 @@ using Object = StardewValley.Object;
 
 namespace CommerceMod;
 
-internal sealed class ChestBrowser
+internal sealed partial class ChestBrowser
 {
-    private const int PageSize = 8;
+    private const int IconSize = 48;
+    private const int ExitGap = 16;
     private static ChestBrowser instance = null!;
     private readonly ITranslationHelper translation;
+    private Item? chestIcon;
     private Entry? openedChest;
     private NetMutex? openedMutex;
-    private int openedPage;
     private Action? returnToBoard;
-    private IClickableMenu? listMenu;
+    private ChestMenu? listMenu;
 
     private sealed record Entry(GameLocation Location, Point Tile, Item Source, string Name, string Area,
-        NetMutex Mutex, Action Open, Func<bool> StillPresent, Chest? Chest = null, Object? AutoGrabber = null)
+        NetMutex Mutex, Action Open, Func<bool> StillPresent, Chest? Chest = null, Object? AutoGrabber = null,
+        Building? Building = null)
     {
+        internal Building? Site => Building ?? Location.ParentBuilding;
+        internal IEnumerable<Item> Contents => Chest != null ? Chest.GetItemsForPlayer() : ((StorageFurniture)Source).heldItems;
         internal bool IsPresent => (Location.ParentBuilding is not { } building
                 || (building.GetParentLocation()?.buildings.Contains(building) == true && building.GetIndoors() == Location))
             && StillPresent();
@@ -51,6 +55,8 @@ internal sealed class ChestBrowser
         helper.Events.Display.MenuChanged += (_, e) =>
         {
             bool returning = e.OldMenu == listMenu || IsBrowsing(e.OldMenu);
+            if (e.OldMenu == listMenu)
+                listMenu?.Blur();
             if (openedChest is not null && !IsBrowsing(e.NewMenu))
                 Release();
             if (returnToBoard is not null && e.NewMenu != listMenu && !IsBrowsing(e.NewMenu))
@@ -60,11 +66,12 @@ internal sealed class ChestBrowser
                 if (returning && e.NewMenu is null && CanBrowse)
                     resume();
             }
-            if (e.NewMenu != listMenu)
+            if (e.NewMenu != listMenu && !IsBrowsing(e.NewMenu))
                 listMenu = null;
         };
         helper.Events.GameLoop.ReturnedToTitle += (_, _) =>
         {
+            chestIcon = null;
             returnToBoard = null;
             listMenu = null;
             Release();
@@ -76,6 +83,8 @@ internal sealed class ChestBrowser
     {
         instance = this;
         var harmony = new Harmony(modId);
+        harmony.Patch(AccessTools.DeclaredMethod(typeof(GameMenu), nameof(GameMenu.draw), new[] { typeof(SpriteBatch) }),
+            prefix: new HarmonyMethod(typeof(ChestBrowser), nameof(PositionExitTab)));
         foreach (Type menuType in new[] { typeof(GameMenu), typeof(ItemGrabMenu), typeof(ShopMenu) })
         {
             harmony.Patch(AccessTools.DeclaredMethod(menuType, nameof(IClickableMenu.draw), new[] { typeof(SpriteBatch) }),
@@ -93,15 +102,43 @@ internal sealed class ChestBrowser
 
     private bool IsBrowsing(IClickableMenu? menu) => openedChest?.Matches(menu) == true;
 
-    private static bool IsInventory(IClickableMenu menu) => !GameMenu.forcePreventClose
-        && menu is GameMenu inventory && inventory.currentTab == GameMenu.inventoryTab && !inventory.invisible;
+    private static int FindExitTab(GameMenu menu) => menu.invisible || GameMenu.forcePreventClose
+        ? -1 : menu.tabs.FindIndex(tab => tab.name == "exit");
+
+    private static void PositionExitTab(GameMenu __instance)
+    {
+        if (!CanBrowse || Game1.activeClickableMenu != __instance)
+            return;
+
+        // Move the actual exit hitbox before vanilla draws it. Keep its position stable across tab changes.
+        int index = FindExitTab(__instance);
+        if (index <= 0)
+            return;
+        var exit = __instance.tabs[index];
+        int minX = __instance.tabs[index - 1].bounds.Right + exit.bounds.Width;
+        exit.bounds.X = Math.Max(exit.bounds.X, minX);
+    }
+
+    internal static Rectangle IconLeftOf(Rectangle exit) =>
+        new(exit.Left - ExitGap - IconSize, exit.Center.Y - IconSize / 2, IconSize, IconSize);
+
+    internal static void DrawIcon(SpriteBatch b, Rectangle box, bool hovered, float scale = 0.7f)
+    {
+        instance.chestIcon ??= ItemRegistry.Create("(BC)130");
+        instance.chestIcon.drawInMenu(b, new Vector2(box.Center.X - 32, box.Center.Y - 32),
+            hovered ? scale + 0.1f : scale, 1f, 1f, StackDrawType.Hide, Color.White, drawShadow: false);
+    }
 
     private static Rectangle? GetButton(IClickableMenu menu)
     {
-        if (IsInventory(menu) && menu is GameMenu inventory)
+        if (menu is GameMenu gameMenu)
         {
-            Rectangle lastTab = inventory.tabs[^1].bounds;
-            return new Rectangle(lastTab.Right + 12, lastTab.Y + 8, 128, 42);
+            int index = FindExitTab(gameMenu);
+            if (index <= 0)
+                return null;
+            Rectangle tab = gameMenu.tabs[index].bounds;
+            tab.X -= tab.Width;
+            return tab.Left >= gameMenu.tabs[index - 1].bounds.Right ? tab : null;
         }
         if (menu is ItemGrabMenu grab && instance.IsBrowsing(menu))
         {
@@ -114,15 +151,34 @@ internal sealed class ChestBrowser
         return null;
     }
 
+    private static bool ContainsButton(IClickableMenu menu, Rectangle box, Point cursor)
+    {
+        if (menu is GameMenu)
+            box.Inflate(-8, 0);
+        return box.Contains(cursor);
+    }
+
     private static void DrawButton(IClickableMenu __instance, SpriteBatch b)
     {
         if (!CanBrowse || Game1.activeClickableMenu != __instance || GetButton(__instance) is not Rectangle box)
             return;
 
-        bool hovered = box.Contains(Game1.getMousePosition(ui_scale: true));
-        string label = instance.translation.Get(IsInventory(__instance) ? "chest-browser.title" : "chest-browser.switch");
-        if (Game1.options.gamepadControls)
+        bool hovered = ContainsButton(__instance, box, Game1.getMousePosition(ui_scale: true));
+        string label = instance.translation.Get(__instance is GameMenu ? "chest-browser.title" : "chest-browser.switch");
+        if (Game1.options.gamepadControls && CanUseShortcut(__instance))
             label = instance.translation.Get("chest-browser.gamepad", new { label });
+        if (__instance is GameMenu)
+        {
+            // The skills tab supplies the empty frame behind the farmer portrait.
+            b.Draw(Game1.mouseCursors, box, new Rectangle(16, 368, 16, 16), Color.White);
+            DrawIcon(b, box, hovered, 0.95f);
+            if (hovered)
+            {
+                IClickableMenu.drawHoverText(b, label, Game1.smallFont);
+                __instance.drawMouse(b, ignore_transparency: true);
+            }
+            return;
+        }
         IClickableMenu.drawTextureBox(b, Game1.menuTexture, new Rectangle(0, 256, 60, 60),
             box.X, box.Y, box.Width, box.Height, hovered ? new Color(255, 238, 174) : Color.White, 0.55f, drawShadow: false);
         Vector2 size = Game1.smallFont.MeasureString(label);
@@ -135,16 +191,20 @@ internal sealed class ChestBrowser
     private static bool ClickButton(IClickableMenu __instance, int x, int y)
     {
         if (!CanBrowse || Game1.activeClickableMenu != __instance || GetButton(__instance) is not Rectangle box
-            || !box.Contains(x, y))
+            || !ContainsButton(__instance, box, new Point(x, y)))
             return true;
 
         instance.OpenFrom(__instance);
         return false;
     }
 
+    // Other pages can bind Y to their own actions.
+    private static bool CanUseShortcut(IClickableMenu menu) => menu is not GameMenu game || game.currentTab == GameMenu.inventoryTab;
+
     private static bool PressGamePadButton(IClickableMenu __instance, Buttons __0)
     {
-        if (__0 != Buttons.Y || !CanBrowse || Game1.activeClickableMenu != __instance || GetButton(__instance) is null)
+        if (__0 != Buttons.Y || !CanBrowse || Game1.activeClickableMenu != __instance
+            || !CanUseShortcut(__instance) || GetButton(__instance) is null)
             return true;
 
         instance.OpenFrom(__instance);
@@ -159,48 +219,27 @@ internal sealed class ChestBrowser
             return;
         }
 
-        int page = IsBrowsing(menu) ? openedPage : 0;
+        if (menu is GameMenu gameMenu)
+            listMenu = new ChestMenu(this, Array.Empty<DeliveryGoods>(), gameMenu.currentTab);
         Release();
-        ShowList(page);
+        ShowList();
         Game1.playSound("bigSelect");
     }
 
-    internal static void OpenForBoard(Action resume)
+    internal static void OpenForBoard(DeliveryGoods[] goods, Action resume)
     {
         if (!CanBrowse)
             return;
         instance.returnToBoard = resume;
-        instance.ShowList(0);
+        instance.listMenu = new ChestMenu(instance, goods);
+        instance.ShowList();
     }
 
-    private void ShowList(int page, string? status = null)
+    private void ShowList(string? status = null)
     {
-        Entry[] entries = FindChests();
-        int lastPage = Math.Max(0, (entries.Length - 1) / PageSize);
-        page = Math.Clamp(page, 0, lastPage);
-        var options = entries.Skip(page * PageSize).Take(PageSize).Select(entry =>
-            new CommerceServicesMenu.Option(
-                entry.Area,
-                () => OpenChest(entry, page),
-                Tint: entry.Chest?.playerChoiceColor.Value is Color color && color != Color.Black
-                    ? Color.Lerp(Color.White, color, 0.24f) : null,
-                Subtitle: translation.Get("chest-browser.entry", new
-                {
-                    chest = entry.Name, x = entry.Tile.X, y = entry.Tile.Y
-                }))).ToList();
-
-        if (page > 0)
-            options.Add(new(translation.Get("services.previous-page"), () => ShowList(page - 1)));
-        if (page < lastPage)
-            options.Add(new(translation.Get("services.next-page"), () => ShowList(page + 1)));
-
-        string title = lastPage == 0 ? translation.Get("chest-browser.title")
-            : translation.Get("chest-browser.page", new { page = page + 1, total = lastPage + 1 });
-        if (status is null && entries.Length == 0)
-            status = translation.Get("chest-browser.empty");
-        Game1.activeClickableMenu = listMenu = new CommerceServicesMenu(title, translation.Get("services.back"),
-            returnToBoard ?? (() => Game1.activeClickableMenu = new GameMenu(GameMenu.inventoryTab, playOpeningSound: false)),
-            options.ToArray(), status);
+        listMenu ??= new ChestMenu(this, Array.Empty<DeliveryGoods>());
+        Game1.activeClickableMenu = listMenu;
+        listMenu.Refresh(FindChests(), status);
     }
 
     private static Entry[] FindChests()
@@ -277,7 +316,7 @@ internal sealed class ChestBrowser
                     }
                     entries.Add(new Entry(location, tile, buildingChest, name, buildingArea, buildingChest.GetMutex(), Open,
                         () => location.buildings.Contains(placedBuilding) && placedBuilding.buildingChests.Contains(buildingChest),
-                        buildingChest));
+                        buildingChest, Building: placedBuilding));
                 }
             }
             return true;
@@ -320,11 +359,11 @@ internal sealed class ChestBrowser
             canBeExitedWithKey: true, showOrganizeButton: true, source: ItemGrabMenu.source_chest, context: chest);
     }
 
-    private void OpenChest(Entry entry, int page)
+    private void OpenChest(Entry entry)
     {
         if (!entry.IsPresent)
         {
-            ShowList(page, translation.Get("chest-browser.missing"));
+            ShowList(translation.Get("chest-browser.missing"));
             return;
         }
         NetMutex mutex = entry.Mutex;
@@ -337,7 +376,6 @@ internal sealed class ChestBrowser
             {
                 openedChest = entry;
                 openedMutex = mutex;
-                openedPage = page;
                 try
                 {
                     entry.Open();
@@ -354,7 +392,7 @@ internal sealed class ChestBrowser
                 }
             }
         }
-        ShowList(page, translation.Get("chest-browser.busy"));
+        ShowList(translation.Get("chest-browser.busy"));
     }
 
     private void ValidateOpenChest()
@@ -373,7 +411,7 @@ internal sealed class ChestBrowser
             }
             menu.emergencyShutDown();
             Release();
-            ShowList(openedPage, translation.Get("chest-browser.missing"));
+            ShowList(translation.Get("chest-browser.missing"));
         }
         else
             UpdateCollectorIndicator(openedChest);

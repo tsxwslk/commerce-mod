@@ -258,11 +258,6 @@ internal sealed class CommerceBoardMenu : IClickableMenu
             {
                 if (e.Cancel != null)
                     buttons.Add(new(T("board.cancel"), () => ChangeMode(Mode.Cancel)));
-                buttons.Add(new(T("board.fetch"), () => ChestBrowser.OpenForBoard(() =>
-                {
-                    Reload(BoardPage.Active, e.Id);
-                    Game1.activeClickableMenu = this;
-                })));
                 if (!e.Waiting)
                 {
                     buttons.Add(new(T("board.adjust"), plan.Picks.Count > 0 ? () => ChangeMode(Mode.Adjust) : null));
@@ -426,6 +421,18 @@ internal sealed class CommerceBoardMenu : IClickableMenu
         }
         else
             DrawDetails(b, selected);
+        if (mode == Mode.Browse && selected is { Page: BoardPage.Active } active)
+        {
+            Rectangle icon = ChestBrowser.IconLeftOf(upperRightCloseButton.bounds);
+            ChestBrowser.DrawIcon(b, icon, icon.Contains(mouse));
+            if (icon.Contains(mouse))
+                tooltip = T("board.fetch");
+            targets.Add((icon, () => ChestBrowser.OpenForBoard(active.Goods, () =>
+            {
+                Reload(BoardPage.Active, active.Id);
+                Game1.activeClickableMenu = this;
+            })));
+        }
         upperRightCloseButton.draw(b);
         if (!string.IsNullOrEmpty(tooltip))
             drawHoverText(b, Game1.parseText(tooltip, Game1.smallFont, 360), Game1.smallFont);

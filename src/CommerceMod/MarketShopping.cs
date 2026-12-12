@@ -15,7 +15,7 @@ internal sealed class MarketShopping
 
     private static readonly (int Category, string[] Items)[] LewisPreferences =
     {
-        (Object.VegetableCategory, new[] { "(O)24", "(O)256", "(O)272", CommerceBoard.PakChoiId }),
+        (Object.VegetableCategory, new[] { "(O)24", "(O)256", "(O)272" }.Concat(CommerceBoard.SpringProduce).ToArray()),
         (Object.flowersCategory, new[] { "(O)591", "(O)593", "(O)595", CommerceBoard.BouquetId }),
         (Object.EggCategory, new[] { "(O)176" }),
         (Object.MilkCategory, new[] { "(O)184" }),
@@ -25,14 +25,14 @@ internal sealed class MarketShopping
     {
         (Object.GreensCategory, new[] { "(O)16", "(O)22", "(O)78" }),
         (Object.FruitsCategory, new[] { "(O)296", "(O)396", "(O)410" }),
-        (Object.VegetableCategory, new[] { "(O)24", "(O)256", "(O)272", CommerceBoard.PakChoiId }),
+        (Object.VegetableCategory, new[] { "(O)24", "(O)256", "(O)272" }.Concat(CommerceBoard.SpringProduce).ToArray()),
         (Object.FishCategory, new[] { "(O)142", "(O)702" }),
         (Object.EggCategory, new[] { "(O)176" })
     };
 
     private static readonly (int Category, string[] Items)[] ResidentPreferences =
     {
-        (Object.VegetableCategory, new[] { "(O)24", "(O)190", "(O)256", "(O)272", "(O)280", CommerceBoard.PakChoiId }),
+        (Object.VegetableCategory, new[] { "(O)24", "(O)190", "(O)256", "(O)272", "(O)280" }.Concat(CommerceBoard.SpringProduce).ToArray()),
         (Object.FruitsCategory, new[] { "(O)254", "(O)258", "(O)282", "(O)613", "(O)634", "(O)636", "(O)637", "(O)638" }),
         (Object.flowersCategory, new[] { "(O)591", "(O)593", "(O)595", "(O)597", CommerceBoard.BouquetId }),
         (Object.GreensCategory, new[] { "(O)16", "(O)20", "(O)22", "(O)78", "(O)257" }),
@@ -101,7 +101,7 @@ internal sealed class MarketShopping
 
     private static bool IsAvailable(string id) => ItemRegistry.GetData(id) is not null
         && (id != CommerceBoard.BouquetId || CommerceBoard.HasCompleted(Game1.getFarm()))
-        && (id != CommerceBoard.PakChoiId || (Game1.season == Season.Spring && CommerceBoard.HasUnlockedPakChoi(Game1.getFarm())))
+        && (!CommerceBoard.SpringProduce.Contains(id) || (Game1.season == Season.Spring && CommerceBoard.SpringSeedsUnlocked()))
         && (!IsMeat(id) || CommerceBoard.HasMeatSupply(Game1.getFarm()));
 
     private static bool IsMeat(string id) => id is CommerceBoard.ChickenMeatId or CommerceBoard.BeefId or CommerceBoard.PorkId;

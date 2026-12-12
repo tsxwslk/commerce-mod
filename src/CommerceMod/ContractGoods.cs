@@ -298,5 +298,5 @@ internal sealed class ContractGoods
         return content.Load<Dictionary<string, ObjectData>>("Data/Objects").Keys.ToHashSet(StringComparer.Ordinal);
     }
 
-    private static bool IsCornucopia(string id) => id.Contains("Cornucopia", StringComparison.OrdinalIgnoreCase);
+    internal static bool IsCornucopia(string id) => id.Contains("Cornucopia", StringComparison.OrdinalIgnoreCase);
 }
