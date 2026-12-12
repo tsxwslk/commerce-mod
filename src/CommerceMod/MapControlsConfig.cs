@@ -12,7 +12,8 @@ internal sealed class MapControlsConfig
     public KeybindList ZoomIn { get; set; } = new(SButton.OemPeriod);
     public KeybindList ZoomOut { get; set; } = new(SButton.OemComma);
     public KeybindList FarmOverview { get; set; } = new(SButton.V);
-    public KeybindList CommerceServices { get; set; } = new(SButton.F8);
+    public KeybindList CommerceServices { get; set; } = new(SButton.H);
+    public KeybindList CommerceBoard { get; set; } = new(SButton.G);
     public bool IncludeCornucopiaInContracts { get; set; }
 
     internal void RegisterMenu(IModHelper helper, IManifest manifest)
@@ -23,7 +24,16 @@ internal sealed class MapControlsConfig
             if (api is null)
                 return;
 
-            api.Register(manifest, () => IncludeCornucopiaInContracts = false, () => helper.WriteConfig(this));
+            api.Register(manifest, () =>
+            {
+                CommerceServices = new KeybindList(SButton.H);
+                CommerceBoard = new KeybindList(SButton.G);
+                IncludeCornucopiaInContracts = false;
+            }, () => helper.WriteConfig(this));
+            api.AddKeybindList(manifest, () => CommerceServices, value => CommerceServices = value,
+                () => helper.Translation.Get("services.title"), null, nameof(CommerceServices));
+            api.AddKeybindList(manifest, () => CommerceBoard, value => CommerceBoard = value,
+                () => helper.Translation.Get("services.commerce-board"), null, nameof(CommerceBoard));
             api.AddBoolOption(manifest, () => IncludeCornucopiaInContracts, value => IncludeCornucopiaInContracts = value,
                 () => helper.Translation.Get("contracts.config-cornucopia"),
                 () => helper.Translation.Get("contracts.config-cornucopia-tooltip"), nameof(IncludeCornucopiaInContracts));
@@ -35,7 +45,7 @@ internal sealed class MapControlsConfig
         MapControlsConfig config = helper.ReadConfig<MapControlsConfig>();
         bool migrateOverview = config.FarmOverviewBindingVersion == 0;
         bool migrateZoom = config.ZoomBindingVersion == 0;
-        bool migrateCommerceServices = config.CommerceServicesBindingVersion == 0;
+        bool migrateCommerceServices = config.CommerceServicesBindingVersion < 2;
 
         if (migrateOverview)
         {
@@ -57,10 +67,11 @@ internal sealed class MapControlsConfig
 
         if (migrateCommerceServices)
         {
-            if (config.CommerceServices.ToString() == nameof(SButton.Q))
-                config.CommerceServices = new KeybindList(SButton.F8);
+            string binding = config.CommerceServices.ToString();
+            if (binding == nameof(SButton.F8) || (config.CommerceServicesBindingVersion == 0 && binding == nameof(SButton.Q)))
+                config.CommerceServices = new KeybindList(SButton.H);
 
-            config.CommerceServicesBindingVersion = 1;
+            config.CommerceServicesBindingVersion = 2;
         }
 
         if (migrateOverview || migrateZoom || migrateCommerceServices)
@@ -73,6 +84,8 @@ internal sealed class MapControlsConfig
 public interface IConfigMenuApi
 {
     void Register(IManifest mod, Action reset, Action save, bool titleScreenOnly = false);
+    void AddKeybindList(IManifest mod, Func<KeybindList> getValue, Action<KeybindList> setValue, Func<string> name,
+        Func<string>? tooltip, string fieldId);
     void AddBoolOption(IManifest mod, Func<bool> getValue, Action<bool> setValue, Func<string> name,
         Func<string> tooltip, string fieldId);
 }

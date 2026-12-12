@@ -31,7 +31,12 @@ public sealed class ModEntry : Mod
         helper.Events.GameLoop.DayStarted += (_, _) => services.SyncCommissionJournal();
         BouquetWorkbench.Register(ModManifest.UniqueID, helper.Translation);
         new MarketStock(helper, Monitor).Register(ModManifest.UniqueID);
-        GusOrder.Register(helper, ModManifest.UniqueID, retail.Ledger, services.Board);
+        GusOrder.Register(helper, ModManifest.UniqueID, retail.Ledger);
+        helper.Events.Player.InventoryChanged += (_, e) =>
+        {
+            if (e.IsLocalPlayer && Context.IsWorldReady && MarketStock.IsCommerceFarmHost())
+                services.Board.RefreshProgress();
+        };
         helper.Events.GameLoop.SaveLoaded += (_, _) => FarmhouseLayout.UpdateExistingSave(Monitor);
         helper.Events.GameLoop.DayStarted += (_, _) => FarmhouseLayout.FurnishStarterHouse();
         helper.Events.GameLoop.DayStarted += InitializeTileIndicators;
@@ -42,7 +47,14 @@ public sealed class ModEntry : Mod
 
     private void HandleShortcuts(MapControlsConfig config, CommerceServices services)
     {
-        if (Game1.activeClickableMenu is (CommerceServicesMenu or MarketPricesMenu or RestaurantDishesMenu)
+        if (Game1.activeClickableMenu is CommerceBoardMenu && config.CommerceBoard.JustPressed())
+        {
+            Helper.Input.SuppressActiveKeybinds(config.CommerceBoard);
+            Game1.activeClickableMenu.exitThisMenu();
+            return;
+        }
+
+        if (Game1.activeClickableMenu is (CommerceServicesMenu or CommerceBoardMenu or MarketPricesMenu or RestaurantDishesMenu)
             && config.CommerceServices.JustPressed())
         {
             Helper.Input.SuppressActiveKeybinds(config.CommerceServices);
@@ -60,7 +72,12 @@ public sealed class ModEntry : Mod
         if (!Context.CanPlayerMove || Game1.eventUp || Game1.IsChatting || Game1.globalFade)
             return;
 
-        if (config.CommerceServices.JustPressed())
+        if (config.CommerceBoard.JustPressed() && MarketStock.IsCommerceFarmHost())
+        {
+            Helper.Input.SuppressActiveKeybinds(config.CommerceBoard);
+            services.Board.Open();
+        }
+        else if (config.CommerceServices.JustPressed())
         {
             Helper.Input.SuppressActiveKeybinds(config.CommerceServices);
             services.OpenFromShortcut();

@@ -145,7 +145,7 @@ internal sealed class CommerceServicesMenu : IClickableMenu
             scale, SpriteEffects.None, 1f);
     }
 
-    private static void DrawCheckMark(SpriteBatch batch, int x, int y, int size)
+    internal static void DrawCheckMark(SpriteBatch batch, int x, int y, int size)
     {
         var start = new Vector2(x + size * 0.12f, y + size * 0.54f);
         var corner = new Vector2(x + size * 0.40f, y + size * 0.87f);

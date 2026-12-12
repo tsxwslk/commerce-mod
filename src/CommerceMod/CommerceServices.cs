@@ -114,6 +114,8 @@ internal sealed class CommerceServices
         };
         if (Game1.GetFarmTypeID() == ModEntry.CommerceFarmId)
             options.Add(Option("market-retail", OpenMarket));
+        if (MarketStock.IsCommerceFarmHost())
+            options.Insert(0, Option("commerce-board", () => commerceBoard.Open(Open)));
         ShowMenu("title", null, options.ToArray());
     }
 
@@ -409,8 +411,6 @@ internal sealed class CommerceServices
     private void OpenBoards()
     {
         var options = new List<CommerceServicesMenu.Option>();
-        if (MarketStock.IsCommerceFarmHost())
-            options.Add(Option("commerce-board", () => commerceBoard.Open(OpenBoards)));
         options.Add(Option("daily", () =>
             {
                 Game1.RefreshQuestOfTheDay();

@@ -3,13 +3,9 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json;
 using HarmonyLib;
-using Microsoft.Xna.Framework;
-using Microsoft.Xna.Framework.Graphics;
 using StardewModdingAPI;
 using StardewValley;
 using StardewValley.Characters;
-using StardewValley.SpecialOrders;
-using xTile.Dimensions;
 
 namespace CommerceMod;
 
@@ -18,18 +14,13 @@ internal static class GusOrder
     private const string MailId = "tsxwslk.CommerceMod_GusStarterOrder";
     private const string StarterOrderKey = "tsxwslk.CommerceMod/GusStarterOrder";
     private const string WeeklyOrderKey = "tsxwslk.CommerceMod/GusWeeklyOrder";
-    private const string FridgeId = "GusFridge";
     private const string JournalId = "tsxwslk.CommerceMod_GusOrder";
     private const string Egg = "(O)176";
     private const string Milk = "(O)184";
     private const int DaysPerWeek = 7;
     private const int StarterQuantity = 5;
-    private static bool openingVanillaFridge;
     private static ITranslationHelper translation = null!;
     private static MarketLedger ledger = null!;
-    private static CommerceBoard board = null!;
-    private static xTile.Map? fridgeMap;
-    private static Point? fridgeTile;
 
     internal sealed record Offer(string ItemId, int Reward, int Quantity = StarterQuantity, int? WeekStartDay = null)
     {
@@ -41,16 +32,14 @@ internal static class GusOrder
     {
         internal bool IsExpired => !Delivered && Game1.Date.TotalDays > DueDay;
 
-        internal bool Accepts(Item? item) => item is not null && MatchesItemId(ItemId, item.QualifiedItemId);
     }
 
     internal sealed record WeeklyOrders(Order? Current = null, Order? LastReceipt = null);
 
-    internal static void Register(IModHelper helper, string modId, MarketLedger marketLedger, CommerceBoard commerceBoard)
+    internal static void Register(IModHelper helper, string modId, MarketLedger marketLedger)
     {
         translation = helper.Translation;
         ledger = marketLedger;
-        board = commerceBoard;
         helper.Events.GameLoop.SaveLoaded += (_, _) =>
         {
             if (!MarketStock.IsCommerceFarmHost())
@@ -60,29 +49,15 @@ internal static class GusOrder
                 SendInvitation(tomorrow: false);
 
             // Older receipts did not record a delivery date. Start their weekly cycle from this load.
-            if (GetStarterOrder() is { Delivered: true, DeliveredDay: null } starter)
-                Game1.getFarm().modData[StarterOrderKey] = JsonSerializer.Serialize(starter with { DeliveredDay = Game1.Date.TotalDays });
+            if (GetStarterOrder() is { Delivered: true, DeliveredDay: null } && !Game1.getFarm().modData.ContainsKey(StarterOrderKey + "/CycleStart"))
+                Game1.getFarm().modData[StarterOrderKey + "/CycleStart"] = Game1.Date.TotalDays.ToString();
             SyncJournal();
         };
         helper.Events.GameLoop.DayStarted += (_, _) => SyncJournal();
-        helper.Events.Player.Warped += (_, e) =>
-        {
-            if (e.IsLocalPlayer)
-                fridgeMap = null;
-        };
-        helper.Events.GameLoop.ReturnedToTitle += (_, _) => fridgeMap = null;
-        helper.Events.Display.RenderedWorld += (_, e) => DrawFridgeMarker(e.SpriteBatch);
-
         var harmony = new Harmony(modId);
         harmony.Patch(AccessTools.Method(typeof(Crop), nameof(Crop.harvest)),
             prefix: new HarmonyMethod(typeof(GusOrder), nameof(BeforeHarvest)),
             postfix: new HarmonyMethod(typeof(GusOrder), nameof(AfterHarvest)));
-
-        helper.Events.Display.MenuChanged += (_, e) => (e.OldMenu as GusDeliveryMenu)?.ReturnItems();
-        harmony.Patch(AccessTools.Method(typeof(GameLocation), nameof(GameLocation.ShouldIgnoreAction)),
-            postfix: new HarmonyMethod(typeof(GusOrder), nameof(EnableFridgeAction)));
-        harmony.Patch(AccessTools.Method(typeof(GameLocation), nameof(GameLocation.performAction), new[] { typeof(string[]), typeof(Farmer), typeof(Location) }),
-            prefix: new HarmonyMethod(typeof(GusOrder), nameof(BeforeFridgeAction)));
     }
 
     private static void BeforeHarvest(Crop __instance, out int __state) => __state = __instance.dayOfCurrentPhase.Value;
@@ -172,7 +147,13 @@ internal static class GusOrder
 
     internal static int GetNextWeekStart(int day) => GetWeekStart(day) + DaysPerWeek;
 
-    private static int GetFirstWeeklyDay(Order starter) => GetNextWeekStart(starter.DeliveredDay ?? Game1.Date.TotalDays);
+    private static int GetFirstWeeklyDay(Order starter)
+    {
+        if (starter.DeliveredDay is int delivered)
+            return GetNextWeekStart(delivered);
+        string? cycle = Game1.getFarm().modData.GetValueOrDefault(StarterOrderKey + "/CycleStart");
+        return GetNextWeekStart(int.TryParse(cycle, out int day) ? day : Game1.Date.TotalDays);
+    }
 
     private static int GetWeekStart(int day) => day - day % DaysPerWeek;
 
@@ -196,9 +177,12 @@ internal static class GusOrder
         ? translation.Get("gus-order.chicken-eggs").ToString()
         : ItemRegistry.GetDataOrErrorItem(itemId).DisplayName;
 
+    internal static DeliveryGoods Goods(string id, int quantity) => new(id, quantity, GetItemName(id),
+        item => MatchesItemId(id, item.QualifiedItemId));
+
     internal static bool TryAccept(Offer offer)
     {
-        if (offer != GetOffer())
+        if (!MarketStock.IsCommerceFarmHost() || offer != GetOffer())
             return false;
 
         var order = new Order(offer.ItemId, offer.Reward, offer.DueDay, Delivered: false, offer.Quantity, WeekStartDay: offer.WeekStartDay);
@@ -211,7 +195,7 @@ internal static class GusOrder
         return true;
     }
 
-    private static void SyncJournal()
+    internal static void SyncJournal()
     {
         if (!MarketStock.IsCommerceFarmHost())
             return;
@@ -227,7 +211,7 @@ internal static class GusOrder
             date = Utility.getDateStringFor(due.DayOfMonth, due.SeasonIndex, due.Year)
         });
         string title = GetOrderTitle(order);
-        CommerceJournal.Track(JournalId, title, objective, objective);
+        CommerceJournal.Track(JournalId, title, objective, Goods(order.ItemId, order.Quantity).Progress);
     }
 
     internal static Order? GetActiveOrder()
@@ -240,118 +224,9 @@ internal static class GusOrder
     private static string GetOrderTitle(Order order) =>
         translation.Get(order.WeekStartDay is null ? "gus-order.journal-title" : "gus-order.weekly-title");
 
-    private static SpecialOrder? GetVanillaFridgeOrder(Farmer player) =>
-        player.team.specialOrders.FirstOrDefault(order => order.UsesDropBox(FridgeId));
-
-    private static bool IsFridgeDropBox(string[]? action) =>
-        action is { Length: >= 2 } && action[0] == "DropBox" && action[1] == FridgeId;
-
-    private static bool IsFridgeAction(GameLocation location, string[]? action, Farmer player) =>
-        location.Name == "Saloon" && player == Game1.player && IsFridgeDropBox(action);
-
-    private static bool HasFridgeDelivery() =>
-        GetActiveOrder() is not null || board.HasTastingDelivery || GetVanillaFridgeOrder(Game1.player) is not null;
-
-    private static Point? FindFridgeTile(GameLocation saloon)
+    internal static bool TryCompleteDelivery(Order order, DeliveryPlan plan)
     {
-        if (saloon.Map?.GetLayer("Buildings") is not { } layer)
-            return null;
-
-        for (int y = 0; y < layer.LayerHeight; y++)
-        {
-            for (int x = 0; x < layer.LayerWidth; x++)
-            {
-                if (layer.Tiles[x, y] is not null && IsFridgeDropBox(saloon.GetTilePropertySplitBySpaces("Action", "Buildings", x, y)))
-                    return new Point(x, y);
-            }
-        }
-        return null;
-    }
-
-    private static void DrawFridgeMarker(SpriteBatch batch)
-    {
-        if (Game1.eventUp || !MarketStock.IsCommerceFarmHost() || Game1.currentLocation is not { Name: "Saloon" } saloon
-            || saloon.Map is not { } map || !HasFridgeDelivery())
-            return;
-
-        if (fridgeMap != map)
-        {
-            fridgeMap = map;
-            fridgeTile = FindFridgeTile(saloon);
-        }
-        if (fridgeTile is not Point tile)
-            return;
-
-        const string marker = "?";
-        const float scale = 1.25f;
-        Vector2 position = tile.ToVector2() * Game1.tileSize + new Vector2(Game1.tileSize / 2f, -12f);
-        position.Y += 4f * (float)Math.Sin(Game1.currentGameTime.TotalGameTime.TotalMilliseconds / 250.0);
-        if (!Utility.isOnScreen(position, Game1.tileSize))
-            return;
-
-        Vector2 origin = Game1.dialogueFont.MeasureString(marker) * scale / 2f;
-        Utility.drawTextWithShadow(batch, marker, Game1.dialogueFont, Game1.GlobalToLocal(Game1.viewport, position) - origin,
-            Color.Gold, scale, layerDepth: 1f);
-    }
-
-    private static void EnableFridgeAction(GameLocation __instance, string[] action, Farmer who, ref bool __result)
-    {
-        if (__result && !openingVanillaFridge && IsFridgeAction(__instance, action, who)
-            && (GetActiveOrder() is not null || board.HasTastingDelivery))
-            __result = false;
-    }
-
-    private static bool BeforeFridgeAction(GameLocation __instance, string[] action, Farmer who, Location tileLocation, ref bool __result)
-    {
-        if (openingVanillaFridge || !IsFridgeAction(__instance, action, who))
-            return true;
-
-        Order? order = GetActiveOrder();
-        var choices = board.GetTastingDeliveryChoices().ToList();
-        if (order is not null)
-            choices.Insert(0, new Response("Commerce", GetOrderTitle(order)));
-        if (choices.Count == 0)
-            return true;
-
-        SpecialOrder? vanillaOrder = GetVanillaFridgeOrder(who);
-        if (vanillaOrder is null && choices.Count == 1)
-            OpenDelivery(choices[0].responseKey);
-        else
-        {
-            if (vanillaOrder is not null)
-                choices.Add(new Response("Vanilla", vanillaOrder.GetName()));
-            choices.Add(new Response("Cancel", translation.Get("gus-order.fridge-cancel")));
-            __instance.createQuestionDialogue(translation.Get("gus-order.fridge-choice"), choices.ToArray(), (_, response) => OpenDelivery(response));
-        }
-
-        __result = true;
-        return false;
-
-        void OpenDelivery(string response)
-        {
-            if (response == "Commerce" && order is not null && GetActiveOrder() == order)
-                Game1.activeClickableMenu = new GusDeliveryMenu(order, translation);
-            else if (response == "Vanilla")
-            {
-                // Re-enter the game's action so the special order uses its own items and mutex.
-                openingVanillaFridge = true;
-                try
-                {
-                    __instance.performAction(action, who, tileLocation);
-                }
-                finally
-                {
-                    openingVanillaFridge = false;
-                }
-            }
-            else if (response is not ("Cancel" or "Commerce"))
-                board.OpenTastingDelivery(response);
-        }
-    }
-
-    internal static bool TryCompleteDelivery(Order order)
-    {
-        if (GetActiveOrder() != order || Game1.currentLocation?.Name != "Saloon")
+        if (!MarketStock.IsCommerceFarmHost() || GetActiveOrder() != order || !plan.Take(new[] { Goods(order.ItemId, order.Quantity) }))
             return false;
 
         Farm farm = Game1.getFarm();
@@ -361,7 +236,7 @@ internal static class GusOrder
         else
             farm.modData[WeeklyOrderKey] = JsonSerializer.Serialize(new WeeklyOrders(receipt, receipt));
 
-        Game1.player.Money += order.Reward;
+        Game1.player.Money = (int)Math.Min(int.MaxValue, (long)Game1.player.Money + order.Reward);
         CommerceJournal.Complete(JournalId);
         ledger.RecordOrderDelivery(farm, new MarketLedger.OrderDelivery(order.ItemId, order.Quantity, order.Reward));
         return true;

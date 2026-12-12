@@ -25,6 +25,8 @@ internal sealed class ChestBrowser
     private Entry? openedChest;
     private NetMutex? openedMutex;
     private int openedPage;
+    private Action? returnToBoard;
+    private IClickableMenu? listMenu;
 
     private sealed record Entry(GameLocation Location, Point Tile, Item Source, string Name, string Area,
         NetMutex Mutex, Action Open, Func<bool> StillPresent, Chest? Chest = null, Object? AutoGrabber = null)
@@ -48,10 +50,25 @@ internal sealed class ChestBrowser
         translation = helper.Translation;
         helper.Events.Display.MenuChanged += (_, e) =>
         {
+            bool returning = e.OldMenu == listMenu || IsBrowsing(e.OldMenu);
             if (openedChest is not null && !IsBrowsing(e.NewMenu))
                 Release();
+            if (returnToBoard is not null && e.NewMenu != listMenu && !IsBrowsing(e.NewMenu))
+            {
+                Action resume = returnToBoard;
+                returnToBoard = null;
+                if (returning && e.NewMenu is null && CanBrowse)
+                    resume();
+            }
+            if (e.NewMenu != listMenu)
+                listMenu = null;
         };
-        helper.Events.GameLoop.ReturnedToTitle += (_, _) => Release();
+        helper.Events.GameLoop.ReturnedToTitle += (_, _) =>
+        {
+            returnToBoard = null;
+            listMenu = null;
+            Release();
+        };
         helper.Events.GameLoop.UpdateTicking += (_, _) => ValidateOpenChest();
     }
 
@@ -148,6 +165,14 @@ internal sealed class ChestBrowser
         Game1.playSound("bigSelect");
     }
 
+    internal static void OpenForBoard(Action resume)
+    {
+        if (!CanBrowse)
+            return;
+        instance.returnToBoard = resume;
+        instance.ShowList(0);
+    }
+
     private void ShowList(int page, string? status = null)
     {
         Entry[] entries = FindChests();
@@ -173,8 +198,8 @@ internal sealed class ChestBrowser
             : translation.Get("chest-browser.page", new { page = page + 1, total = lastPage + 1 });
         if (status is null && entries.Length == 0)
             status = translation.Get("chest-browser.empty");
-        Game1.activeClickableMenu = new CommerceServicesMenu(title, translation.Get("services.back"),
-            () => Game1.activeClickableMenu = new GameMenu(GameMenu.inventoryTab, playOpeningSound: false),
+        Game1.activeClickableMenu = listMenu = new CommerceServicesMenu(title, translation.Get("services.back"),
+            returnToBoard ?? (() => Game1.activeClickableMenu = new GameMenu(GameMenu.inventoryTab, playOpeningSound: false)),
             options.ToArray(), status);
     }
 

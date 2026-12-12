@@ -743,7 +743,8 @@
       "Entries": {
         "tsxwslk.CommerceMod_StarterStall": "{{i18n:starter-stall-letter}} %item id (F)tsxwslk.CommerceMod_MarketStall %%[#]{{i18n:starter-stall-title}}",
         "tsxwslk.CommerceMod_StarterMarketKit": "{{i18n:starter-market-kit-letter}} %item id (F)tsxwslk.CommerceMod_MarketEndTable %% %item id (F)tsxwslk.CommerceMod_MarketEndTable %% %item id (F)tsxwslk.CommerceMod_MarketEndTable %% %item id (BC)130 %%[#]{{i18n:starter-market-kit-title}}",
-        "tsxwslk.CommerceMod_GusStarterOrder": "{{i18n:gus-order-letter}}[#]{{i18n:gus-order-title}}"
+        "tsxwslk.CommerceMod_GusStarterOrder": "{{i18n:gus-order-letter}}[#]{{i18n:gus-order-title}}",
+        "tsxwslk.CommerceMod_BoardWelcome": "{{i18n:board-welcome}}[#]{{i18n:board-title}}"
       }
     },
     {

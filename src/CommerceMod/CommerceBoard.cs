@@ -9,7 +9,7 @@ using StardewValley;
 
 namespace CommerceMod;
 
-internal sealed class CommerceBoard
+internal sealed partial class CommerceBoard
 {
     internal const string WorkbenchId = "tsxwslk.CommerceMod_BouquetWorkbench";
     internal const string BouquetId = "(O)tsxwslk.CommerceMod_SpringBouquet";
@@ -27,33 +27,15 @@ internal sealed class CommerceBoard
     private const string Completed = "completed";
     private const string Expired = "expired";
     private const int ArknightsVisitDays = 2;
-    private enum Tab { Available, Active, Completed, Contracts }
-    private static readonly Tab[] Tabs = Enum.GetValues<Tab>();
-
     private sealed record Material(string Id, int Count, string[]? Alternatives = null, string? NameKey = null)
     {
-        internal IEnumerable<string> AcceptedIds => Alternatives is null ? new[] { Id } : Alternatives.Prepend(Id);
-        internal int Held(Farmer player) => AcceptedIds.Sum(id => player.Items.CountId(id));
-
-        internal void TakeFrom(Farmer player)
-        {
-            int remaining = Count;
-            foreach (string id in AcceptedIds)
-            {
-                int taken = Math.Min(remaining, player.Items.CountId(id));
-                if (taken > 0)
-                    player.Items.ReduceId(id, taken);
-                remaining -= taken;
-                if (remaining == 0)
-                    break;
-            }
-        }
+        internal bool Matches(Item item) => item.QualifiedItemId == Id || Alternatives?.Contains(item.QualifiedItemId) == true;
     }
 
     private sealed record Commission(string TextKey, string SaveKey, string QuestId,
         Material[] Materials, Func<bool> RewardAvailable, Action? GrantReward = null,
         int GoldReward = 0, string? PortraitAsset = null, bool Weekly = false, Func<Farm, bool>? Prerequisite = null,
-        bool DeliverAtSaloon = false, Season? AvailableSeason = null, string? RecipeId = null, Action? OnAccept = null)
+        Season? AvailableSeason = null, string? RecipeId = null, Action? OnAccept = null)
     {
         internal string LastDeliveryKey => SaveKey + "LastDeliveredDay";
         internal string DueDayKey => SaveKey + "DueDay";
@@ -90,14 +72,14 @@ internal sealed class CommerceBoard
         return new Commission(season.ToString().ToLowerInvariant() + "-tasting", $"tsxwslk.CommerceMod/{quest}",
             $"tsxwslk.CommerceMod_{quest}", new Material[] { new(firstVegetable, 3), new(secondVegetable, 3), new("(O)247", 1) },
             () => ItemRegistry.GetData("(O)" + recipe) is not null && CraftingRecipe.cookingRecipes.ContainsKey(recipe),
-            () => Game1.player.cookingRecipes.TryAdd(recipe, 0), DeliverAtSaloon: true, AvailableSeason: season, RecipeId: recipe);
+            () => Game1.player.cookingRecipes.TryAdd(recipe, 0), AvailableSeason: season, RecipeId: recipe);
     }
 
     private static readonly Commission SeafoodTasting = new("seafood-tasting", "tsxwslk.CommerceMod/SeafoodTasting",
         "tsxwslk.CommerceMod_SeafoodTasting",
         new Material[] { new(SeaBassId, 3), new("(O)152", 2) },
         () => ItemRegistry.GetData("(O)" + SeafoodRecipe) is not null && CraftingRecipe.cookingRecipes.ContainsKey(SeafoodRecipe),
-        () => Game1.player.cookingRecipes.TryAdd(SeafoodRecipe, 0), DeliverAtSaloon: true);
+        () => Game1.player.cookingRecipes.TryAdd(SeafoodRecipe, 0), RecipeId: SeafoodRecipe);
 
     private static readonly Commission MeatTasting = new("meat-tasting", "tsxwslk.CommerceMod/MeatTasting",
         "tsxwslk.CommerceMod_MeatTasting", new Material[] { new(MeatTastingPlatterId, 1) },
@@ -109,10 +91,10 @@ internal sealed class CommerceBoard
             Game1.player.cookingRecipes.TryAdd("tsxwslk.CommerceMod_ChickenRoast", 0);
             Game1.player.cookingRecipes.TryAdd("tsxwslk.CommerceMod_BeefStew", 0);
             Game1.player.cookingRecipes.TryAdd("tsxwslk.CommerceMod_PorkChop", 0);
-        }, DeliverAtSaloon: true, RecipeId: MeatTastingRecipe,
+        }, RecipeId: MeatTastingRecipe,
         OnAccept: () => Game1.player.cookingRecipes.TryAdd(MeatTastingRecipe, 0),
         Prerequisite: farm => FarmRestaurant.GetBuildings(farm).Any(building => !FarmRestaurant.IsBar(building)
-            && FarmRestaurant.GetRoom(building) is not null) && MarketLedger.HasStableDiningTraffic(farm));
+            && FarmRestaurant.GetRoom(building) is not null) && MarketLedger.DiningCovers(farm) >= MarketLedger.StableDiningCovers);
 
     private static readonly Commission[] ArknightsCommissions =
     {
@@ -165,45 +147,17 @@ internal sealed class CommerceBoard
     internal static IEnumerable<string> GetLearnedSeasonalDishes() => SeasonalTastings
         .Where(commission => commission.RecipeId is string recipe && Game1.player.cookingRecipes.ContainsKey(recipe))
         .Select(commission => "(O)" + commission.RecipeId);
+    private const string Welcome = "tsxwslk.CommerceMod_BoardWelcome";
+    private const string SeenKey = "tsxwslk.CommerceMod/BoardSeen";
+    private int markerTick;
+    private string marker = "";
 
-    internal bool HasTastingDelivery => PendingTastings().Any();
-
-    private static IEnumerable<Commission> PendingTastings()
+    internal void Open(Action? back = null)
     {
         if (!MarketStock.IsCommerceFarmHost())
-            return Array.Empty<Commission>();
-        Farm farm = Game1.getFarm();
-        return Commissions.Where(commission => commission.DeliverAtSaloon && GetState(farm, commission) == Accepted);
-    }
-
-    internal IEnumerable<Response> GetTastingDeliveryChoices() => PendingTastings()
-        .Select(commission => new Response(commission.QuestId, Text(commission, "title")));
-
-    internal void OpenTastingDelivery(string questId)
-    {
-        if (Game1.currentLocation?.Name != "Saloon"
-            || PendingTastings().FirstOrDefault(commission => commission.QuestId == questId) is not Commission tasting)
             return;
-
-        string description = Text(tasting, "description", Details(tasting));
-        if (GetDueDay(farm: Game1.getFarm(), tasting) is int due)
-            description += "^" + Deadline(tasting, due);
-        description += "^" + translation.Get("commission.held", new { materials = FormatMaterials(tasting, showHeld: true) });
-        ShowDetail(Text(tasting, "title"), description,
-            () => Game1.exitActiveMenu(),
-            new CommerceServicesMenu.Option(translation.Get("commission.deliver"), () =>
-            {
-                if (!TryDeliver(tasting, _ => Game1.exitActiveMenu()))
-                    return;
-
-                Game1.exitActiveMenu();
-                // This menu can replace the question dialogue opened by the fridge action.
-                // Clear the dialogue/time pause state as well as the farmer input lock.
-                Game1.dialogueUp = false;
-                Game1.pauseTime = 0f;
-                Game1.player.forceCanMove();
-                Game1.showGlobalMessage(Text(tasting, "completed", Details(tasting)));
-            }));
+        Game1.activeClickableMenu = new CommerceBoardMenu(this, translation, back);
+        Game1.playSound("bigSelect");
     }
 
     internal void DrawAvailableMarker(SpriteBatch batch)
@@ -211,153 +165,42 @@ internal sealed class CommerceBoard
         if (Game1.eventUp || !MarketStock.IsCommerceFarmHost() || Game1.currentLocation is not Farm farm
             || !farm.TryGetMapPropertyAs("CommerceBoardRoof", out Point roof, false))
             return;
-
         Vector2 position = roof.ToVector2() * Game1.tileSize + new Vector2(Game1.tileSize / 2f, -20f);
-        if (!Utility.isOnScreen(position, 24) || !HasAvailableOrder(farm))
+        if (!Utility.isOnScreen(position, 24))
             return;
-
-        position.Y += 4f * (float)Math.Sin(Game1.currentGameTime.TotalGameTime.TotalMilliseconds / 250.0);
-        batch.Draw(Game1.mouseCursors, Game1.GlobalToLocal(Game1.viewport, position), new Rectangle(395, 497, 3, 8),
-            Color.White, 0f, new Vector2(1.5f, 4f), 4f, SpriteEffects.None, 1f);
+        int tick = (int)Game1.currentGameTime.TotalGameTime.TotalMilliseconds;
+        if (markerTick == 0 || tick - markerTick >= 500)
+        {
+            markerTick = tick;
+            var entries = Listings(includeHistory: false).ToList();
+            var seen = Seen(farm);
+            marker = entries.Any(entry => entry.Ready) ? "?"
+                : entries.Any(entry => entry.Page == BoardPage.Available && !seen.Contains(entry.Notice)) ? "!" : "";
+        }
+        if (marker.Length == 0)
+            return;
+        position.Y += 4f * (float)Math.Sin(tick / 250.0);
+        Vector2 screen = Game1.GlobalToLocal(Game1.viewport, position);
+        Vector2 origin = Game1.dialogueFont.MeasureString(marker) / 2;
+        batch.DrawString(Game1.dialogueFont, marker, screen + new Vector2(2, 3), Color.Black * 0.8f, 0, origin, 1.5f, SpriteEffects.None, 1);
+        batch.DrawString(Game1.dialogueFont, marker, screen, marker == "?" ? Color.LimeGreen : Color.Gold, 0, origin, 1.5f, SpriteEffects.None, 1);
     }
 
-    private bool HasAvailableOrder(Farm farm) => Commissions.Any(commission => CanAccept(farm, commission))
-        || GusOrder.GetOffer() is not null || contracts.HasAvailableOffer();
+    private static HashSet<string> Seen(Farm farm) => new((farm.modData.GetValueOrDefault(SeenKey) ?? "").Split('|', StringSplitOptions.RemoveEmptyEntries));
 
-    internal void Open(Action? back = null) => OpenTab(Tab.Available, back);
-
-    private void OpenTab(Tab tab, Action? back)
+    internal void MarkSeen(BoardEntry entry, IEnumerable<BoardEntry> entries)
     {
-        if (!MarketStock.IsCommerceFarmHost())
+        if (entry.Page != BoardPage.Available)
             return;
-        void OpenPage(Tab page) => OpenTab(page, back);
-        var tabs = Tabs.Select(page => new CommerceServicesMenu.Option(translation.Get($"commerce-board.tab-{TabKey(page)}"),
-            () => OpenPage(page))).ToArray();
-        if (tab == Tab.Contracts)
-        {
-            contracts.Open(back, () => OpenPage(Tab.Contracts), tabs, (int)tab);
-            return;
-        }
-
         Farm farm = Game1.getFarm();
-        var options = new List<CommerceServicesMenu.Option>();
-        foreach (Commission commission in Commissions)
+        var seen = Seen(farm);
+        if (seen.Add(entry.Notice))
         {
-            bool show = tab switch
-            {
-                Tab.Available => CanAccept(farm, commission),
-                Tab.Active => GetState(farm, commission) == Accepted,
-                _ => GetState(farm, commission) == Completed || GetLastDelivery(farm, commission) is not null
-            };
-            if (show)
-                options.Add(new(Text(commission, "title"), () => OpenCommission(commission, tab, OpenPage),
-                    Completed: tab == Tab.Completed));
+            seen.IntersectWith(entries.Where(e => e.Page == BoardPage.Available).Select(e => e.Notice));
+            farm.modData[SeenKey] = string.Join('|', seen);
+            markerTick = 0;
         }
-
-        GusOrder.Order? starter = GusOrder.GetStarterOrder();
-        GusOrder.Offer? offer = tab == Tab.Available ? GusOrder.GetOffer() : null;
-        GusOrder.Order? order = tab switch
-        {
-            Tab.Active => GusOrder.GetActiveOrder(),
-            Tab.Completed when starter is { Delivered: true } => GusOrder.GetWeeklyOrders().LastReceipt ?? starter,
-            _ => null
-        };
-        if (order is not null || offer is not null)
-            options.Add(new(translation.Get("services.gus-board-entry"), () => OpenGus(tab, OpenPage), Completed: tab == Tab.Completed));
-
-        string? description = options.Count == 0 ? translation.Get($"commerce-board.empty-{TabKey(tab)}").ToString() : null;
-        if (tab == Tab.Available)
-        {
-            foreach (Commission commission in ArknightsCommissions)
-            {
-                if (GetState(farm, commission) != Expired || CanAccept(farm, commission)
-                    || GetNextOfferDay(farm, commission) is not int next)
-                    continue;
-
-                string status = translation.Get("commission.visit-expired", new
-                {
-                    title = Text(commission, "title"),
-                    date = FormatDate(next)
-                });
-                description = description is null ? status : description + "^" + status;
-            }
-
-            string? gusStatus = starter is { Delivered: true } && offer is null && GusOrder.GetActiveOrder() is null
-                ? translation.Get("gus-order.weekly-wait", new { date = FormatDate(GusOrder.GetNextWeeklyDay(starter)) }).ToString()
-                : !GusOrder.HasInvitation() && offer is null ? translation.Get("gus-order.locked").ToString() : null;
-            if (gusStatus is not null)
-                description = description is null ? gusStatus : description + "^" + gusStatus;
-
-            if (GetState(farm, MeatTasting) is null && !CanAccept(farm, MeatTasting))
-            {
-                string meatStatus = translation.Get("commission.meat-tasting.locked");
-                description = description is null ? meatStatus : description + "^" + meatStatus;
-            }
-        }
-
-        Game1.activeClickableMenu = new CommerceServicesMenu(translation.Get("services.commerce-board"),
-            translation.Get("services.back"), back, options.ToArray(), description, tabs: tabs, selectedTab: (int)tab);
-        Game1.playSound("bigSelect");
     }
-
-    private static string TabKey(Tab tab) => tab switch
-    {
-        Tab.Available => "available",
-        Tab.Active => "active",
-        Tab.Contracts => "contracts",
-        _ => "completed"
-    };
-
-    private void OpenGus(Tab tab, Action<Tab> openPage)
-    {
-        Action back = () => openPage(tab);
-        GusOrder.Order? starter = GusOrder.GetStarterOrder();
-        string title = translation.Get(starter is { Delivered: true } ? "gus-order.weekly-title" : "services.gus-board-entry");
-        if (tab == Tab.Completed && starter is { Delivered: true })
-        {
-            GusOrder.Order receipt = GusOrder.GetWeeklyOrders().LastReceipt ?? starter;
-            string description = translation.Get("gus-order.receipt", new
-            {
-                item = GusOrder.GetItemName(receipt.ItemId), receipt.Quantity, receipt.Reward
-            });
-            if (receipt.DeliveredDay is int delivered)
-                description += "^" + translation.Get("commerce-board.last-delivery", new { date = FormatDate(delivered) });
-            ShowDetail(title, description, back);
-        }
-        else if (tab == Tab.Active && GusOrder.GetActiveOrder() is GusOrder.Order order)
-        {
-            ShowDetail(title, translation.Get("gus-order.active", new
-            {
-                item = GusOrder.GetItemName(order.ItemId), order.Quantity, order.Reward, due = FormatDate(order.DueDay),
-                held = Game1.player.Items.Where(order.Accepts).Sum(item => item.Stack)
-            }), back);
-        }
-        else if (tab == Tab.Available && GusOrder.GetOffer() is GusOrder.Offer offer)
-        {
-            string description = translation.Get(offer.WeekStartDay is null ? "gus-order.offer" : "gus-order.weekly-offer", new
-            {
-                item = GusOrder.GetItemName(offer.ItemId), offer.Quantity, offer.Reward, due = FormatDate(offer.DueDay)
-            });
-            var previous = starter is { Delivered: true } ? GusOrder.GetWeeklyOrders().Current : starter;
-            if (previous is { IsExpired: true })
-                description = translation.Get("gus-order.expired") + "^" + description;
-            ShowDetail(title, description, back, new CommerceServicesMenu.Option(translation.Get("services.order-accept"), () =>
-            {
-                if (GusOrder.TryAccept(offer))
-                {
-                    Game1.showGlobalMessage(translation.Get("gus-order.accepted"));
-                    OpenGus(Tab.Active, openPage);
-                }
-                else
-                    back();
-            }));
-        }
-        else
-            back();
-    }
-
-    private void ShowDetail(string title, string description, Action back, params CommerceServicesMenu.Option[] options) =>
-        Game1.activeClickableMenu = new CommerceServicesMenu(title, translation.Get("services.back"), back, options, description);
 
     internal static string FormatDate(int day)
     {
@@ -365,100 +208,31 @@ internal sealed class CommerceBoard
         return Utility.getDateStringFor(date.DayOfMonth, date.SeasonIndex, date.Year);
     }
 
-    private void OpenCommission(Commission commission, Tab tab, Action<Tab> openPage)
+    private bool Accept(Commission commission)
     {
-        Action back = () => openPage(tab);
         Farm farm = Game1.getFarm();
-        string description = Text(commission, "description", Details(commission));
-        CommerceServicesMenu.Option[] options;
-        if (tab == Tab.Completed)
-        {
-            description += "^" + Text(commission, "completed", Details(commission));
-            if (GetLastDelivery(farm, commission) is int day)
-            {
-                description += "^" + translation.Get("commerce-board.last-delivery", new { date = FormatDate(day) });
-                if (GetNextOfferDay(farm, commission) is int next && Game1.Date.TotalDays < next)
-                    description += "^" + translation.Get("commerce-board.next-commission", new { date = FormatDate(next) });
-            }
-            options = Array.Empty<CommerceServicesMenu.Option>();
-        }
-        else if (tab == Tab.Active && GetState(farm, commission) == Accepted)
-        {
-            if (GetDueDay(farm, commission) is int due)
-                description += "^" + Deadline(commission, due);
-            description += "^" + translation.Get("commission.held", new { materials = FormatMaterials(commission, showHeld: true) });
-            options = commission.DeliverAtSaloon ? Array.Empty<CommerceServicesMenu.Option>()
-                : new[] { new CommerceServicesMenu.Option(translation.Get("commission.deliver"), () =>
-                {
-                    if (TryDeliver(commission, openPage))
-                        OpenCommission(commission, Tab.Completed, openPage);
-                }) };
-        }
-        else if (tab == Tab.Available && CanAccept(farm, commission))
-        {
-            if (commission.Weekly)
-                description += "^" + translation.Get("commission.visit-duration");
-            if (commission.AvailableSeason is not null)
-                description += "^" + Deadline(commission, GetSeasonEnd());
-            options = new[] { new CommerceServicesMenu.Option(translation.Get("commission.accept"), () =>
-            {
-                if (MarketStock.IsCommerceFarmHost() && CanAccept(farm, commission))
-                {
-                    farm.modData[commission.SaveKey] = Accepted;
-                    if (commission.Weekly || commission.AvailableSeason is not null)
-                        RecordDueDay(farm, commission);
-                    commission.OnAccept?.Invoke();
-                    SyncJournal(farm, commission);
-                    OpenCommission(commission, Tab.Active, openPage);
-                }
-            }) };
-        }
-        else
-        {
-            back();
-            return;
-        }
-
-        Texture2D? portrait = commission.PortraitAsset is string asset && content.DoesAssetExist<Texture2D>(content.ParseAssetName(asset))
-            ? content.Load<Texture2D>(asset) : null;
-        Game1.activeClickableMenu = new CommerceServicesMenu(Text(commission, "title"),
-            translation.Get("services.back"), back, options, description, portrait);
+        if (!MarketStock.IsCommerceFarmHost() || !CanAccept(farm, commission))
+            return false;
+        farm.modData[commission.SaveKey] = Accepted;
+        if (commission.Weekly || commission.AvailableSeason is not null)
+            RecordDueDay(farm, commission);
+        commission.OnAccept?.Invoke();
+        SyncJournal(farm, commission);
+        return true;
     }
 
-    private bool TryDeliver(Commission commission, Action<Tab> openPage)
+    private DeliveryGoods[] Goods(Commission commission) => commission.Materials.Select(material => new DeliveryGoods(
+        material.Id, material.Count, material.NameKey is string key ? translation.Get(key).ToString()
+            : ItemRegistry.GetDataOrErrorItem(material.Id).DisplayName, material.Matches)).ToArray();
+
+    private bool TryDeliver(Commission commission, DeliveryPlan plan)
     {
-        if (!MarketStock.IsCommerceFarmHost() || (commission.DeliverAtSaloon && Game1.currentLocation?.Name != "Saloon"))
-            return false;
         Farm farm = Game1.getFarm();
-        if (GetState(farm, commission) == Expired)
-        {
-            SyncJournal(farm, commission);
-            Game1.showRedMessage(translation.Get(commission.AvailableSeason is null ? "commission.visit-ended" : "commission.season-ended"));
-            openPage(Tab.Active);
+        if (!MarketStock.IsCommerceFarmHost() || GetState(farm, commission) != Accepted
+            || !commission.RewardAvailable() || commission.Prerequisite?.Invoke(farm) == false
+            || !plan.Take(Goods(commission)))
             return false;
-        }
-        if (GetState(farm, commission) != Accepted)
-            return false;
-
         Farmer player = Game1.player;
-        if (!commission.RewardAvailable())
-        {
-            Game1.showRedMessage(translation.Get("commission.unavailable"));
-            return false;
-        }
-        if (commission.Prerequisite?.Invoke(farm) == false)
-        {
-            Game1.showRedMessage(Text(commission, "prerequisite"));
-            return false;
-        }
-        if (commission.Materials.Any(material => material.Held(player) < material.Count))
-        {
-            Game1.showRedMessage(translation.Get("commission.missing"));
-            return false;
-        }
-
-        foreach (var material in commission.Materials)
-            material.TakeFrom(player);
         commission.GrantReward?.Invoke();
         farm.modData[commission.SaveKey] = Completed;
         if (commission.GoldReward > 0)
@@ -467,12 +241,20 @@ internal sealed class CommerceBoard
             ledger.RecordOrderDelivery(farm, new MarketLedger.OrderDelivery("", 0, commission.GoldReward,
                 $"commission.{commission.TextKey}.title"));
         }
-        if (commission.Weekly)
-            RecordLastDelivery(farm, commission);
+        RecordLastDelivery(farm, commission);
         farm.modData.Remove(commission.DueDayKey);
         CommerceJournal.Complete(commission.QuestId);
-        Game1.playSound("questcomplete");
         return true;
+    }
+
+    internal void RefreshProgress()
+    {
+        markerTick = 0;
+        Farm farm = Game1.getFarm();
+        foreach (Commission commission in Commissions.Where(c => GetState(farm, c) == Accepted))
+            SyncJournal(farm, commission);
+        GusOrder.SyncJournal();
+        contracts.SyncJournal();
     }
 
     internal void SyncJournal()
@@ -480,14 +262,18 @@ internal sealed class CommerceBoard
         if (!MarketStock.IsCommerceFarmHost())
             return;
         Farm farm = Game1.getFarm();
+        markerTick = 0;
+        if (!Game1.player.hasOrWillReceiveMail(Welcome) && DataLoader.Mail(Game1.content).ContainsKey(Welcome))
+            Game1.player.mailbox.Add(Welcome);
         foreach (Commission commission in Commissions)
         {
             // Ensure older saves with an accepted tasting can cook its trial dish after updating.
             if (ReferenceEquals(commission, MeatTasting) && GetState(farm, commission) == Accepted)
                 Game1.player.cookingRecipes.TryAdd(MeatTastingRecipe, 0);
             // The old one-time orders saved completion without a delivery date.
-            if (commission.Weekly && GetState(farm, commission) == Completed && GetLastDelivery(farm, commission) is null)
-                RecordLastDelivery(farm, commission);
+            if (commission.Weekly && GetState(farm, commission) == Completed && GetLastDelivery(farm, commission) is null
+                && !farm.modData.ContainsKey(commission.SaveKey + "/CycleStart"))
+                farm.modData[commission.SaveKey + "/CycleStart"] = Game1.Date.TotalDays.ToString(CultureInfo.InvariantCulture);
             // Before seasonal deadlines, the summer tasting could be accepted in any season.
             if (commission.AvailableSeason is Season season && farm.modData.GetValueOrDefault(commission.SaveKey) == Accepted
                 && GetDueDay(farm, commission) is null)
@@ -502,6 +288,7 @@ internal sealed class CommerceBoard
                 RecordDueDay(farm, commission);
             SyncJournal(farm, commission);
         }
+        UpdateHistory();
     }
 
     private void SyncJournal(Farm farm, Commission commission)
@@ -511,7 +298,8 @@ internal sealed class CommerceBoard
             string objective = Text(commission, "journal", Details(commission));
             if (GetDueDay(farm, commission) is int due)
                 objective += " " + Deadline(commission, due);
-            CommerceJournal.Track(commission.QuestId, Text(commission, "title"), objective, objective);
+            string progress = string.Join(translation.Get("commission.material-separator").ToString(), Goods(commission).Select(g => g.Progress));
+            CommerceJournal.Track(commission.QuestId, Text(commission, "title"), objective, progress);
         }
         else
             CommerceJournal.Remove(commission.QuestId);
@@ -528,17 +316,10 @@ internal sealed class CommerceBoard
 
     private object Details(Commission commission) => new
     {
-        materials = FormatMaterials(commission, showHeld: false),
+        materials = string.Join(translation.Get("commission.material-separator").ToString(), Goods(commission).Select(g => $"{g.Name} ×{g.Count}")),
         reward = commission.GoldReward,
         dish = commission.RecipeId is string recipe ? ItemRegistry.GetDataOrErrorItem("(O)" + recipe).DisplayName : ""
     };
-
-    private string FormatMaterials(Commission commission, bool showHeld) => string.Join(
-        translation.Get("commission.material-separator"), commission.Materials.Select(material =>
-        {
-            string name = material.NameKey is string key ? translation.Get(key) : ItemRegistry.GetDataOrErrorItem(material.Id).DisplayName;
-            return showHeld ? $"{name} {material.Held(Game1.player)}/{material.Count}" : $"{name} ×{material.Count}";
-        }));
 
     private static string? GetState(Farm farm, Commission commission)
     {
@@ -567,7 +348,7 @@ internal sealed class CommerceBoard
     {
         int? lastDay = GetState(farm, commission) switch
         {
-            Completed when commission.Weekly => GetLastDelivery(farm, commission),
+            Completed when commission.Weekly => GetLastDelivery(farm, commission) ?? ReadDay(farm, commission.SaveKey + "/CycleStart"),
             Expired => GetDueDay(farm, commission),
             _ => null
         };

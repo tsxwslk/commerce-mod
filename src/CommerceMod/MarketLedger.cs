@@ -16,7 +16,7 @@ internal sealed class MarketLedger
     private const string LedgerKey = "tsxwslk.CommerceMod/MarketLedger";
     private const string LegacySaleKey = "tsxwslk.CommerceMod/LastMarketSale";
     private const string DiningCoversKey = "tsxwslk.CommerceMod/DiningCovers";
-    private const int StableDiningCovers = 10;
+    internal const int StableDiningCovers = 10;
     private readonly ITranslationHelper translation;
 
     internal sealed record Sale(int Year, int Season, int Day, string Buyer, string ItemId, string ItemName, int Quality, long Price,
@@ -182,7 +182,7 @@ internal sealed class MarketLedger
 
     internal void RecordDiningSale(Farm farm, Sale sale) => RecordSale(farm, sale, dining: true);
 
-    internal static bool HasStableDiningTraffic(Farm farm)
+    internal static int DiningCovers(Farm farm)
     {
         if (!int.TryParse(farm.modData.GetValueOrDefault(DiningCoversKey), out int covers))
         {
@@ -194,7 +194,7 @@ internal sealed class MarketLedger
             farm.modData[DiningCoversKey] = covers.ToString();
         }
 
-        return covers >= StableDiningCovers;
+        return covers;
     }
 
     internal void RecordSale(Farm farm, Sale sale, bool dining = false)

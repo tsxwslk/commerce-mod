@@ -124,120 +124,58 @@ internal sealed class ProcurementContracts
         return offers = generated;
     }
 
-    internal bool HasAvailableOffer() => GusOrder.GetStarterOrder() is { Delivered: true }
-        && Buyers.Any(entry => CanSign(Read(entry.Buyer), Game1.Date.TotalDays)) && GetOffers().Count > 0;
-
-    internal void Open(Action? back, Action reopen, CommerceServicesMenu.Option[] tabs, int selectedTab)
+    internal IEnumerable<(string Buyer, Contract? Previous, Contract? Offer)> GetListings(bool includeOffers)
     {
-        int today = Game1.Date.TotalDays;
-        bool unlocked = GusOrder.GetStarterOrder() is { Delivered: true };
-        var options = unlocked ? Buyers.Select(entry => new CommerceServicesMenu.Option(BuyerName(entry.Buyer),
-            () => OpenBuyer(entry.Buyer, reopen), Subtitle: Status(Read(entry.Buyer), today))).ToArray()
-            : Array.Empty<CommerceServicesMenu.Option>();
-        Game1.activeClickableMenu = new CommerceServicesMenu(translation.Get("services.commerce-board"), translation.Get("services.back"),
-            back, options, translation.Get(unlocked ? "contracts.intro" : "contracts.locked"), tabs: tabs, selectedTab: selectedTab);
-        Game1.playSound("bigSelect");
+        foreach ((string buyer, _) in Buyers)
+        {
+            Contract? previous = Read(buyer);
+            Contract? offer = includeOffers && CanSign(previous, Game1.Date.TotalDays)
+                ? GetOffers().GetValueOrDefault(buyer) : null;
+            yield return (buyer, previous, offer);
+        }
     }
 
-    private string Status(Contract? contract, int today) => translation.Get(contract is null ? "contracts.new"
-        : contract.IsActive(today) ? "contracts.active" : contract.Cancelled is not null ? "contracts.cancelled" : "contracts.ended");
-
-    private void OpenBuyer(string buyer, Action back, bool showPrevious = false)
+    internal bool Sign(string buyer, Contract offer)
     {
-        if (!MarketStock.IsCommerceFarmHost() || GusOrder.GetStarterOrder() is not { Delivered: true })
-            return;
-        int today = Game1.Date.TotalDays;
-        Contract? previous = Read(buyer);
-        Contract? offer = !showPrevious && CanSign(previous, today) ? GetOffers().GetValueOrDefault(buyer) : null;
-        Contract? visible = offer ?? previous;
-        string title = Title(buyer);
-        if (visible is null)
-        {
-            Show(title, translation.Get("contracts.no-offer"), back);
-            return;
-        }
-
-        var options = new List<CommerceServicesMenu.Option>();
-        Batch? current = offer is null ? visible.Next(today) : null;
-        string description = string.Join("^^", visible.Batches.Select((batch, index) => FormatBatch(visible, batch, index, today, offer is not null)));
-        if (offer is not null)
-        {
-            options.Add(new(translation.Get("contracts.sign"), () =>
-            {
-                if (MarketStock.IsCommerceFarmHost() && Game1.Date.TotalDays == offer.Signed
-                    && CanSign(Read(buyer), offer.Signed) && ReferenceEquals(GetOffers().GetValueOrDefault(buyer), offer))
-                {
-                    Write(buyer, offer);
-                    SyncJournal();
-                    Game1.playSound("questcomplete");
-                }
-                OpenBuyer(buyer, back);
-            }));
-            if (previous is not null)
-                options.Add(new(translation.Get("contracts.previous"), () => OpenBuyer(buyer, () => OpenBuyer(buyer, back), true)));
-        }
-        else if (current is not null)
-        {
-            int held = Game1.player.Items.Where(current.Accepts).Sum(item => item.Stack);
-            bool opened = current.Opens <= today;
-            bool ready = opened && held >= current.Quantity;
-            string deliveryStatus = opened
-                ? translation.Get("contracts.held", new { held, current.Quantity })
-                : translation.Get("contracts.opens-on", new { date = CommerceBoard.FormatDate(current.Opens) });
-            options.Add(new(translation.Get("contracts.deliver"), () =>
-            {
-                TryDeliver(buyer, visible.Signed, current);
-                OpenBuyer(buyer, back);
-            }, Tint: new Color(166, 222, 155), Subtitle: deliveryStatus, Enabled: ready));
-            options.Add(new(translation.Get("contracts.cancel"), () => Show(title, translation.Get("contracts.cancel-prompt"),
-                () => OpenBuyer(buyer, back), new CommerceServicesMenu.Option(translation.Get("services.confirm"), () =>
-                {
-                    if (MarketStock.IsCommerceFarmHost() && Read(buyer) is Contract latest && latest.Signed == visible.Signed
-                        && latest.IsActive(Game1.Date.TotalDays))
-                    {
-                        Write(buyer, latest with { Cancelled = Game1.Date.TotalDays });
-                        SyncJournal();
-                    }
-                    OpenBuyer(buyer, back);
-                }))));
-        }
-        Show(title, description, back, options.ToArray());
+        if (!MarketStock.IsCommerceFarmHost() || GusOrder.GetStarterOrder() is not { Delivered: true }
+            || Game1.Date.TotalDays != offer.Signed || !CanSign(Read(buyer), offer.Signed)
+            || !ReferenceEquals(GetOffers().GetValueOrDefault(buyer), offer))
+            return false;
+        Write(buyer, offer);
+        SyncJournal();
+        return true;
     }
 
-    private void TryDeliver(string buyer, int signed, Batch requested)
+    internal bool Cancel(string buyer, int signed)
     {
+        if (!MarketStock.IsCommerceFarmHost() || Read(buyer) is not Contract contract
+            || contract.Signed != signed || !contract.IsActive(Game1.Date.TotalDays))
+            return false;
+        Write(buyer, contract with { Cancelled = Game1.Date.TotalDays });
+        SyncJournal();
+        return true;
+    }
+
+    internal DeliveryGoods Goods(Batch batch) => new(batch.ItemId, batch.Quantity, ItemName(batch), batch.Accepts);
+
+    internal bool TryDeliver(string buyer, int signed, Batch requested, DeliveryPlan plan)
+    {
+        int today = Game1.Date.TotalDays;
         if (!MarketStock.IsCommerceFarmHost() || Read(buyer) is not Contract contract || contract.Signed != signed
-            || contract.Next(Game1.Date.TotalDays) is not Batch batch || batch != requested || batch.Opens > Game1.Date.TotalDays)
-            return;
+            || contract.Next(today) is not Batch batch || batch != requested || batch.Opens > today
+            || !plan.Take(new[] { Goods(batch) }))
+            return false;
 
-        Item[] items = Game1.player.Items.Where(batch.Accepts).OrderBy(item => item.Quality).ToArray();
-        if (items.Sum(item => item.Stack) < batch.Quantity)
-        {
-            Game1.showRedMessage(translation.Get("commission.missing"));
-            return;
-        }
-
-        int today = Game1.Date.TotalDays;
         Batch[] updated = contract.Batches.Select(entry => entry == batch ? entry with { Delivered = today } : entry).ToArray();
-        int remaining = batch.Quantity;
-        foreach (Item item in items)
-        {
-            int taken = Math.Min(remaining, item.Stack);
-            Game1.player.Items.Reduce(item, taken);
-            remaining -= taken;
-            if (remaining == 0)
-                break;
-        }
         Write(buyer, contract with { Batches = updated });
         Game1.player.Money = (int)Math.Min(int.MaxValue, (long)Game1.player.Money + batch.Reward);
         ledger.RecordOrderDelivery(Game1.getFarm(), new MarketLedger.OrderDelivery(batch.ItemId, batch.Quantity, batch.Reward,
             ContractBuyer: buyer, ContractItemName: ItemName(batch)));
         SyncJournal();
-        Game1.playSound("coin");
-        Game1.showGlobalMessage(translation.Get("gus-order.delivery-paid", new { batch.Reward }));
+        return true;
     }
 
-    private void SyncJournal()
+    internal void SyncJournal()
     {
         if (!MarketStock.IsCommerceFarmHost())
             return;
@@ -255,11 +193,11 @@ internal sealed class ProcurementContracts
             {
                 item = ItemName(batch), batch.Quantity, start = CommerceBoard.FormatDate(batch.Opens), due = CommerceBoard.FormatDate(batch.Due)
             });
-            CommerceJournal.Track(id, Title(buyer), objective, objective);
+            CommerceJournal.Track(id, Title(buyer), objective, Goods(batch).Progress);
         }
     }
 
-    private string FormatBatch(Contract contract, Batch batch, int index, int today, bool preview)
+    internal string FormatBatch(Contract contract, Batch batch, int index, int today, bool preview)
     {
         string? state = preview ? null : batch.Delivered is not null ? "delivered"
             : contract.Cancelled is int cancelled && cancelled <= batch.Due ? "cancelled" : today > batch.Due ? "missed"
@@ -277,7 +215,7 @@ internal sealed class ProcurementContracts
     }
 
     private string BuyerName(string buyer) => Game1.getCharacterFromName(buyer)?.displayName ?? buyer;
-    private string Title(string buyer) => translation.Get("contracts.title", new { buyer = BuyerName(buyer) });
+    internal string Title(string buyer) => translation.Get("contracts.title", new { buyer = BuyerName(buyer) });
     private string ItemName(Batch batch)
     {
         if (batch.Flavor is not null)
@@ -289,7 +227,4 @@ internal sealed class ProcurementContracts
         return ItemRegistry.GetData(batch.ItemId)?.DisplayName ?? batch.ItemName;
     }
 
-    private void Show(string title, string description, Action back, params CommerceServicesMenu.Option[] options) =>
-        Game1.activeClickableMenu = new CommerceServicesMenu(title, translation.Get("services.back"), back, options, description,
-            fitDescription: true);
 }

@@ -68,5 +68,7 @@
   "starter-market-kit-title": "Tables for your first stall",
   "starter-market-kit-letter": "Dear @,^^Here are three little tables and a chest. Put the tables next to the chest, even diagonally. Display one item per table and keep more of the same item in the chest for restocking.^^- Lewis",
   "gus-order-title": "An order from the saloon",
-  "gus-order-letter": "Dear @,^^I could use a few vegetables for the saloon. Look for Gus's Purchase Orders on the Commerce Board, north of the farm's bus stop entrance plaza. If you have enough to spare, accept the order and put the vegetables in the saloon's kitchen fridge within a week.^^- Gus"
+  "gus-order-letter": "Dear @,^^I could use a few vegetables for the saloon. Accept my purchase order on the Commerce Board and deliver through the board within a week. The guild will bring the vegetables to me.^^- Gus",
+  "board-title": "Commerce Board deliveries",
+  "board-welcome": "Dear @,^^We have set up a Commerce Board on the north side of the farm’s bus stop plaza. You can accept orders from townsfolk and visitors there.^^Once you have the goods, submit them through the board. We’ll handle delivery to the buyer. I look forward to seeing what your farm brings to Pelican Town!^^- Lewis"
 }
