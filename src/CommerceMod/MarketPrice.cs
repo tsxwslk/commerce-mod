@@ -17,7 +17,7 @@ internal static class MarketPrice
         return 50 + (int)(BinaryPrimitives.ReadUInt32LittleEndian(hash) % 101);
     }
 
-    internal static int GetSalePrice(Object item) => GetSalePrice(MarketStock.GetPrice(item), GetPercent(item.QualifiedItemId));
+    internal static int GetSalePrice(Object item) => GetSalePrice(MarketStock.GetPrice(item), GetPercent(GardenProcessing.MarketId(item)));
 
     internal static int GetSalePrice(int basePrice, int percent) => (int)Math.Clamp((long)basePrice * percent / 100, 1, int.MaxValue);
 }

@@ -14,7 +14,7 @@ namespace CommerceMod;
 
 internal sealed class ContractGoods
 {
-    internal enum Kind { Crop, Animal, Processed }
+    internal enum Kind { Crop, Animal, Processed, Garden }
     internal sealed record Good(string ItemId, string Name, string? Flavor, Kind Category, int Price, int MaxQuantity);
     private sealed record Source(Object Item, Kind Category, int ReadyDay, int Quantity);
     private const int BatchLimit = 6;
@@ -29,6 +29,9 @@ internal sealed class ContractGoods
     private readonly Farm farm = Game1.getFarm();
     private readonly int today = Game1.Date.TotalDays;
     private readonly Dictionary<string, int> stock = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, int> marketStock = new(StringComparer.Ordinal);
+    private readonly Dictionary<int, Source[]> gardenHarvests = new();
+    private readonly Dictionary<string, int> reserved = new(StringComparer.Ordinal);
     private readonly HashSet<string> machines = new(StringComparer.Ordinal);
     private readonly Dictionary<int, HashSet<string>> shopSeeds = new();
 
@@ -39,8 +42,12 @@ internal sealed class ContractGoods
         {
             if (item is Object { bigCraftable.Value: true })
                 machines.Add(item.QualifiedItemId);
-            else if (item is Object && item.Stack > 0)
+            else if (item is Object obj && item.Stack > 0)
+            {
                 stock[item.QualifiedItemId] = stock.GetValueOrDefault(item.QualifiedItemId) + item.Stack;
+                string key = GardenProcessing.MarketId(obj);
+                marketStock[key] = marketStock.GetValueOrDefault(key) + item.Stack;
+            }
             return true;
         });
         foreach (string recipe in Game1.player.craftingRecipes.Keys)
@@ -65,14 +72,16 @@ internal sealed class ContractGoods
             var previousSeason = new WorldDate { TotalDays = due - deadline.DayOfMonth };
             crops = crops.Concat(GetCrops(previousSeason));
         }
-        var sources = crops.Concat(GetAnimalProducts(season, due)).ToArray();
+        var harvests = crops.ToArray();
+        var sources = harvests.Where(crop => !GardenProcessing.Flowers.Contains(crop.Item.QualifiedItemId))
+            .Concat(GetAnimalProducts(season, due)).ToArray();
         var goods = new Dictionary<(string Id, string? Flavor), Good>();
         foreach (Source source in sources)
             Add(source.Item, source.Category, source.Quantity);
 
         foreach ((string machineId, MachineData data) in DataLoader.Machines(Game1.content))
         {
-            if (!machines.Contains(machineId) || (!includeCornucopia && IsCornucopia(machineId))
+            if (machineId == "(BC)" + CommerceBoard.WorkbenchId || !machines.Contains(machineId) || (!includeCornucopia && IsCornucopia(machineId))
                 || data.OutputRules is null || data.IsIncubator)
                 continue;
             Object? machine = ItemRegistry.Create(machineId, allowNull: true) as Object;
@@ -109,6 +118,7 @@ internal sealed class ContractGoods
                 }
             }
         }
+        gardenHarvests[due] = harvests;
         return goods.Values.OrderBy(good => good.ItemId, StringComparer.Ordinal).ThenBy(good => good.Flavor, StringComparer.Ordinal).ToArray();
 
         void Add(Object item, Kind kind, int quantity, string? flavor = null)
@@ -127,6 +137,100 @@ internal sealed class ContractGoods
         }
     }
 
+    internal Good[] GetGardenGoods(int due)
+    {
+        if (!CommerceBoard.GardenUnlocked())
+            return Array.Empty<Good>();
+        return GardenGoods(gardenHarvests[due], due).GroupBy(good => (good.ItemId, good.Flavor))
+            .Select(group => group.OrderByDescending(good => good.MaxQuantity).First())
+            .OrderBy(good => good.ItemId, StringComparer.Ordinal).ThenBy(good => good.Flavor, StringComparer.Ordinal).ToArray();
+    }
+
+    // Plan against earlier weeks without moving anything out of the player's inventory.
+    internal void ReserveGardenGoods(Good good, int quantity)
+    {
+        var garden = GardenMarket.Today;
+        string id = good.Flavor is string flavor ? GardenProcessing.OilId(flavor) : good.ItemId;
+        int stored = Math.Min(quantity, Math.Max(0, marketStock.GetValueOrDefault(id) - reserved.GetValueOrDefault(id)));
+        int toMake = quantity - stored;
+        reserved[id] = reserved.GetValueOrDefault(id) + quantity;
+        if (toMake == 0)
+            return;
+        if (garden.Recipes.FirstOrDefault(recipe => recipe.OutputId == id) is { } bouquet)
+        {
+            foreach (var part in bouquet.Materials)
+                reserved[part.Id] = reserved.GetValueOrDefault(part.Id) + part.Count * toMake;
+            return;
+        }
+        foreach ((string flower, var processes) in garden.Processes)
+        {
+            if (good.Flavor is not null && good.Flavor != flower)
+                continue;
+            if (processes.FirstOrDefault(process => process.ItemId == good.ItemId) is { } recipe)
+            {
+                reserved[flower] = reserved.GetValueOrDefault(flower) + recipe.Count * toMake;
+                break;
+            }
+        }
+    }
+
+    private IEnumerable<Good> GardenGoods(Source[] harvests, int due)
+    {
+        var garden = GardenMarket.Today;
+        var supplies = harvests.GroupBy(source => source.Item.QualifiedItemId).ToDictionary(group => group.Key,
+            group => group.OrderByDescending(source => source.Quantity).ThenBy(source => source.ReadyDay).First());
+        int Available(string id, int by)
+        {
+            int stored = marketStock.GetValueOrDefault(id);
+            int total = supplies.TryGetValue(id, out Source? source) && source.ReadyDay <= by ? Math.Max(stored, source.Quantity) : stored;
+            return Math.Max(0, total - reserved.GetValueOrDefault(id));
+        }
+
+        foreach ((string flower, var processes) in garden.Processes)
+        {
+            if (!supplies.TryGetValue(flower, out var source))
+                continue;
+            int fresh = Math.Min(BatchLimit, Available(flower, due));
+            if (fresh > 0)
+                yield return new Good(flower, source.Item.DisplayName, null, Kind.Garden, source.Item.Price, fresh);
+            foreach (var process in processes)
+            {
+                bool oil = process.ItemId == GardenProcessing.EssentialOil;
+                if (!machines.Contains(process.Machine) || (!includeCornucopia && IsCornucopia(process.Machine)))
+                    continue;
+                string key = oil ? GardenProcessing.OilId(flower) : process.ItemId;
+                int batches = 0;
+                while (batches < 3)
+                {
+                    int start = due - (batches + 1) * process.Minutes / 1200;
+                    if (start < today || Available(flower, start) < (batches + 1) * process.Count)
+                        break;
+                    batches++;
+                }
+                int amount = Math.Min(3, Available(key, due) + batches);
+                if (amount == 0)
+                    continue;
+                int price = oil ? (int)(source.Item.Price * 7.5) : ItemRegistry.Create<Object>(key).Price;
+                yield return new Good(process.ItemId, GardenProcessing.DisplayName(key), oil ? flower : null, Kind.Garden, price, amount);
+            }
+        }
+        if (!machines.Contains("(BC)" + CommerceBoard.WorkbenchId))
+            yield break;
+        var weekStart = new WorldDate { TotalDays = due - 6 };
+        var end = new WorldDate { TotalDays = due };
+        foreach (var recipe in garden.Recipes)
+        {
+            if (recipe.Season != BouquetWorkbench.Seasons[weekStart.SeasonIndex] && recipe.Season != BouquetWorkbench.Seasons[end.SeasonIndex])
+                continue;
+            int amount = recipe.Materials.Min(m => Available(m.Id, due) / m.Count) + Available(recipe.OutputId, due);
+            if (amount > 0)
+            {
+                Object bouquet = ItemRegistry.Create<Object>(recipe.OutputId);
+                yield return new Good(recipe.OutputId, bouquet.DisplayName, null, Kind.Garden, bouquet.Price, Math.Min(3, amount));
+            }
+        }
+    }
+
     private IEnumerable<Source> GetCrops(WorldDate deadline)
     {
         int due = deadline.TotalDays;
@@ -136,7 +240,8 @@ internal sealed class ContractGoods
         foreach ((string seedId, var crop) in DataLoader.Crops(Game1.content))
         {
             if (!crop.Seasons.Contains(season)
-                || ItemRegistry.Create(crop.HarvestItemId, allowNull: true) is not Object item || !Allowed(item)
+                || ItemRegistry.Create(crop.HarvestItemId, allowNull: true) is not Object item
+                || (!Allowed(item) && !(CommerceBoard.GardenUnlocked() && GardenProcessing.Flowers.Contains(item.QualifiedItemId)))
                 || item.Category == Object.SeedsCategory || item.Price <= 0)
                 continue;
 
@@ -199,7 +304,7 @@ internal sealed class ContractGoods
                     continue;
                 foreach (var row in ItemQueryResolver.TryResolve(entry, context, ItemQuerySearchMode.All))
                 {
-                    if (row.Item is Object { Category: Object.SeedsCategory } seed && Allowed(seed))
+                    if (row.Item is Object { Category: Object.SeedsCategory } seed && (Allowed(seed) || GardenProcessing.Seeds.Contains(seed.QualifiedItemId)))
                         result.Add(seed.QualifiedItemId);
                 }
             }

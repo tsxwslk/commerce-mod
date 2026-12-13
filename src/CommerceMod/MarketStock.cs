@@ -99,7 +99,7 @@ internal sealed class MarketStock
 
         table.SetHeldObject(null);
         display!.performRemoveAction();
-        table.modData[PendingItemKey] = display.QualifiedItemId;
+        table.modData[PendingItemKey] = GardenProcessing.MarketId(display);
         return display;
     }
 
@@ -205,7 +205,7 @@ internal sealed class MarketStock
         GetSupplyChests(location, table).Where(chest => !chest.GetMutex().IsLocked());
 
     private static bool IsMatchingStock(Object stock, Object display, int unitPrice) =>
-        stock.QualifiedItemId == display.QualifiedItemId && stock.Quality == display.Quality
+        GardenProcessing.MarketId(stock) == GardenProcessing.MarketId(display) && stock.Quality == display.Quality
         && stock.Stack > 0 && GetPrice(stock) > 0 && MarketPrice.GetSalePrice(stock) == unitPrice;
 
     internal static bool CanSell(Object? item) => item is { Stack: 1 } && !item.bigCraftable.Value && GetPrice(item) > 0;
@@ -237,9 +237,11 @@ internal sealed class MarketStock
         }
     }
 
-    private static IEnumerable<Chest> GetSupplyChests(GameLocation location, Furniture table)
+    private static IEnumerable<Chest> GetSupplyChests(GameLocation location, Furniture table) =>
+        AdjacentChests(location, new Rectangle(table.TileLocation.ToPoint(), new Point(table.getTilesWide(), table.getTilesHigh())));
+
+    internal static IEnumerable<Chest> AdjacentChests(GameLocation location, Rectangle bounds)
     {
-        var bounds = new Rectangle(table.TileLocation.ToPoint(), new Point(table.getTilesWide(), table.getTilesHigh()));
         for (int y = bounds.Top - 1; y <= bounds.Bottom; y++)
         {
             for (int x = bounds.Left - 1; x <= bounds.Right; x++)
@@ -253,12 +255,12 @@ internal sealed class MarketStock
         }
     }
 
-    internal static IEnumerable<Object> GetStockForQuotes(GameLocation location)
+    internal static IEnumerable<Object> GetStockForQuotes(GameLocation location, bool openStandsOnly = false)
     {
         var chests = new HashSet<Chest>();
         foreach (Furniture table in location.furniture)
         {
-            if (!table.IsTable())
+            if (!table.IsTable() || (openStandsOnly && location is Farm && !MarketRetail.IsOpen(table)))
                 continue;
 
             if (table.heldObject.Value is Object display)
@@ -287,7 +289,8 @@ internal sealed class MarketStock
         var items = chest.GetItemsForPlayer();
         for (int slot = 0; slot < items.Count; slot++)
         {
-            if (items[slot] is not Object stock || stock.QualifiedItemId != itemId || stock.Stack <= 0
+            if (items[slot] is not Object stock || stock.Stack <= 0
+                || (stock.QualifiedItemId != itemId && GardenProcessing.MarketId(stock) != itemId)
                 || GetPrice(stock) <= 0 || !table.performObjectDropInAction(stock, probe: false, who: null))
                 continue;
 

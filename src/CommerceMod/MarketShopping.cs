@@ -16,7 +16,7 @@ internal sealed class MarketShopping
     private static readonly (int Category, string[] Items)[] LewisPreferences =
     {
         (Object.VegetableCategory, new[] { "(O)24", "(O)256", "(O)272" }.Concat(CommerceBoard.SpringProduce).ToArray()),
-        (Object.flowersCategory, new[] { "(O)591", "(O)593", "(O)595", CommerceBoard.BouquetId }),
+        (Object.flowersCategory, new[] { "(O)591", "(O)593", "(O)595" }),
         (Object.EggCategory, new[] { "(O)176" }),
         (Object.MilkCategory, new[] { "(O)184" }),
         (Object.artisanGoodsCategory, new[] { "(O)306", "(O)424" })
@@ -34,7 +34,7 @@ internal sealed class MarketShopping
     {
         (Object.VegetableCategory, new[] { "(O)24", "(O)190", "(O)256", "(O)272", "(O)280" }.Concat(CommerceBoard.SpringProduce).ToArray()),
         (Object.FruitsCategory, new[] { "(O)254", "(O)258", "(O)282", "(O)613", "(O)634", "(O)636", "(O)637", "(O)638" }),
-        (Object.flowersCategory, new[] { "(O)591", "(O)593", "(O)595", "(O)597", CommerceBoard.BouquetId }),
+        (Object.flowersCategory, new[] { "(O)591", "(O)593", "(O)595", "(O)597" }),
         (Object.GreensCategory, new[] { "(O)16", "(O)20", "(O)22", "(O)78", "(O)257" }),
         (Object.FishCategory, new[] { "(O)129", "(O)136", "(O)142", "(O)701", "(O)702" }),
         (Object.EggCategory, new[] { "(O)176", "(O)442" }),
@@ -45,7 +45,7 @@ internal sealed class MarketShopping
     };
 
     internal sealed record Wish(string ItemId, int Category, int Quantity, bool FollowUp = false);
-    internal sealed record Purchase(Wish? Wish, int Quantity, bool Exact);
+    internal sealed record Purchase(Wish? Wish, int Quantity, bool Exact, bool OffSeason = false);
     internal IReadOnlyList<Wish> Wishes { get; }
     private readonly Dictionary<Wish, int> purchases = new();
     private readonly int desiredQuantity;
@@ -63,6 +63,8 @@ internal sealed class MarketShopping
             "Linus" => PickOriginalWishes(LinusPreferences, hash),
             _ => PickResidentWishes(buyer, hash)
         };
+        if (GardenMarket.Today.Pick(buyer, BinaryPrimitives.ReadInt32LittleEndian(hash.AsSpan(8)), desiredQuantity) is Wish garden)
+            daily = daily.Prepend(garden);
         Wishes = followUps.Concat(daily).GroupBy(wish => wish.Category).Select(group => group.First()).Take(2).ToArray();
     }
 
@@ -100,7 +102,6 @@ internal sealed class MarketShopping
     }
 
     private static bool IsAvailable(string id) => ItemRegistry.GetData(id) is not null
-        && (id != CommerceBoard.BouquetId || CommerceBoard.HasCompleted(Game1.getFarm()))
         && (!CommerceBoard.SpringProduce.Contains(id) || (Game1.season == Season.Spring && CommerceBoard.SpringSeedsUnlocked()))
         && (!IsMeat(id) || CommerceBoard.HasMeatSupply(Game1.getFarm()));
 
@@ -108,13 +109,20 @@ internal sealed class MarketShopping
 
     internal Purchase? ChoosePurchase(Object item, bool allowFallback)
     {
-        Wish? exact = Wishes.FirstOrDefault(wish => Matches(wish.ItemId, item.QualifiedItemId));
+        string marketId = GardenProcessing.MarketId(item);
+        Wish? exact = Wishes.FirstOrDefault(wish => Matches(wish.ItemId, marketId));
         if (exact is not null)
             return GetRemaining(exact) > 0 ? new Purchase(exact, GetRemaining(exact), Exact: true) : null;
 
-        Wish? sameCategory = Wishes.FirstOrDefault(wish => wish.Category == item.Category);
+        int category = ShoppingCategory(item);
+        Wish? sameCategory = Wishes.FirstOrDefault(wish => wish.Category == category);
         if (sameCategory is not null)
-            return GetRemaining(sameCategory) > 0 ? new Purchase(sameCategory, GetRemaining(sameCategory), Exact: false) : null;
+        {
+            if (category is GardenMarket.DriedCategory or GardenMarket.OilCategory || GetRemaining(sameCategory) <= 0)
+                return null;
+            bool offSeason = category == GardenMarket.BouquetCategory && !GardenMarket.Today.SameSeason(sameCategory.ItemId, marketId);
+            return new Purchase(sameCategory, GetRemaining(sameCategory), Exact: false, offSeason);
+        }
 
         return allowFallback && !HasBought && HasRemaining ? new Purchase(null, desiredQuantity, Exact: false) : null;
     }
@@ -122,8 +130,19 @@ internal sealed class MarketShopping
     internal (int Match, int Priority, int MissingQuantity) Rank(Purchase purchase, int available)
     {
         int priority = purchase.Wish == Wishes[0] ? 0 : 1;
-        int match = purchase.Exact ? 0 : purchase.Wish is not null ? 1 : 2;
+        int match = purchase.Exact ? 0 : purchase.Wish is null ? 3 : purchase.OffSeason ? 2 : 1;
         return (match, priority, purchase.Quantity - available);
+    }
+
+    internal static int ShoppingCategory(Object item) => GardenMarket.Today.Category(GardenProcessing.MarketId(item)) ?? item.Category;
+
+    internal static int? FollowUpCategory(string id)
+    {
+        if (GardenMarket.Today.Category(id) is int category)
+            return category;
+        if (id.Contains('|') || ItemRegistry.Create(id, allowNull: true) is not Object item)
+            return null;
+        return item.Category;
     }
 
     internal static string NormalizeItemId(string itemId) => itemId switch

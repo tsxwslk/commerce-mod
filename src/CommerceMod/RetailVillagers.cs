@@ -11,14 +11,23 @@ namespace CommerceMod;
 internal static class RetailVillagers
 {
     internal const int FirstArrival = 1000;
-    internal const int LastArrival = 2200;
+    private static bool IsJellyDay => Game1.season == Season.Summer && Game1.dayOfMonth == 28;
+    internal static bool IsRetailDay => IsJellyDay || MarketShopping.IsShoppingDay();
+    internal static int LastArrival => IsJellyDay ? 1730 : 2200;
     private const int ReturnBuffer = 10;
     private const int MinimumVisit = 30;
     private const int MaximumVisit = 120;
+    // Data/Characters keys whose vanilla sheets lack a complete four-direction walk cycle.
     private static readonly HashSet<string> ResidentsWithoutWalkingSprites = new(StringComparer.Ordinal)
     {
+        "Bouncer",
+        "Gil",
         "Gunther",
-        "Mr. Qi"
+        "Henchman",
+        "Marlon",
+        "Mister Qi",
+        "Mr. Qi",
+        "Old Mariner"
     };
     private static readonly Lazy<string[]> VanillaResidents = new(ReadResidents);
 
@@ -62,7 +71,7 @@ internal static class RetailVillagers
             next = Math.Min(next, Utility.ConvertTimeToMinutes(2130));
         if (time < starts)
             next = Math.Min(next, Utility.ConvertTimeToMinutes(starts));
-        int deadline = Math.Min(now + MaximumVisit, Math.Min(next - ReturnBuffer, 23 * 60));
+        int deadline = Math.Min(now + MaximumVisit, Math.Min(next - ReturnBuffer, IsJellyDay ? 18 * 60 : 23 * 60));
         return deadline - now >= MinimumVisit ? deadline : null;
     }
 
@@ -104,9 +113,7 @@ internal static class RetailVillagers
         ("Emily", "Saloon") => (1600, 2400),
         ("Clint", "Blacksmith") => (900, 1600),
         ("Harvey" or "Maru", "Hospital") => (900, 1500),
-        ("Gunther", "ArchaeologyHouse") => (800, 1800),
         ("Sandy", "SandyHouse") => (900, 2000),
-        ("Marlon" or "Gil", "AdventureGuild") => (1400, 2200),
         ("Morris", "JojaMart") => (900, 2100),
         ("Pam", "BusStop") when Game1.MasterPlayer.mailReceived.Contains("ccVault") => (1000, 1700),
         _ => (0, 0)

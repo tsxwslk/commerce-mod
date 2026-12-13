@@ -17,7 +17,8 @@ internal sealed class ProcurementContracts
     private const string QuestPrefix = "tsxwslk.CommerceMod_ProcurementContract_";
     private static readonly (string Buyer, ContractGoods.Kind Preferred)[] Buyers =
     {
-        ("Gus", ContractGoods.Kind.Processed), ("Pierre", ContractGoods.Kind.Crop), ("Marnie", ContractGoods.Kind.Animal)
+        ("Gus", ContractGoods.Kind.Processed), ("Pierre", ContractGoods.Kind.Crop), ("Marnie", ContractGoods.Kind.Animal),
+        ("Evelyn", ContractGoods.Kind.Garden)
     };
 
     private readonly MapControlsConfig config;
@@ -26,12 +27,13 @@ internal sealed class ProcurementContracts
     private Dictionary<string, Contract>? offers;
     private int offerDay = -1;
     private bool offerCornucopia;
+    private GardenMarket? offerGarden;
 
     internal sealed record Batch(int Opens, int Due, string ItemId, string ItemName, string? Flavor, int Quantity, int Reward,
         int? Delivered = null)
     {
         internal bool Accepts(Item? item) => item is Object obj &&
-            ContractGoods.NormalizeAnimal(obj.QualifiedItemId) == ItemId
+            (ContractGoods.NormalizeAnimal(obj.QualifiedItemId) == ItemId || GardenProcessing.MarketId(obj) == ItemId)
             && (Flavor is null || ItemRegistry.QualifyItemId(obj.GetPreservedItemId()) == Flavor);
     }
 
@@ -86,7 +88,7 @@ internal sealed class ProcurementContracts
     {
         int today = Game1.Date.TotalDays;
         bool cornucopia = config.IncludeCornucopiaInContracts;
-        if (offers is not null && offerDay == today && offerCornucopia == cornucopia)
+        if (offers is not null && offerDay == today && offerCornucopia == cornucopia && offerGarden == GardenMarket.Today)
             return offers;
 
         var candidates = new ContractGoods(cornucopia);
@@ -97,21 +99,41 @@ internal sealed class ProcurementContracts
             var random = Utility.CreateRandom(Game1.uniqueIDForThisGame, today, (int)preferred);
             var batches = new List<Batch>(Weeks);
             var used = new HashSet<(string, string?)>();
+            var usedCategories = new HashSet<int>();
+            bool garden = preferred == ContractGoods.Kind.Garden;
             for (int week = 0; week < Weeks; week++)
             {
-                ContractGoods.Good[] pool = pools[week];
+                ContractGoods.Good[] pool = garden ? candidates.GetGardenGoods(today + (week + 1) * DaysPerWeek) : pools[week];
                 if (pool.Length == 0)
                     break;
 
                 var unused = pool.Where(good => !used.Contains((good.ItemId, good.Flavor))).ToArray();
                 if (unused.Length == 0)
                     unused = pool;
-                var primary = unused.Where(good => good.Category == preferred).ToArray();
-                var available = primary.Length > 0 && (week == 0 || random.Next(3) != 0) ? primary : unused;
+                var available = unused;
+                if (garden)
+                {
+                    var groups = unused.GroupBy(good => good.ItemId == GardenProcessing.EssentialOil
+                        ? GardenMarket.OilCategory : GardenMarket.Today.Category(good.ItemId).GetValueOrDefault()).ToArray();
+                    var newKinds = groups.Where(group => !usedCategories.Contains(group.Key)).ToArray();
+                    if (newKinds.Length > 0)
+                        groups = newKinds;
+                    var selected = groups[random.Next(groups.Length)];
+                    usedCategories.Add(selected.Key);
+                    available = selected.ToArray();
+                }
+                else
+                {
+                    var primary = unused.Where(good => good.Category == preferred).ToArray();
+                    if (primary.Length > 0 && (week == 0 || random.Next(3) != 0))
+                        available = primary;
+                }
                 ContractGoods.Good item = available[random.Next(available.Length)];
                 used.Add((item.ItemId, item.Flavor));
                 int quantity = item.Category == ContractGoods.Kind.Crop ? random.Next(4, 7) : random.Next(2, 4);
                 quantity = Math.Min(quantity, item.MaxQuantity);
+                if (garden)
+                    candidates.ReserveGardenGoods(item, quantity);
                 int reward = (int)Math.Min(int.MaxValue, ((long)item.Price * quantity * 125 + 99) / 100);
                 batches.Add(new Batch(today + week * DaysPerWeek + 1, today + (week + 1) * DaysPerWeek,
                     item.ItemId, item.Name, item.Flavor, quantity, reward));
@@ -121,6 +143,7 @@ internal sealed class ProcurementContracts
         }
         offerDay = today;
         offerCornucopia = cornucopia;
+        offerGarden = GardenMarket.Today;
         return offers = generated;
     }
 
@@ -218,6 +241,8 @@ internal sealed class ProcurementContracts
     internal string Title(string buyer) => translation.Get("contracts.title", new { buyer = BuyerName(buyer) });
     private string ItemName(Batch batch)
     {
+        if (batch.ItemId == GardenProcessing.EssentialOil && batch.Flavor is string flower)
+            return GardenProcessing.DisplayName(GardenProcessing.OilId(flower), batch.ItemName);
         if (batch.Flavor is not null)
             return batch.ItemName;
         if (batch.ItemId == "(O)176")

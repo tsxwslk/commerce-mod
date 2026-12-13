@@ -13,6 +13,15 @@ internal sealed partial class CommerceBoard
 {
     internal const string WorkbenchId = "tsxwslk.CommerceMod_BouquetWorkbench";
     internal const string BouquetId = "(O)tsxwslk.CommerceMod_SpringBouquet";
+    internal static bool IsBasicBouquet(Item item) => item.QualifiedItemId is BouquetId
+        or "(O)tsxwslk.CommerceMod_SummerBouquet" or "(O)tsxwslk.CommerceMod_FallBouquet" or "(O)tsxwslk.CommerceMod_WinterBouquet";
+    internal static bool IsBouquet(Item item) => IsBasicBouquet(item)
+        || item.QualifiedItemId.StartsWith("(O)tsxwslk.CommerceMod_SpecialBouquet_", StringComparison.Ordinal);
+
+    // Daffodils and dandelions are filed under forage instead of flowers in Data/Objects.
+    private static bool IsFreshFlower(Item item) => item is StardewValley.Object flower && !flower.bigCraftable.Value
+        && !IsBouquet(item) && (flower.Category == StardewValley.Object.flowersCategory || item.QualifiedItemId is "(O)18" or "(O)22");
+
     // Fava beans inherit the original spring crop IDs so planted crops and stored stacks survive updates.
     internal static readonly string[] SpringProduce =
     {
@@ -32,9 +41,11 @@ internal sealed partial class CommerceBoard
     private const string Completed = "completed";
     private const string Expired = "expired";
     private const int ArknightsVisitDays = 2;
-    private sealed record Material(string Id, int Count, string[]? Alternatives = null, string? NameKey = null)
+    private sealed record Material(string Id, int Count, string[]? Alternatives = null, string? NameKey = null,
+        Func<Item, bool>? Filter = null)
     {
-        internal bool Matches(Item item) => item.QualifiedItemId == Id || Alternatives?.Contains(item.QualifiedItemId) == true;
+        internal bool Matches(Item item) => Filter?.Invoke(item)
+            ?? (item.QualifiedItemId == Id || Alternatives?.Contains(item.QualifiedItemId) == true);
     }
 
     private sealed record Commission(string TextKey, string SaveKey, string QuestId,
@@ -50,6 +61,15 @@ internal sealed partial class CommerceBoard
         "tsxwslk.CommerceMod_BouquetCommission", new Material[] { new("(O)388", 20), new("(O)771", 10) },
         () => ItemRegistry.GetData("(BC)" + WorkbenchId) is not null && CraftingRecipe.craftingRecipes.ContainsKey(WorkbenchId),
         () => Game1.player.craftingRecipes.TryAdd(WorkbenchId, 0));
+
+    private static readonly Commission Garden = new("garden", "tsxwslk.CommerceMod/GardenCommission",
+        "tsxwslk.CommerceMod_GardenCommission", new Material[]
+        {
+            new("(O)591", 10, NameKey: "commission.garden.flowers", Filter: IsFreshFlower),
+            new(BouquetId, 3, NameKey: "commission.garden.bouquets", Filter: IsBasicBouquet),
+            new("(O)771", 30)
+        },
+        () => GardenProcessing.Seeds.All(id => ItemRegistry.GetData(id) is not null), Prerequisite: HasCompleted);
 
     private static readonly Commission Pierre = new("pierre", "tsxwslk.CommerceMod/PierreCommission",
         "tsxwslk.CommerceMod_PierreCommission", new Material[] { new("(O)24", 8), new("(O)188", 4) },
@@ -110,7 +130,7 @@ internal sealed partial class CommerceBoard
             new Material[] { new("(O)613", 3), new("(O)340", 2) }, () => true,
             GoldReward: 650, PortraitAsset: "Mods/tsxwslk.CommerceMod/ExusiaiPortrait", Weekly: true)
     };
-    private static readonly Commission[] Commissions = new[] { Bouquet, Pierre, Marnie }.Concat(SeasonalTastings)
+    private static readonly Commission[] Commissions = new[] { Bouquet, Garden, Pierre, Marnie }.Concat(SeasonalTastings)
         .Append(SeafoodTasting).Append(MeatTasting).Concat(ArknightsCommissions).ToArray();
 
     private const string MeatSupplyKey = "tsxwslk.CommerceMod/MeatSupplyUnlocked";
@@ -131,6 +151,7 @@ internal sealed partial class CommerceBoard
     internal static void RegisterQueries()
     {
         GameStateQuery.Register("tsxwslk.CommerceMod_SpringSeedsUnlocked", (_, _) => SpringSeedsUnlocked());
+        GameStateQuery.Register("tsxwslk.CommerceMod_GardenUnlocked", (_, _) => GardenUnlocked());
         GameStateQuery.Register("tsxwslk.CommerceMod_QuailUnlocked", (_, _) => Context.IsWorldReady
             && Game1.GetFarmTypeID() == ModEntry.CommerceFarmId && GetState(Game1.getFarm(), Marnie) == Completed);
         GameStateQuery.Register("tsxwslk.CommerceMod_MeatTrialAvailable", (_, _) => Context.IsWorldReady
@@ -142,6 +163,8 @@ internal sealed partial class CommerceBoard
     }
 
     internal static bool HasCompleted(Farm farm) => GetState(farm, Bouquet) == Completed;
+    internal static bool GardenUnlocked() => Context.IsWorldReady && Game1.GetFarmTypeID() == ModEntry.CommerceFarmId
+        && GetState(Game1.getFarm(), Garden) == Completed;
     internal static bool SpringSeedsUnlocked() => Context.IsWorldReady && Game1.GetFarmTypeID() == ModEntry.CommerceFarmId
         && GetState(Game1.getFarm(), Pierre) == Completed;
     internal static bool HasMeatSupply(Farm farm) => farm.modData.ContainsKey(MeatSupplyKey);

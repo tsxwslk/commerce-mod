@@ -14,7 +14,7 @@ public sealed class ModEntry : Mod
     public override void Entry(IModHelper helper)
     {
         TreeDrawPatch.Apply(ModManifest.UniqueID, Monitor);
-        CrownDaisyDrawPatch.Apply(ModManifest.UniqueID);
+        CropRegrowthPatch.Apply(ModManifest.UniqueID);
         MapControlsConfig config = MapControlsConfig.Load(helper);
         config.RegisterMenu(helper, ModManifest);
         FarmShop.Register(helper, ModManifest.UniqueID);
@@ -31,7 +31,8 @@ public sealed class ModEntry : Mod
         var services = new CommerceServices(helper, retail, contracts);
         helper.Events.GameLoop.SaveLoaded += (_, _) => services.SyncCommissionJournal();
         helper.Events.GameLoop.DayStarted += (_, _) => services.SyncCommissionJournal();
-        BouquetWorkbench.Register(ModManifest.UniqueID, helper.Translation);
+        BouquetWorkbench.Register(ModManifest.UniqueID, helper);
+        GardenProcessing.Register(helper, ModManifest.UniqueID);
         new MarketStock(helper, Monitor).Register(ModManifest.UniqueID);
         GusOrder.Register(helper, ModManifest.UniqueID, retail.Ledger);
         helper.Events.Player.InventoryChanged += (_, e) =>

@@ -391,6 +391,11 @@
       "FromFile": "assets/SeasonalBouquets.png"
     },
     {
+      "Action": "Load",
+      "Target": "Mods/tsxwslk.CommerceMod/SpecialBouquets",
+      "FromFile": "assets/SpecialBouquets.png"
+    },
+    {
       "Action": "EditData",
       "Target": "Data/BigCraftables",
       "Entries": {
@@ -412,6 +417,21 @@
     },
     {
       "Action": "Load",
+      "Target": "Mods/tsxwslk.CommerceMod/GardenFlowers",
+      "FromFile": "assets/GardenFlowers.png"
+    },
+    {
+      "Action": "Load",
+      "Target": "Mods/tsxwslk.CommerceMod/DriedFlowers",
+      "FromFile": "assets/DriedFlowers.png"
+    },
+    {
+      "Action": "Load",
+      "Target": "Mods/tsxwslk.CommerceMod/GardenCrops",
+      "FromFile": "assets/GardenCrops.png"
+    },
+    {
+      "Action": "Load",
       "Target": "Mods/tsxwslk.CommerceMod/SpringProduce",
       "FromFile": "assets/SpringProduce.png"
     },
@@ -424,6 +444,127 @@
       "Action": "EditData",
       "Target": "Data/Crops",
       "Entries": {
+        "tsxwslk.CommerceMod_GardenBabysBreathSeeds": {
+          "Seasons": ["Spring"],
+          "DaysInPhase": [1,1,2,2],
+          "RegrowDays": 3,
+          "HarvestItemId": "tsxwslk.CommerceMod_GardenBabysBreath",
+          "Texture": "Mods/tsxwslk.CommerceMod/GardenCrops",
+          "SpriteIndex": 0
+        },
+        "tsxwslk.CommerceMod_GardenForgetMeNotSeeds": {
+          "Seasons": ["Spring"],
+          "DaysInPhase": [1,2,2,2],
+          "RegrowDays": 3,
+          "HarvestItemId": "tsxwslk.CommerceMod_GardenForgetMeNot",
+          "Texture": "Mods/tsxwslk.CommerceMod/GardenCrops",
+          "SpriteIndex": 1
+        },
+        "tsxwslk.CommerceMod_GardenSnapdragonSeeds": {
+          "Seasons": ["Spring"],
+          "DaysInPhase": [1,2,2,3],
+          "HarvestItemId": "tsxwslk.CommerceMod_GardenSnapdragon",
+          "Texture": "Mods/tsxwslk.CommerceMod/GardenCrops",
+          "SpriteIndex": 2
+        },
+        "tsxwslk.CommerceMod_GardenAnemoneSeeds": {
+          "Seasons": ["Spring"],
+          "DaysInPhase": [1,2,3,3],
+          "HarvestItemId": "tsxwslk.CommerceMod_GardenAnemone",
+          "Texture": "Mods/tsxwslk.CommerceMod/GardenCrops",
+          "SpriteIndex": 3
+        },
+        "tsxwslk.CommerceMod_GardenLisianthusSeeds": {
+          "Seasons": ["Summer"],
+          "DaysInPhase": [2,2,3,3],
+          "RegrowDays": 5,
+          "HarvestItemId": "tsxwslk.CommerceMod_GardenLisianthus",
+          "Texture": "Mods/tsxwslk.CommerceMod/GardenCrops",
+          "SpriteIndex": 4
+        },
+        "tsxwslk.CommerceMod_GardenZinniaSeeds": {
+          "Seasons": ["Summer"],
+          "DaysInPhase": [1,1,2,2],
+          "RegrowDays": 3,
+          "HarvestItemId": "tsxwslk.CommerceMod_GardenZinnia",
+          "Texture": "Mods/tsxwslk.CommerceMod/GardenCrops",
+          "SpriteIndex": 5
+        },
+        "tsxwslk.CommerceMod_GardenPlumbagoSeeds": {
+          "Seasons": ["Summer"],
+          "DaysInPhase": [1,2,2,3],
+          "RegrowDays": 4,
+          "HarvestItemId": "tsxwslk.CommerceMod_GardenPlumbago",
+          "Texture": "Mods/tsxwslk.CommerceMod/GardenCrops",
+          "SpriteIndex": 6
+        },
+        "tsxwslk.CommerceMod_GardenGlobeAmaranthSeeds": {
+          "Seasons": ["Summer"],
+          "DaysInPhase": [1,2,2,2],
+          "RegrowDays": 3,
+          "HarvestItemId": "tsxwslk.CommerceMod_GardenGlobeAmaranth",
+          "Texture": "Mods/tsxwslk.CommerceMod/GardenCrops",
+          "SpriteIndex": 7
+        },
+        "tsxwslk.CommerceMod_GardenStrawflowerSeeds": {
+          "Seasons": ["Fall"],
+          "DaysInPhase": [1,2,2,3],
+          "RegrowDays": 4,
+          "HarvestItemId": "tsxwslk.CommerceMod_GardenStrawflower",
+          "Texture": "Mods/tsxwslk.CommerceMod/GardenCrops",
+          "SpriteIndex": 8
+        },
+        "tsxwslk.CommerceMod_GardenCockscombSeeds": {
+          "Seasons": ["Fall"],
+          "DaysInPhase": [1,2,2,3],
+          "HarvestItemId": "tsxwslk.CommerceMod_GardenCockscomb",
+          "Texture": "Mods/tsxwslk.CommerceMod/GardenCrops",
+          "SpriteIndex": 9
+        },
+        "tsxwslk.CommerceMod_GardenCosmosSeeds": {
+          "Seasons": ["Fall"],
+          "DaysInPhase": [1,1,2,2],
+          "RegrowDays": 3,
+          "HarvestItemId": "tsxwslk.CommerceMod_GardenCosmos",
+          "Texture": "Mods/tsxwslk.CommerceMod/GardenCrops",
+          "SpriteIndex": 10
+        },
+        "tsxwslk.CommerceMod_GardenGentianSeeds": {
+          "Seasons": ["Fall"],
+          "DaysInPhase": [2,2,3,3],
+          "HarvestItemId": "tsxwslk.CommerceMod_GardenGentian",
+          "Texture": "Mods/tsxwslk.CommerceMod/GardenCrops",
+          "SpriteIndex": 11
+        },
+        "tsxwslk.CommerceMod_GardenSnowdropSeeds": {
+          "Seasons": ["Winter"],
+          "DaysInPhase": [1,2,2,2],
+          "HarvestItemId": "tsxwslk.CommerceMod_GardenSnowdrop",
+          "Texture": "Mods/tsxwslk.CommerceMod/GardenCrops",
+          "SpriteIndex": 12
+        },
+        "tsxwslk.CommerceMod_GardenPoinsettiaSeeds": {
+          "Seasons": ["Winter"],
+          "DaysInPhase": [2,2,3,3],
+          "HarvestItemId": "tsxwslk.CommerceMod_GardenPoinsettia",
+          "Texture": "Mods/tsxwslk.CommerceMod/GardenCrops",
+          "SpriteIndex": 13
+        },
+        "tsxwslk.CommerceMod_GardenAmaryllisSeeds": {
+          "Seasons": ["Winter"],
+          "DaysInPhase": [2,3,3,4],
+          "HarvestItemId": "tsxwslk.CommerceMod_GardenAmaryllis",
+          "Texture": "Mods/tsxwslk.CommerceMod/GardenCrops",
+          "SpriteIndex": 14
+        },
+        "tsxwslk.CommerceMod_GardenPussyWillowSeeds": {
+          "Seasons": ["Winter"],
+          "DaysInPhase": [1,2,2,3],
+          "RegrowDays": 4,
+          "HarvestItemId": "tsxwslk.CommerceMod_GardenPussyWillow",
+          "Texture": "Mods/tsxwslk.CommerceMod/GardenCrops",
+          "SpriteIndex": 15
+        },
         "tsxwslk.CommerceMod_PakChoiSeeds": {
           "Seasons": ["Spring"],
           "DaysInPhase": [1, 1, 1, 2],
@@ -455,6 +596,134 @@
       "Target": "Data/Shops",
       "TargetField": ["SeedShop", "Items"],
       "Entries": {
+        "tsxwslk.CommerceMod_GardenBabysBreathSeeds": {
+          "Id": "tsxwslk.CommerceMod_GardenBabysBreathSeeds",
+          "ItemId": "(O)tsxwslk.CommerceMod_GardenBabysBreathSeeds",
+          "Condition": "SEASON spring, tsxwslk.CommerceMod_GardenUnlocked",
+          "Price": 80,
+          "IgnoreShopPriceModifiers": true,
+          "ApplyProfitMargins": true
+        },
+        "tsxwslk.CommerceMod_GardenForgetMeNotSeeds": {
+          "Id": "tsxwslk.CommerceMod_GardenForgetMeNotSeeds",
+          "ItemId": "(O)tsxwslk.CommerceMod_GardenForgetMeNotSeeds",
+          "Condition": "SEASON spring, tsxwslk.CommerceMod_GardenUnlocked",
+          "Price": 90,
+          "IgnoreShopPriceModifiers": true,
+          "ApplyProfitMargins": true
+        },
+        "tsxwslk.CommerceMod_GardenSnapdragonSeeds": {
+          "Id": "tsxwslk.CommerceMod_GardenSnapdragonSeeds",
+          "ItemId": "(O)tsxwslk.CommerceMod_GardenSnapdragonSeeds",
+          "Condition": "SEASON spring, tsxwslk.CommerceMod_GardenUnlocked",
+          "Price": 45,
+          "IgnoreShopPriceModifiers": true,
+          "ApplyProfitMargins": true
+        },
+        "tsxwslk.CommerceMod_GardenAnemoneSeeds": {
+          "Id": "tsxwslk.CommerceMod_GardenAnemoneSeeds",
+          "ItemId": "(O)tsxwslk.CommerceMod_GardenAnemoneSeeds",
+          "Condition": "SEASON spring, tsxwslk.CommerceMod_GardenUnlocked",
+          "Price": 70,
+          "IgnoreShopPriceModifiers": true,
+          "ApplyProfitMargins": true
+        },
+        "tsxwslk.CommerceMod_GardenLisianthusSeeds": {
+          "Id": "tsxwslk.CommerceMod_GardenLisianthusSeeds",
+          "ItemId": "(O)tsxwslk.CommerceMod_GardenLisianthusSeeds",
+          "Condition": "SEASON summer, tsxwslk.CommerceMod_GardenUnlocked",
+          "Price": 150,
+          "IgnoreShopPriceModifiers": true,
+          "ApplyProfitMargins": true
+        },
+        "tsxwslk.CommerceMod_GardenZinniaSeeds": {
+          "Id": "tsxwslk.CommerceMod_GardenZinniaSeeds",
+          "ItemId": "(O)tsxwslk.CommerceMod_GardenZinniaSeeds",
+          "Condition": "SEASON summer, tsxwslk.CommerceMod_GardenUnlocked",
+          "Price": 75,
+          "IgnoreShopPriceModifiers": true,
+          "ApplyProfitMargins": true
+        },
+        "tsxwslk.CommerceMod_GardenPlumbagoSeeds": {
+          "Id": "tsxwslk.CommerceMod_GardenPlumbagoSeeds",
+          "ItemId": "(O)tsxwslk.CommerceMod_GardenPlumbagoSeeds",
+          "Condition": "SEASON summer, tsxwslk.CommerceMod_GardenUnlocked",
+          "Price": 100,
+          "IgnoreShopPriceModifiers": true,
+          "ApplyProfitMargins": true
+        },
+        "tsxwslk.CommerceMod_GardenGlobeAmaranthSeeds": {
+          "Id": "tsxwslk.CommerceMod_GardenGlobeAmaranthSeeds",
+          "ItemId": "(O)tsxwslk.CommerceMod_GardenGlobeAmaranthSeeds",
+          "Condition": "SEASON summer, tsxwslk.CommerceMod_GardenUnlocked",
+          "Price": 90,
+          "IgnoreShopPriceModifiers": true,
+          "ApplyProfitMargins": true
+        },
+        "tsxwslk.CommerceMod_GardenStrawflowerSeeds": {
+          "Id": "tsxwslk.CommerceMod_GardenStrawflowerSeeds",
+          "ItemId": "(O)tsxwslk.CommerceMod_GardenStrawflowerSeeds",
+          "Condition": "SEASON fall, tsxwslk.CommerceMod_GardenUnlocked",
+          "Price": 100,
+          "IgnoreShopPriceModifiers": true,
+          "ApplyProfitMargins": true
+        },
+        "tsxwslk.CommerceMod_GardenCockscombSeeds": {
+          "Id": "tsxwslk.CommerceMod_GardenCockscombSeeds",
+          "ItemId": "(O)tsxwslk.CommerceMod_GardenCockscombSeeds",
+          "Condition": "SEASON fall, tsxwslk.CommerceMod_GardenUnlocked",
+          "Price": 50,
+          "IgnoreShopPriceModifiers": true,
+          "ApplyProfitMargins": true
+        },
+        "tsxwslk.CommerceMod_GardenCosmosSeeds": {
+          "Id": "tsxwslk.CommerceMod_GardenCosmosSeeds",
+          "ItemId": "(O)tsxwslk.CommerceMod_GardenCosmosSeeds",
+          "Condition": "SEASON fall, tsxwslk.CommerceMod_GardenUnlocked",
+          "Price": 75,
+          "IgnoreShopPriceModifiers": true,
+          "ApplyProfitMargins": true
+        },
+        "tsxwslk.CommerceMod_GardenGentianSeeds": {
+          "Id": "tsxwslk.CommerceMod_GardenGentianSeeds",
+          "ItemId": "(O)tsxwslk.CommerceMod_GardenGentianSeeds",
+          "Condition": "SEASON fall, tsxwslk.CommerceMod_GardenUnlocked",
+          "Price": 85,
+          "IgnoreShopPriceModifiers": true,
+          "ApplyProfitMargins": true
+        },
+        "tsxwslk.CommerceMod_GardenSnowdropSeeds": {
+          "Id": "tsxwslk.CommerceMod_GardenSnowdropSeeds",
+          "ItemId": "(O)tsxwslk.CommerceMod_GardenSnowdropSeeds",
+          "Condition": "SEASON winter, tsxwslk.CommerceMod_GardenUnlocked",
+          "Price": 40,
+          "IgnoreShopPriceModifiers": true,
+          "ApplyProfitMargins": true
+        },
+        "tsxwslk.CommerceMod_GardenPoinsettiaSeeds": {
+          "Id": "tsxwslk.CommerceMod_GardenPoinsettiaSeeds",
+          "ItemId": "(O)tsxwslk.CommerceMod_GardenPoinsettiaSeeds",
+          "Condition": "SEASON winter, tsxwslk.CommerceMod_GardenUnlocked",
+          "Price": 75,
+          "IgnoreShopPriceModifiers": true,
+          "ApplyProfitMargins": true
+        },
+        "tsxwslk.CommerceMod_GardenAmaryllisSeeds": {
+          "Id": "tsxwslk.CommerceMod_GardenAmaryllisSeeds",
+          "ItemId": "(O)tsxwslk.CommerceMod_GardenAmaryllisSeeds",
+          "Condition": "SEASON winter, tsxwslk.CommerceMod_GardenUnlocked",
+          "Price": 110,
+          "IgnoreShopPriceModifiers": true,
+          "ApplyProfitMargins": true
+        },
+        "tsxwslk.CommerceMod_GardenPussyWillowSeeds": {
+          "Id": "tsxwslk.CommerceMod_GardenPussyWillowSeeds",
+          "ItemId": "(O)tsxwslk.CommerceMod_GardenPussyWillowSeeds",
+          "Condition": "SEASON winter, tsxwslk.CommerceMod_GardenUnlocked",
+          "Price": 100,
+          "IgnoreShopPriceModifiers": true,
+          "ApplyProfitMargins": true
+        },
         "tsxwslk.CommerceMod_PakChoiSeeds": {
           "Id": "tsxwslk.CommerceMod_PakChoiSeeds",
           "ItemId": "(O)tsxwslk.CommerceMod_PakChoiSeeds",
@@ -715,6 +984,342 @@
           "Texture": "Mods/tsxwslk.CommerceMod/QuailEgg",
           "SpriteIndex": 0
         },
+        "tsxwslk.CommerceMod_GardenBabysBreathSeeds": {
+          "Name": "Commerce Baby's Breath Seeds",
+          "DisplayName": "{{i18n:garden.BabysBreath.seed}}",
+          "Description": "{{i18n:garden.BabysBreath.grow}}",
+          "Type": "Seeds",
+          "Category": -74,
+          "Price": 40,
+          "Texture": "Mods/tsxwslk.CommerceMod/GardenFlowers",
+          "SpriteIndex": 0
+        },
+        "tsxwslk.CommerceMod_GardenBabysBreath": {
+          "Name": "Commerce Baby's Breath",
+          "DisplayName": "{{i18n:garden.BabysBreath.name}}",
+          "Description": "{{i18n:garden.BabysBreath.description}}",
+          "Type": "Basic",
+          "Category": -80,
+          "Price": 40,
+          "ContextTags": ["color_white","flower_item","season_spring"],
+          "Texture": "Mods/tsxwslk.CommerceMod/GardenFlowers",
+          "SpriteIndex": 1
+        },
+        "tsxwslk.CommerceMod_GardenForgetMeNotSeeds": {
+          "Name": "Commerce Forget-Me-Not Seeds",
+          "DisplayName": "{{i18n:garden.ForgetMeNot.seed}}",
+          "Description": "{{i18n:garden.ForgetMeNot.grow}}",
+          "Type": "Seeds",
+          "Category": -74,
+          "Price": 45,
+          "Texture": "Mods/tsxwslk.CommerceMod/GardenFlowers",
+          "SpriteIndex": 2
+        },
+        "tsxwslk.CommerceMod_GardenForgetMeNot": {
+          "Name": "Commerce Forget-Me-Not",
+          "DisplayName": "{{i18n:garden.ForgetMeNot.name}}",
+          "Description": "{{i18n:garden.ForgetMeNot.description}}",
+          "Type": "Basic",
+          "Category": -80,
+          "Price": 50,
+          "ContextTags": ["color_blue","flower_item","season_spring"],
+          "Texture": "Mods/tsxwslk.CommerceMod/GardenFlowers",
+          "SpriteIndex": 3
+        },
+        "tsxwslk.CommerceMod_GardenSnapdragonSeeds": {
+          "Name": "Commerce Snapdragon Seeds",
+          "DisplayName": "{{i18n:garden.Snapdragon.seed}}",
+          "Description": "{{i18n:garden.Snapdragon.grow}}",
+          "Type": "Seeds",
+          "Category": -74,
+          "Price": 22,
+          "Texture": "Mods/tsxwslk.CommerceMod/GardenFlowers",
+          "SpriteIndex": 4
+        },
+        "tsxwslk.CommerceMod_GardenSnapdragon": {
+          "Name": "Commerce Snapdragon",
+          "DisplayName": "{{i18n:garden.Snapdragon.name}}",
+          "Description": "{{i18n:garden.Snapdragon.description}}",
+          "Type": "Basic",
+          "Category": -80,
+          "Price": 115,
+          "ContextTags": ["color_orange","flower_item","season_spring"],
+          "Texture": "Mods/tsxwslk.CommerceMod/GardenFlowers",
+          "SpriteIndex": 5
+        },
+        "tsxwslk.CommerceMod_GardenAnemoneSeeds": {
+          "Name": "Commerce Anemone Seeds",
+          "DisplayName": "{{i18n:garden.Anemone.seed}}",
+          "Description": "{{i18n:garden.Anemone.grow}}",
+          "Type": "Seeds",
+          "Category": -74,
+          "Price": 35,
+          "Texture": "Mods/tsxwslk.CommerceMod/GardenFlowers",
+          "SpriteIndex": 6
+        },
+        "tsxwslk.CommerceMod_GardenAnemone": {
+          "Name": "Commerce Anemone",
+          "DisplayName": "{{i18n:garden.Anemone.name}}",
+          "Description": "{{i18n:garden.Anemone.description}}",
+          "Type": "Basic",
+          "Category": -80,
+          "Price": 160,
+          "ContextTags": ["color_white","flower_item","season_spring"],
+          "Texture": "Mods/tsxwslk.CommerceMod/GardenFlowers",
+          "SpriteIndex": 7
+        },
+        "tsxwslk.CommerceMod_GardenLisianthusSeeds": {
+          "Name": "Commerce Lisianthus Seeds",
+          "DisplayName": "{{i18n:garden.Lisianthus.seed}}",
+          "Description": "{{i18n:garden.Lisianthus.grow}}",
+          "Type": "Seeds",
+          "Category": -74,
+          "Price": 75,
+          "Texture": "Mods/tsxwslk.CommerceMod/GardenFlowers",
+          "SpriteIndex": 8
+        },
+        "tsxwslk.CommerceMod_GardenLisianthus": {
+          "Name": "Commerce Lisianthus",
+          "DisplayName": "{{i18n:garden.Lisianthus.name}}",
+          "Description": "{{i18n:garden.Lisianthus.description}}",
+          "Type": "Basic",
+          "Category": -80,
+          "Price": 105,
+          "ContextTags": ["color_purple","flower_item","season_summer"],
+          "Texture": "Mods/tsxwslk.CommerceMod/GardenFlowers",
+          "SpriteIndex": 9
+        },
+        "tsxwslk.CommerceMod_GardenZinniaSeeds": {
+          "Name": "Commerce Zinnia Seeds",
+          "DisplayName": "{{i18n:garden.Zinnia.seed}}",
+          "Description": "{{i18n:garden.Zinnia.grow}}",
+          "Type": "Seeds",
+          "Category": -74,
+          "Price": 37,
+          "Texture": "Mods/tsxwslk.CommerceMod/GardenFlowers",
+          "SpriteIndex": 10
+        },
+        "tsxwslk.CommerceMod_GardenZinnia": {
+          "Name": "Commerce Zinnia",
+          "DisplayName": "{{i18n:garden.Zinnia.name}}",
+          "Description": "{{i18n:garden.Zinnia.description}}",
+          "Type": "Basic",
+          "Category": -80,
+          "Price": 45,
+          "ContextTags": ["color_orange","flower_item","season_summer"],
+          "Texture": "Mods/tsxwslk.CommerceMod/GardenFlowers",
+          "SpriteIndex": 11
+        },
+        "tsxwslk.CommerceMod_GardenPlumbagoSeeds": {
+          "Name": "Commerce Blue Plumbago Seeds",
+          "DisplayName": "{{i18n:garden.Plumbago.seed}}",
+          "Description": "{{i18n:garden.Plumbago.grow}}",
+          "Type": "Seeds",
+          "Category": -74,
+          "Price": 50,
+          "Texture": "Mods/tsxwslk.CommerceMod/GardenFlowers",
+          "SpriteIndex": 12
+        },
+        "tsxwslk.CommerceMod_GardenPlumbago": {
+          "Name": "Commerce Blue Plumbago",
+          "DisplayName": "{{i18n:garden.Plumbago.name}}",
+          "Description": "{{i18n:garden.Plumbago.description}}",
+          "Type": "Basic",
+          "Category": -80,
+          "Price": 65,
+          "ContextTags": ["color_blue","flower_item","season_summer"],
+          "Texture": "Mods/tsxwslk.CommerceMod/GardenFlowers",
+          "SpriteIndex": 13
+        },
+        "tsxwslk.CommerceMod_GardenGlobeAmaranthSeeds": {
+          "Name": "Commerce Globe Amaranth Seeds",
+          "DisplayName": "{{i18n:garden.GlobeAmaranth.seed}}",
+          "Description": "{{i18n:garden.GlobeAmaranth.grow}}",
+          "Type": "Seeds",
+          "Category": -74,
+          "Price": 45,
+          "Texture": "Mods/tsxwslk.CommerceMod/GardenFlowers",
+          "SpriteIndex": 14
+        },
+        "tsxwslk.CommerceMod_GardenGlobeAmaranth": {
+          "Name": "Commerce Globe Amaranth",
+          "DisplayName": "{{i18n:garden.GlobeAmaranth.name}}",
+          "Description": "{{i18n:garden.GlobeAmaranth.description}}",
+          "Type": "Basic",
+          "Category": -80,
+          "Price": 55,
+          "ContextTags": ["color_pink","flower_item","season_summer"],
+          "Texture": "Mods/tsxwslk.CommerceMod/GardenFlowers",
+          "SpriteIndex": 15
+        },
+        "tsxwslk.CommerceMod_GardenStrawflowerSeeds": {
+          "Name": "Commerce Strawflower Seeds",
+          "DisplayName": "{{i18n:garden.Strawflower.seed}}",
+          "Description": "{{i18n:garden.Strawflower.grow}}",
+          "Type": "Seeds",
+          "Category": -74,
+          "Price": 50,
+          "Texture": "Mods/tsxwslk.CommerceMod/GardenFlowers",
+          "SpriteIndex": 16
+        },
+        "tsxwslk.CommerceMod_GardenStrawflower": {
+          "Name": "Commerce Strawflower",
+          "DisplayName": "{{i18n:garden.Strawflower.name}}",
+          "Description": "{{i18n:garden.Strawflower.description}}",
+          "Type": "Basic",
+          "Category": -80,
+          "Price": 70,
+          "ContextTags": ["color_yellow","flower_item","season_fall"],
+          "Texture": "Mods/tsxwslk.CommerceMod/GardenFlowers",
+          "SpriteIndex": 17
+        },
+        "tsxwslk.CommerceMod_GardenCockscombSeeds": {
+          "Name": "Commerce Cockscomb Seeds",
+          "DisplayName": "{{i18n:garden.Cockscomb.seed}}",
+          "Description": "{{i18n:garden.Cockscomb.grow}}",
+          "Type": "Seeds",
+          "Category": -74,
+          "Price": 25,
+          "Texture": "Mods/tsxwslk.CommerceMod/GardenFlowers",
+          "SpriteIndex": 18
+        },
+        "tsxwslk.CommerceMod_GardenCockscomb": {
+          "Name": "Commerce Cockscomb",
+          "DisplayName": "{{i18n:garden.Cockscomb.name}}",
+          "Description": "{{i18n:garden.Cockscomb.description}}",
+          "Type": "Basic",
+          "Category": -80,
+          "Price": 125,
+          "ContextTags": ["color_red","flower_item","season_fall"],
+          "Texture": "Mods/tsxwslk.CommerceMod/GardenFlowers",
+          "SpriteIndex": 19
+        },
+        "tsxwslk.CommerceMod_GardenCosmosSeeds": {
+          "Name": "Commerce Cosmos Seeds",
+          "DisplayName": "{{i18n:garden.Cosmos.seed}}",
+          "Description": "{{i18n:garden.Cosmos.grow}}",
+          "Type": "Seeds",
+          "Category": -74,
+          "Price": 37,
+          "Texture": "Mods/tsxwslk.CommerceMod/GardenFlowers",
+          "SpriteIndex": 20
+        },
+        "tsxwslk.CommerceMod_GardenCosmos": {
+          "Name": "Commerce Cosmos",
+          "DisplayName": "{{i18n:garden.Cosmos.name}}",
+          "Description": "{{i18n:garden.Cosmos.description}}",
+          "Type": "Basic",
+          "Category": -80,
+          "Price": 45,
+          "ContextTags": ["color_pink","flower_item","season_fall"],
+          "Texture": "Mods/tsxwslk.CommerceMod/GardenFlowers",
+          "SpriteIndex": 21
+        },
+        "tsxwslk.CommerceMod_GardenGentianSeeds": {
+          "Name": "Commerce Gentian Seeds",
+          "DisplayName": "{{i18n:garden.Gentian.seed}}",
+          "Description": "{{i18n:garden.Gentian.grow}}",
+          "Type": "Seeds",
+          "Category": -74,
+          "Price": 42,
+          "Texture": "Mods/tsxwslk.CommerceMod/GardenFlowers",
+          "SpriteIndex": 22
+        },
+        "tsxwslk.CommerceMod_GardenGentian": {
+          "Name": "Commerce Gentian",
+          "DisplayName": "{{i18n:garden.Gentian.name}}",
+          "Description": "{{i18n:garden.Gentian.description}}",
+          "Type": "Basic",
+          "Category": -80,
+          "Price": 195,
+          "ContextTags": ["color_purple","flower_item","season_fall"],
+          "Texture": "Mods/tsxwslk.CommerceMod/GardenFlowers",
+          "SpriteIndex": 23
+        },
+        "tsxwslk.CommerceMod_GardenSnowdropSeeds": {
+          "Name": "Commerce Snowdrop Seeds",
+          "DisplayName": "{{i18n:garden.Snowdrop.seed}}",
+          "Description": "{{i18n:garden.Snowdrop.grow}}",
+          "Type": "Seeds",
+          "Category": -74,
+          "Price": 20,
+          "Texture": "Mods/tsxwslk.CommerceMod/GardenFlowers",
+          "SpriteIndex": 24
+        },
+        "tsxwslk.CommerceMod_GardenSnowdrop": {
+          "Name": "Commerce Snowdrop",
+          "DisplayName": "{{i18n:garden.Snowdrop.name}}",
+          "Description": "{{i18n:garden.Snowdrop.description}}",
+          "Type": "Basic",
+          "Category": -80,
+          "Price": 100,
+          "ContextTags": ["color_white","flower_item","season_winter"],
+          "Texture": "Mods/tsxwslk.CommerceMod/GardenFlowers",
+          "SpriteIndex": 25
+        },
+        "tsxwslk.CommerceMod_GardenPoinsettiaSeeds": {
+          "Name": "Commerce Poinsettia Seeds",
+          "DisplayName": "{{i18n:garden.Poinsettia.seed}}",
+          "Description": "{{i18n:garden.Poinsettia.grow}}",
+          "Type": "Seeds",
+          "Category": -74,
+          "Price": 37,
+          "Texture": "Mods/tsxwslk.CommerceMod/GardenFlowers",
+          "SpriteIndex": 26
+        },
+        "tsxwslk.CommerceMod_GardenPoinsettia": {
+          "Name": "Commerce Poinsettia",
+          "DisplayName": "{{i18n:garden.Poinsettia.name}}",
+          "Description": "{{i18n:garden.Poinsettia.description}}",
+          "Type": "Basic",
+          "Category": -80,
+          "Price": 175,
+          "ContextTags": ["color_red","flower_item","season_winter"],
+          "Texture": "Mods/tsxwslk.CommerceMod/GardenFlowers",
+          "SpriteIndex": 27
+        },
+        "tsxwslk.CommerceMod_GardenAmaryllisSeeds": {
+          "Name": "Commerce Amaryllis Seeds",
+          "DisplayName": "{{i18n:garden.Amaryllis.seed}}",
+          "Description": "{{i18n:garden.Amaryllis.grow}}",
+          "Type": "Seeds",
+          "Category": -74,
+          "Price": 55,
+          "Texture": "Mods/tsxwslk.CommerceMod/GardenFlowers",
+          "SpriteIndex": 28
+        },
+        "tsxwslk.CommerceMod_GardenAmaryllis": {
+          "Name": "Commerce Amaryllis",
+          "DisplayName": "{{i18n:garden.Amaryllis.name}}",
+          "Description": "{{i18n:garden.Amaryllis.description}}",
+          "Type": "Basic",
+          "Category": -80,
+          "Price": 240,
+          "ContextTags": ["color_red","flower_item","season_winter"],
+          "Texture": "Mods/tsxwslk.CommerceMod/GardenFlowers",
+          "SpriteIndex": 29
+        },
+        "tsxwslk.CommerceMod_GardenPussyWillowSeeds": {
+          "Name": "Commerce Pussy Willow Seeds",
+          "DisplayName": "{{i18n:garden.PussyWillow.seed}}",
+          "Description": "{{i18n:garden.PussyWillow.grow}}",
+          "Type": "Seeds",
+          "Category": -74,
+          "Price": 50,
+          "Texture": "Mods/tsxwslk.CommerceMod/GardenFlowers",
+          "SpriteIndex": 30
+        },
+        "tsxwslk.CommerceMod_GardenPussyWillow": {
+          "Name": "Commerce Pussy Willow",
+          "DisplayName": "{{i18n:garden.PussyWillow.name}}",
+          "Description": "{{i18n:garden.PussyWillow.description}}",
+          "Type": "Basic",
+          "Category": -80,
+          "Price": 65,
+          "ContextTags": ["color_white","flower_item","season_winter"],
+          "Texture": "Mods/tsxwslk.CommerceMod/GardenFlowers",
+          "SpriteIndex": 31
+        },
         "tsxwslk.CommerceMod_PakChoiSeeds": {
           "Name": "Commerce Fava Bean Seeds",
           "DisplayName": "{{i18n:fava-bean-seeds-name}}",
@@ -778,12 +1383,188 @@
           "Texture": "Mods/tsxwslk.CommerceMod/SpringProduce",
           "SpriteIndex": 5
         },
+        "tsxwslk.CommerceMod_DriedBabysBreath": {
+          "Name": "Commerce Dried BabysBreath",
+          "DisplayName": "{{i18n:garden.BabysBreath.dried}}",
+          "Description": "{{i18n:garden.dried-description}}",
+          "Type": "Basic",
+          "Category": -26,
+          "Price": 450,
+          "ExcludeFromShippingCollection": true,
+          "Texture": "Mods/tsxwslk.CommerceMod/DriedFlowers",
+          "SpriteIndex": 0
+        },
+        "tsxwslk.CommerceMod_DriedForgetMeNot": {
+          "Name": "Commerce Dried ForgetMeNot",
+          "DisplayName": "{{i18n:garden.ForgetMeNot.dried}}",
+          "Description": "{{i18n:garden.dried-description}}",
+          "Type": "Basic",
+          "Category": -26,
+          "Price": 550,
+          "ExcludeFromShippingCollection": true,
+          "Texture": "Mods/tsxwslk.CommerceMod/DriedFlowers",
+          "SpriteIndex": 1
+        },
+        "tsxwslk.CommerceMod_DriedSnapdragon": {
+          "Name": "Commerce Dried Snapdragon",
+          "DisplayName": "{{i18n:garden.Snapdragon.dried}}",
+          "Description": "{{i18n:garden.dried-description}}",
+          "Type": "Basic",
+          "Category": -26,
+          "Price": 1200,
+          "ExcludeFromShippingCollection": true,
+          "Texture": "Mods/tsxwslk.CommerceMod/DriedFlowers",
+          "SpriteIndex": 2
+        },
+        "tsxwslk.CommerceMod_DriedAnemone": {
+          "Name": "Commerce Dried Anemone",
+          "DisplayName": "{{i18n:garden.Anemone.dried}}",
+          "Description": "{{i18n:garden.dried-description}}",
+          "Type": "Basic",
+          "Category": -26,
+          "Price": 1650,
+          "ExcludeFromShippingCollection": true,
+          "Texture": "Mods/tsxwslk.CommerceMod/DriedFlowers",
+          "SpriteIndex": 3
+        },
+        "tsxwslk.CommerceMod_DriedLisianthus": {
+          "Name": "Commerce Dried Lisianthus",
+          "DisplayName": "{{i18n:garden.Lisianthus.dried}}",
+          "Description": "{{i18n:garden.dried-description}}",
+          "Type": "Basic",
+          "Category": -26,
+          "Price": 1100,
+          "ExcludeFromShippingCollection": true,
+          "Texture": "Mods/tsxwslk.CommerceMod/DriedFlowers",
+          "SpriteIndex": 4
+        },
+        "tsxwslk.CommerceMod_DriedZinnia": {
+          "Name": "Commerce Dried Zinnia",
+          "DisplayName": "{{i18n:garden.Zinnia.dried}}",
+          "Description": "{{i18n:garden.dried-description}}",
+          "Type": "Basic",
+          "Category": -26,
+          "Price": 500,
+          "ExcludeFromShippingCollection": true,
+          "Texture": "Mods/tsxwslk.CommerceMod/DriedFlowers",
+          "SpriteIndex": 5
+        },
+        "tsxwslk.CommerceMod_DriedPlumbago": {
+          "Name": "Commerce Dried Plumbago",
+          "DisplayName": "{{i18n:garden.Plumbago.dried}}",
+          "Description": "{{i18n:garden.dried-description}}",
+          "Type": "Basic",
+          "Category": -26,
+          "Price": 700,
+          "ExcludeFromShippingCollection": true,
+          "Texture": "Mods/tsxwslk.CommerceMod/DriedFlowers",
+          "SpriteIndex": 6
+        },
+        "tsxwslk.CommerceMod_DriedGlobeAmaranth": {
+          "Name": "Commerce Dried GlobeAmaranth",
+          "DisplayName": "{{i18n:garden.GlobeAmaranth.dried}}",
+          "Description": "{{i18n:garden.dried-description}}",
+          "Type": "Basic",
+          "Category": -26,
+          "Price": 600,
+          "ExcludeFromShippingCollection": true,
+          "Texture": "Mods/tsxwslk.CommerceMod/DriedFlowers",
+          "SpriteIndex": 7
+        },
+        "tsxwslk.CommerceMod_DriedStrawflower": {
+          "Name": "Commerce Dried Strawflower",
+          "DisplayName": "{{i18n:garden.Strawflower.dried}}",
+          "Description": "{{i18n:garden.dried-description}}",
+          "Type": "Basic",
+          "Category": -26,
+          "Price": 750,
+          "ExcludeFromShippingCollection": true,
+          "Texture": "Mods/tsxwslk.CommerceMod/DriedFlowers",
+          "SpriteIndex": 8
+        },
+        "tsxwslk.CommerceMod_DriedCockscomb": {
+          "Name": "Commerce Dried Cockscomb",
+          "DisplayName": "{{i18n:garden.Cockscomb.dried}}",
+          "Description": "{{i18n:garden.dried-description}}",
+          "Type": "Basic",
+          "Category": -26,
+          "Price": 1300,
+          "ExcludeFromShippingCollection": true,
+          "Texture": "Mods/tsxwslk.CommerceMod/DriedFlowers",
+          "SpriteIndex": 9
+        },
+        "tsxwslk.CommerceMod_DriedCosmos": {
+          "Name": "Commerce Dried Cosmos",
+          "DisplayName": "{{i18n:garden.Cosmos.dried}}",
+          "Description": "{{i18n:garden.dried-description}}",
+          "Type": "Basic",
+          "Category": -26,
+          "Price": 500,
+          "ExcludeFromShippingCollection": true,
+          "Texture": "Mods/tsxwslk.CommerceMod/DriedFlowers",
+          "SpriteIndex": 10
+        },
+        "tsxwslk.CommerceMod_DriedGentian": {
+          "Name": "Commerce Dried Gentian",
+          "DisplayName": "{{i18n:garden.Gentian.dried}}",
+          "Description": "{{i18n:garden.dried-description}}",
+          "Type": "Basic",
+          "Category": -26,
+          "Price": 2000,
+          "ExcludeFromShippingCollection": true,
+          "Texture": "Mods/tsxwslk.CommerceMod/DriedFlowers",
+          "SpriteIndex": 11
+        },
+        "tsxwslk.CommerceMod_DriedSnowdrop": {
+          "Name": "Commerce Dried Snowdrop",
+          "DisplayName": "{{i18n:garden.Snowdrop.dried}}",
+          "Description": "{{i18n:garden.dried-description}}",
+          "Type": "Basic",
+          "Category": -26,
+          "Price": 1050,
+          "ExcludeFromShippingCollection": true,
+          "Texture": "Mods/tsxwslk.CommerceMod/DriedFlowers",
+          "SpriteIndex": 12
+        },
+        "tsxwslk.CommerceMod_DriedPoinsettia": {
+          "Name": "Commerce Dried Poinsettia",
+          "DisplayName": "{{i18n:garden.Poinsettia.dried}}",
+          "Description": "{{i18n:garden.dried-description}}",
+          "Type": "Basic",
+          "Category": -26,
+          "Price": 1800,
+          "ExcludeFromShippingCollection": true,
+          "Texture": "Mods/tsxwslk.CommerceMod/DriedFlowers",
+          "SpriteIndex": 13
+        },
+        "tsxwslk.CommerceMod_DriedAmaryllis": {
+          "Name": "Commerce Dried Amaryllis",
+          "DisplayName": "{{i18n:garden.Amaryllis.dried}}",
+          "Description": "{{i18n:garden.dried-description}}",
+          "Type": "Basic",
+          "Category": -26,
+          "Price": 2450,
+          "ExcludeFromShippingCollection": true,
+          "Texture": "Mods/tsxwslk.CommerceMod/DriedFlowers",
+          "SpriteIndex": 14
+        },
+        "tsxwslk.CommerceMod_DriedPussyWillow": {
+          "Name": "Commerce Dried PussyWillow",
+          "DisplayName": "{{i18n:garden.PussyWillow.dried}}",
+          "Description": "{{i18n:garden.dried-description}}",
+          "Type": "Basic",
+          "Category": -26,
+          "Price": 700,
+          "ExcludeFromShippingCollection": true,
+          "Texture": "Mods/tsxwslk.CommerceMod/DriedFlowers",
+          "SpriteIndex": 15
+        },
         "tsxwslk.CommerceMod_SpringBouquet": {
           "Name": "Spring Bouquet",
           "DisplayName": "{{i18n:spring-bouquet-name}}",
           "Description": "{{i18n:spring-bouquet-description}}",
           "Type": "Basic",
-          "Category": -80,
+          "Category": -26,
           "Price": 220,
           "Texture": "Mods/tsxwslk.CommerceMod/SeasonalBouquets",
           "SpriteIndex": 0
@@ -793,9 +1574,8 @@
           "DisplayName": "{{i18n:summer-bouquet-name}}",
           "Description": "{{i18n:summer-bouquet-description}}",
           "Type": "Basic",
-          "Category": -80,
-          "Price": 220,
-          "ExcludeFromShippingCollection": true,
+          "Category": -26,
+          "Price": 300,
           "Texture": "Mods/tsxwslk.CommerceMod/SeasonalBouquets",
           "SpriteIndex": 1
         },
@@ -804,9 +1584,8 @@
           "DisplayName": "{{i18n:fall-bouquet-name}}",
           "Description": "{{i18n:fall-bouquet-description}}",
           "Type": "Basic",
-          "Category": -80,
-          "Price": 220,
-          "ExcludeFromShippingCollection": true,
+          "Category": -26,
+          "Price": 450,
           "Texture": "Mods/tsxwslk.CommerceMod/SeasonalBouquets",
           "SpriteIndex": 2
         },
@@ -815,11 +1594,170 @@
           "DisplayName": "{{i18n:winter-bouquet-name}}",
           "Description": "{{i18n:winter-bouquet-description}}",
           "Type": "Basic",
-          "Category": -80,
-          "Price": 220,
-          "ExcludeFromShippingCollection": true,
+          "Category": -26,
+          "Price": 260,
           "Texture": "Mods/tsxwslk.CommerceMod/SeasonalBouquets",
           "SpriteIndex": 3
+        },
+        "tsxwslk.CommerceMod_SpecialBouquet_FirstMeeting": {
+          "Name": "First Meeting Bouquet",
+          "DisplayName": "{{i18n:bouquet-first-meeting-name}}",
+          "Description": "{{i18n:bouquet-first-meeting-description}}",
+          "Type": "Basic",
+          "Category": -26,
+          "Price": 280,
+          "Texture": "Mods/tsxwslk.CommerceMod/SpecialBouquets",
+          "SpriteIndex": 0
+        },
+        "tsxwslk.CommerceMod_SpecialBouquet_SkyLetter": {
+          "Name": "Sky Letter Bouquet",
+          "DisplayName": "{{i18n:bouquet-sky-letter-name}}",
+          "Description": "{{i18n:bouquet-sky-letter-description}}",
+          "Type": "Basic",
+          "Category": -26,
+          "Price": 380,
+          "Texture": "Mods/tsxwslk.CommerceMod/SpecialBouquets",
+          "SpriteIndex": 1
+        },
+        "tsxwslk.CommerceMod_SpecialBouquet_SpringPrelude": {
+          "Name": "Spring Prelude Bouquet",
+          "DisplayName": "{{i18n:bouquet-spring-prelude-name}}",
+          "Description": "{{i18n:bouquet-spring-prelude-description}}",
+          "Type": "Basic",
+          "Category": -26,
+          "Price": 450,
+          "Texture": "Mods/tsxwslk.CommerceMod/SpecialBouquets",
+          "SpriteIndex": 2
+        },
+        "tsxwslk.CommerceMod_SpecialBouquet_LoveLetter": {
+          "Name": "Love in White Bouquet",
+          "DisplayName": "{{i18n:bouquet-love-letter-name}}",
+          "Description": "{{i18n:bouquet-love-letter-description}}",
+          "Type": "Basic",
+          "Category": -26,
+          "Price": 580,
+          "Texture": "Mods/tsxwslk.CommerceMod/SpecialBouquets",
+          "SpriteIndex": 3
+        },
+        "tsxwslk.CommerceMod_SpecialBouquet_SummerSky": {
+          "Name": "Summer Sky Bouquet",
+          "DisplayName": "{{i18n:bouquet-summer-sky-name}}",
+          "Description": "{{i18n:bouquet-summer-sky-description}}",
+          "Type": "Basic",
+          "Category": -26,
+          "Price": 420,
+          "Texture": "Mods/tsxwslk.CommerceMod/SpecialBouquets",
+          "SpriteIndex": 4
+        },
+        "tsxwslk.CommerceMod_SpecialBouquet_OrangeSoda": {
+          "Name": "Orange Soda Bouquet",
+          "DisplayName": "{{i18n:bouquet-orange-soda-name}}",
+          "Description": "{{i18n:bouquet-orange-soda-description}}",
+          "Type": "Basic",
+          "Category": -26,
+          "Price": 350,
+          "Texture": "Mods/tsxwslk.CommerceMod/SpecialBouquets",
+          "SpriteIndex": 5
+        },
+        "tsxwslk.CommerceMod_SpecialBouquet_Fireworks": {
+          "Name": "Fireworks Bouquet",
+          "DisplayName": "{{i18n:bouquet-fireworks-name}}",
+          "Description": "{{i18n:bouquet-fireworks-description}}",
+          "Type": "Basic",
+          "Category": -26,
+          "Price": 480,
+          "Texture": "Mods/tsxwslk.CommerceMod/SpecialBouquets",
+          "SpriteIndex": 6
+        },
+        "tsxwslk.CommerceMod_SpecialBouquet_SeaAndStars": {
+          "Name": "Sea & Stars Bouquet",
+          "DisplayName": "{{i18n:bouquet-sea-and-stars-name}}",
+          "Description": "{{i18n:bouquet-sea-and-stars-description}}",
+          "Type": "Basic",
+          "Category": -26,
+          "Price": 650,
+          "Texture": "Mods/tsxwslk.CommerceMod/SpecialBouquets",
+          "SpriteIndex": 7
+        },
+        "tsxwslk.CommerceMod_SpecialBouquet_GoldenFields": {
+          "Name": "Golden Fields Bouquet",
+          "DisplayName": "{{i18n:bouquet-golden-fields-name}}",
+          "Description": "{{i18n:bouquet-golden-fields-description}}",
+          "Type": "Basic",
+          "Category": -26,
+          "Price": 380,
+          "Texture": "Mods/tsxwslk.CommerceMod/SpecialBouquets",
+          "SpriteIndex": 8
+        },
+        "tsxwslk.CommerceMod_SpecialBouquet_Sunset": {
+          "Name": "Afterglow Bouquet",
+          "DisplayName": "{{i18n:bouquet-sunset-name}}",
+          "Description": "{{i18n:bouquet-sunset-description}}",
+          "Type": "Basic",
+          "Category": -26,
+          "Price": 520,
+          "Texture": "Mods/tsxwslk.CommerceMod/SpecialBouquets",
+          "SpriteIndex": 9
+        },
+        "tsxwslk.CommerceMod_SpecialBouquet_AutumnWhisper": {
+          "Name": "Fall Whisper Bouquet",
+          "DisplayName": "{{i18n:bouquet-autumn-whisper-name}}",
+          "Description": "{{i18n:bouquet-autumn-whisper-description}}",
+          "Type": "Basic",
+          "Category": -26,
+          "Price": 560,
+          "Texture": "Mods/tsxwslk.CommerceMod/SpecialBouquets",
+          "SpriteIndex": 10
+        },
+        "tsxwslk.CommerceMod_SpecialBouquet_Twilight": {
+          "Name": "Twilit Woods Bouquet",
+          "DisplayName": "{{i18n:bouquet-twilight-name}}",
+          "Description": "{{i18n:bouquet-twilight-description}}",
+          "Type": "Basic",
+          "Category": -26,
+          "Price": 780,
+          "Texture": "Mods/tsxwslk.CommerceMod/SpecialBouquets",
+          "SpriteIndex": 11
+        },
+        "tsxwslk.CommerceMod_SpecialBouquet_FirstSnow": {
+          "Name": "First Snow Bouquet",
+          "DisplayName": "{{i18n:bouquet-first-snow-name}}",
+          "Description": "{{i18n:bouquet-first-snow-description}}",
+          "Type": "Basic",
+          "Category": -26,
+          "Price": 360,
+          "Texture": "Mods/tsxwslk.CommerceMod/SpecialBouquets",
+          "SpriteIndex": 12
+        },
+        "tsxwslk.CommerceMod_SpecialBouquet_Moonlight": {
+          "Name": "Silver Moon Bouquet",
+          "DisplayName": "{{i18n:bouquet-moonlight-name}}",
+          "Description": "{{i18n:bouquet-moonlight-description}}",
+          "Type": "Basic",
+          "Category": -26,
+          "Price": 420,
+          "Texture": "Mods/tsxwslk.CommerceMod/SpecialBouquets",
+          "SpriteIndex": 13
+        },
+        "tsxwslk.CommerceMod_SpecialBouquet_WinterCarol": {
+          "Name": "Winter Carol Bouquet",
+          "DisplayName": "{{i18n:bouquet-winter-carol-name}}",
+          "Description": "{{i18n:bouquet-winter-carol-description}}",
+          "Type": "Basic",
+          "Category": -26,
+          "Price": 600,
+          "Texture": "Mods/tsxwslk.CommerceMod/SpecialBouquets",
+          "SpriteIndex": 14
+        },
+        "tsxwslk.CommerceMod_SpecialBouquet_HearthAndSnow": {
+          "Name": "Hearth & Snow Bouquet",
+          "DisplayName": "{{i18n:bouquet-hearth-and-snow-name}}",
+          "Description": "{{i18n:bouquet-hearth-and-snow-description}}",
+          "Type": "Basic",
+          "Category": -26,
+          "Price": 800,
+          "Texture": "Mods/tsxwslk.CommerceMod/SpecialBouquets",
+          "SpriteIndex": 15
         }
       }
     },
@@ -841,6 +1779,183 @@
               "OutputItem": [
                 { "ItemId": "(O)tsxwslk.CommerceMod_SpringBouquet" }
               ],
+              "MinutesUntilReady": 60
+            },
+            {
+              "Id": "SummerBouquet",
+              "Triggers": [
+                { "Id": "Poppy", "RequiredItemId": "(O)376", "RequiredCount": 1 },
+                { "Id": "SummerSpangle", "RequiredItemId": "(O)593", "RequiredCount": 1 }
+              ],
+              "OutputItem": [{ "ItemId": "(O)tsxwslk.CommerceMod_SummerBouquet" }],
+              "MinutesUntilReady": 60
+            },
+            {
+              "Id": "FallBouquet",
+              "Triggers": [
+                { "Id": "Sunflower", "RequiredItemId": "(O)421", "RequiredCount": 1 },
+                { "Id": "FairyRose", "RequiredItemId": "(O)595", "RequiredCount": 1 }
+              ],
+              "OutputItem": [{ "ItemId": "(O)tsxwslk.CommerceMod_FallBouquet" }],
+              "MinutesUntilReady": 60
+            },
+            {
+              "Id": "WinterBouquet",
+              "Triggers": [{ "Id": "Crocus", "RequiredItemId": "(O)418", "RequiredCount": 2 }],
+              "OutputItem": [{ "ItemId": "(O)tsxwslk.CommerceMod_WinterBouquet" }],
+              "MinutesUntilReady": 60
+            },
+            {
+              "Id": "SpringBouquet_FirstMeeting",
+              "Triggers": [
+                { "Id": "Tulip", "RequiredItemId": "(O)591", "RequiredCount": 1 },
+                { "Id": "BabysBreath", "RequiredItemId": "(O)tsxwslk.CommerceMod_GardenBabysBreath", "RequiredCount": 1 }
+              ],
+              "OutputItem": [{ "ItemId": "(O)tsxwslk.CommerceMod_SpecialBouquet_FirstMeeting" }],
+              "MinutesUntilReady": 60
+            },
+            {
+              "Id": "SpringBouquet_SkyLetter",
+              "Triggers": [
+                { "Id": "ForgetMeNot", "RequiredItemId": "(O)tsxwslk.CommerceMod_GardenForgetMeNot", "RequiredCount": 1 },
+                { "Id": "BlueJazz", "RequiredItemId": "(O)597", "RequiredCount": 1 },
+                { "Id": "BabysBreath", "RequiredItemId": "(O)tsxwslk.CommerceMod_GardenBabysBreath", "RequiredCount": 1 }
+              ],
+              "OutputItem": [{ "ItemId": "(O)tsxwslk.CommerceMod_SpecialBouquet_SkyLetter" }],
+              "MinutesUntilReady": 60
+            },
+            {
+              "Id": "SpringBouquet_SpringPrelude",
+              "Triggers": [
+                { "Id": "Snapdragon", "RequiredItemId": "(O)tsxwslk.CommerceMod_GardenSnapdragon", "RequiredCount": 1 },
+                { "Id": "Tulip", "RequiredItemId": "(O)591", "RequiredCount": 1 },
+                { "Id": "BabysBreath", "RequiredItemId": "(O)tsxwslk.CommerceMod_GardenBabysBreath", "RequiredCount": 1 }
+              ],
+              "OutputItem": [{ "ItemId": "(O)tsxwslk.CommerceMod_SpecialBouquet_SpringPrelude" }],
+              "MinutesUntilReady": 60
+            },
+            {
+              "Id": "SpringBouquet_LoveLetter",
+              "Triggers": [
+                { "Id": "Anemone", "RequiredItemId": "(O)tsxwslk.CommerceMod_GardenAnemone", "RequiredCount": 1 },
+                { "Id": "ForgetMeNot", "RequiredItemId": "(O)tsxwslk.CommerceMod_GardenForgetMeNot", "RequiredCount": 1 },
+                { "Id": "BabysBreath", "RequiredItemId": "(O)tsxwslk.CommerceMod_GardenBabysBreath", "RequiredCount": 1 }
+              ],
+              "OutputItem": [{ "ItemId": "(O)tsxwslk.CommerceMod_SpecialBouquet_LoveLetter" }],
+              "MinutesUntilReady": 60
+            },
+            {
+              "Id": "SummerBouquet_SummerSky",
+              "Triggers": [
+                { "Id": "Plumbago", "RequiredItemId": "(O)tsxwslk.CommerceMod_GardenPlumbago", "RequiredCount": 1 },
+                { "Id": "Lisianthus", "RequiredItemId": "(O)tsxwslk.CommerceMod_GardenLisianthus", "RequiredCount": 1 }
+              ],
+              "OutputItem": [{ "ItemId": "(O)tsxwslk.CommerceMod_SpecialBouquet_SummerSky" }],
+              "MinutesUntilReady": 60
+            },
+            {
+              "Id": "SummerBouquet_OrangeSoda",
+              "Triggers": [
+                { "Id": "Zinnia", "RequiredItemId": "(O)tsxwslk.CommerceMod_GardenZinnia", "RequiredCount": 1 },
+                { "Id": "SummerSpangle", "RequiredItemId": "(O)593", "RequiredCount": 1 }
+              ],
+              "OutputItem": [{ "ItemId": "(O)tsxwslk.CommerceMod_SpecialBouquet_OrangeSoda" }],
+              "MinutesUntilReady": 60
+            },
+            {
+              "Id": "SummerBouquet_Fireworks",
+              "Triggers": [
+                { "Id": "GlobeAmaranth", "RequiredItemId": "(O)tsxwslk.CommerceMod_GardenGlobeAmaranth", "RequiredCount": 1 },
+                { "Id": "Poppy", "RequiredItemId": "(O)376", "RequiredCount": 1 },
+                { "Id": "Zinnia", "RequiredItemId": "(O)tsxwslk.CommerceMod_GardenZinnia", "RequiredCount": 1 }
+              ],
+              "OutputItem": [{ "ItemId": "(O)tsxwslk.CommerceMod_SpecialBouquet_Fireworks" }],
+              "MinutesUntilReady": 60
+            },
+            {
+              "Id": "SummerBouquet_SeaAndStars",
+              "Triggers": [
+                { "Id": "Lisianthus", "RequiredItemId": "(O)tsxwslk.CommerceMod_GardenLisianthus", "RequiredCount": 1 },
+                { "Id": "Plumbago", "RequiredItemId": "(O)tsxwslk.CommerceMod_GardenPlumbago", "RequiredCount": 1 },
+                { "Id": "SummerSpangle", "RequiredItemId": "(O)593", "RequiredCount": 1 }
+              ],
+              "OutputItem": [{ "ItemId": "(O)tsxwslk.CommerceMod_SpecialBouquet_SeaAndStars" }],
+              "MinutesUntilReady": 60
+            },
+            {
+              "Id": "FallBouquet_GoldenFields",
+              "Triggers": [
+                { "Id": "Sunflower", "RequiredItemId": "(O)421", "RequiredCount": 1 },
+                { "Id": "Strawflower", "RequiredItemId": "(O)tsxwslk.CommerceMod_GardenStrawflower", "RequiredCount": 1 }
+              ],
+              "OutputItem": [{ "ItemId": "(O)tsxwslk.CommerceMod_SpecialBouquet_GoldenFields" }],
+              "MinutesUntilReady": 60
+            },
+            {
+              "Id": "FallBouquet_Sunset",
+              "Triggers": [
+                { "Id": "Cockscomb", "RequiredItemId": "(O)tsxwslk.CommerceMod_GardenCockscomb", "RequiredCount": 1 },
+                { "Id": "Strawflower", "RequiredItemId": "(O)tsxwslk.CommerceMod_GardenStrawflower", "RequiredCount": 1 },
+                { "Id": "Sunflower", "RequiredItemId": "(O)421", "RequiredCount": 1 }
+              ],
+              "OutputItem": [{ "ItemId": "(O)tsxwslk.CommerceMod_SpecialBouquet_Sunset" }],
+              "MinutesUntilReady": 60
+            },
+            {
+              "Id": "FallBouquet_AutumnWhisper",
+              "Triggers": [
+                { "Id": "Cosmos", "RequiredItemId": "(O)tsxwslk.CommerceMod_GardenCosmos", "RequiredCount": 1 },
+                { "Id": "FairyRose", "RequiredItemId": "(O)595", "RequiredCount": 1 }
+              ],
+              "OutputItem": [{ "ItemId": "(O)tsxwslk.CommerceMod_SpecialBouquet_AutumnWhisper" }],
+              "MinutesUntilReady": 60
+            },
+            {
+              "Id": "FallBouquet_Twilight",
+              "Triggers": [
+                { "Id": "Gentian", "RequiredItemId": "(O)tsxwslk.CommerceMod_GardenGentian", "RequiredCount": 1 },
+                { "Id": "FairyRose", "RequiredItemId": "(O)595", "RequiredCount": 1 },
+                { "Id": "Cosmos", "RequiredItemId": "(O)tsxwslk.CommerceMod_GardenCosmos", "RequiredCount": 1 }
+              ],
+              "OutputItem": [{ "ItemId": "(O)tsxwslk.CommerceMod_SpecialBouquet_Twilight" }],
+              "MinutesUntilReady": 60
+            },
+            {
+              "Id": "WinterBouquet_FirstSnow",
+              "Triggers": [
+                { "Id": "Snowdrop", "RequiredItemId": "(O)tsxwslk.CommerceMod_GardenSnowdrop", "RequiredCount": 1 },
+                { "Id": "Crocus", "RequiredItemId": "(O)418", "RequiredCount": 1 }
+              ],
+              "OutputItem": [{ "ItemId": "(O)tsxwslk.CommerceMod_SpecialBouquet_FirstSnow" }],
+              "MinutesUntilReady": 60
+            },
+            {
+              "Id": "WinterBouquet_Moonlight",
+              "Triggers": [
+                { "Id": "PussyWillow", "RequiredItemId": "(O)tsxwslk.CommerceMod_GardenPussyWillow", "RequiredCount": 1 },
+                { "Id": "Snowdrop", "RequiredItemId": "(O)tsxwslk.CommerceMod_GardenSnowdrop", "RequiredCount": 1 }
+              ],
+              "OutputItem": [{ "ItemId": "(O)tsxwslk.CommerceMod_SpecialBouquet_Moonlight" }],
+              "MinutesUntilReady": 60
+            },
+            {
+              "Id": "WinterBouquet_WinterCarol",
+              "Triggers": [
+                { "Id": "Poinsettia", "RequiredItemId": "(O)tsxwslk.CommerceMod_GardenPoinsettia", "RequiredCount": 1 },
+                { "Id": "PussyWillow", "RequiredItemId": "(O)tsxwslk.CommerceMod_GardenPussyWillow", "RequiredCount": 1 },
+                { "Id": "Snowdrop", "RequiredItemId": "(O)tsxwslk.CommerceMod_GardenSnowdrop", "RequiredCount": 1 }
+              ],
+              "OutputItem": [{ "ItemId": "(O)tsxwslk.CommerceMod_SpecialBouquet_WinterCarol" }],
+              "MinutesUntilReady": 60
+            },
+            {
+              "Id": "WinterBouquet_HearthAndSnow",
+              "Triggers": [
+                { "Id": "Amaryllis", "RequiredItemId": "(O)tsxwslk.CommerceMod_GardenAmaryllis", "RequiredCount": 1 },
+                { "Id": "Poinsettia", "RequiredItemId": "(O)tsxwslk.CommerceMod_GardenPoinsettia", "RequiredCount": 1 },
+                { "Id": "PussyWillow", "RequiredItemId": "(O)tsxwslk.CommerceMod_GardenPussyWillow", "RequiredCount": 1 }
+              ],
+              "OutputItem": [{ "ItemId": "(O)tsxwslk.CommerceMod_SpecialBouquet_HearthAndSnow" }],
               "MinutesUntilReady": 60
             }
           ]

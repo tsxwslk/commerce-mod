@@ -41,6 +41,7 @@ internal sealed partial class CommerceBoard
     private static string Buyer(Commission c) => c.TextKey switch
     {
         "bouquet" => "Robin",
+        "garden" => "Evelyn",
         "pierre" => "Pierre",
         "marnie" => "Marnie",
         "texas" => "Texas",
@@ -51,6 +52,7 @@ internal sealed partial class CommerceBoard
     private static string[] RewardIcons(Commission c) => c.TextKey switch
     {
         "bouquet" => new[] { "(BC)" + WorkbenchId },
+        "garden" => GardenProcessing.Seeds.Chunk(4).Select(season => season[0]).ToArray(),
         "pierre" => SpringSeeds,
         "marnie" => new[] { QuailEggId },
         "meat-tasting" => new[] { ChickenMeatId, BeefId, PorkId, "(O)tsxwslk.CommerceMod_ChickenRoast",

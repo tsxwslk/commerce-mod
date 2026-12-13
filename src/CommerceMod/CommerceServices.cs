@@ -277,7 +277,7 @@ internal sealed class CommerceServices
         var cards = Game1.player.Items.OfType<Object>()
             .Concat(MarketStock.GetStockForQuotes(GetCurrentShop() ?? Game1.getFarm()))
             .Where(MarketStock.CanDisplay)
-            .GroupBy(item => item.QualifiedItemId)
+            .GroupBy(GardenProcessing.MarketId)
             .Select(items =>
             {
                 Object icon = items.First();
@@ -383,6 +383,8 @@ internal sealed class CommerceServices
             title = $"{title} {page + 1}/{pageCount}";
         string description = lines.Length > 0 ? string.Join("^", lines.Skip(page * pageSize).Take(pageSize))
             : translation.Get(yesterday ? "market-ledger.no-shortages" : "market-ledger.no-expected-demand");
+        if (!yesterday && GardenMarket.Today.Forecast(translation) is string forecast)
+            description = forecast + "^" + description;
         var options = new List<CommerceServicesMenu.Option>
         {
             Option(yesterday ? "market-stock-today" : "market-stock-yesterday", () => OpenStockPlan(back, !yesterday))
@@ -391,7 +393,8 @@ internal sealed class CommerceServices
             options.Add(Option("previous-page", () => OpenStockPlan(back, yesterday, page - 1)));
         if (page + 1 < pageCount)
             options.Add(Option("next-page", () => OpenStockPlan(back, yesterday, page + 1)));
-        ShowDetailedMenu(title, description, back, options.ToArray());
+        Game1.activeClickableMenu = new CommerceServicesMenu(title, Text("back"), back, options.ToArray(), description, fitDescription: true);
+        Game1.playSound("bigSelect");
     }
 
     private void OpenLedgerDetails(string titleKey, string[] lines, int pageSize, Action back, string separator = "^", int page = 0)

@@ -80,11 +80,11 @@ internal sealed class MarketRetail
         foreach (Visit active in visits.Values.ToArray())
             UpdateVisit(active);
 
-        if (Game1.timeOfDay is < RetailVillagers.FirstArrival or > RetailVillagers.LastArrival || lastCheckTime == Game1.timeOfDay
+        if (Game1.timeOfDay < RetailVillagers.FirstArrival || Game1.timeOfDay > RetailVillagers.LastArrival || lastCheckTime == Game1.timeOfDay
             || Game1.eventUp || !Game1.shouldTimePass())
             return;
 
-        if (UsingFarmApproach || RestaurantGuests.UsingFarmApproach || !MarketShopping.IsShoppingDay())
+        if (UsingFarmApproach || RestaurantGuests.UsingFarmApproach || !RetailVillagers.IsRetailDay)
             return;
 
         lastCheckTime = Game1.timeOfDay;
@@ -255,7 +255,8 @@ internal sealed class MarketRetail
     private static ShopRoute? FindShopRoute(Farm farm, Point start, HashSet<Building> attempted, MarketShopping shopping,
         int maxWalk)
     {
-        var shops = new List<(Building Building, Point Door, (int FollowUp, int Covered, int Exact, int Match, int Priority, int MissingQuantity) Rank)>();
+        var shops = new List<(Building Building, Point Door, (int FollowUp, int Bouquet, int Covered, int Exact, int Match, int Priority, int MissingQuantity) Rank)>();
+        bool wantsBouquet = shopping.Wishes.Any(w => w.Category == GardenMarket.BouquetCategory && shopping.GetRemaining(w) > 0);
         foreach (Building building in FarmShop.GetBuildings(farm))
         {
             if (attempted.Contains(building) || building.isMoving || FarmShop.GetInterior(building) is not GameLocation shop
@@ -272,13 +273,25 @@ internal sealed class MarketRetail
             int covered = wishOffers.Count(group => CanFillWish(shop, group, group.First().Purchase.Quantity));
             int exact = wishOffers.Count(group => CanFillWish(shop, group.Where(offer => offer.Purchase.Exact), group.First().Purchase.Quantity));
             bool hasFollowUp = reachable.Any(offer => offer.Purchase is { Exact: true, Wish.FollowUp: true });
+            int bouquet = wantsBouquet ? reachable.Where(offer => offer.Purchase.Wish?.Category == GardenMarket.BouquetCategory)
+                .Select(offer => offer.Rank.Match).DefaultIfEmpty(3).Min() : 0;
             var best = reachable[0].Rank;
-            shops.Add((building, FarmShop.GetOutsideDoor(building), (hasFollowUp ? 0 : 1, -covered, -exact, best.Match, best.Priority, best.MissingQuantity)));
+            shops.Add((building, FarmShop.GetOutsideDoor(building), (hasFollowUp ? 0 : 1, bouquet, -covered, -exact, best.Match, best.Priority, best.MissingQuantity)));
         }
         foreach (var ranked in shops.GroupBy(shop => shop.Rank).OrderBy(group => group.Key))
         {
-            if (FindRoute(farm, start, ranked.Select(shop => shop.Door), out Point door) is Stack<Point> route && route.Count <= maxWalk)
-                return new ShopRoute(ranked.First(shop => shop.Door == door).Building, door, route);
+            if (FindRoute(farm, start, ranked.Select(shop => shop.Door), out Point door) is not Stack<Point> route || route.Count > maxWalk)
+                continue;
+
+            // Keep the chosen shop and its original route when the space in front is blocked.
+            Point approach = door + new Point(0, 1);
+            if (route.Count > 0 && start != approach && !route.Contains(approach)
+                && FindRoute(farm, start, new[] { approach }, out _) is Stack<Point> fromFront
+                && fromFront.Count < maxWalk && !fromFront.Contains(door))
+            {
+                route = new Stack<Point>(fromFront.Append(door).Reverse());
+            }
+            return new ShopRoute(ranked.First(shop => shop.Door == door).Building, door, route);
         }
         return null;
     }
@@ -309,7 +322,12 @@ internal sealed class MarketRetail
 
     private void Move(Visit active, GameLocation location, Stack<Point> route, Point destination, VisitStage stage, Offer? offer = null)
     {
-        int facing = offer is not null ? FaceTable(destination, offer.Table) : 1;
+        int facing = stage switch
+        {
+            VisitStage.ToShop => 0,
+            VisitStage.ToCounter when offer is not null => FaceTable(destination, offer.Table),
+            _ => 1
+        };
         PathFindController? movement = route.Count > 0 ? CreateMovement(route, active.Buyer, location, facing) : null;
         visits[active.Buyer] = active with { Location = location, Destination = destination, Stage = stage, Movement = movement, Offer = offer };
         active.Buyer.controller = movement;
@@ -360,9 +378,9 @@ internal sealed class MarketRetail
 
         long total = (long)quantity * price;
         var sale = new MarketLedger.Sale(Game1.year, Game1.seasonIndex, Game1.dayOfMonth, active.Buyer.Name,
-            item.QualifiedItemId, item.DisplayName, item.Quality, total, quantity, active.Shop?.id.Value);
+            GardenProcessing.MarketId(item), item.DisplayName, item.Quality, total, quantity, active.Shop?.id.Value);
         Game1.MasterPlayer.Money = (int)Math.Min(int.MaxValue, Game1.MasterPlayer.Money + total);
-        Ledger.RecordSale(active.Farm, sale);
+        Ledger.RecordSale(active.Farm, sale, wish: offer.Purchase.Wish);
         if (!offer.Purchase.Exact)
             RecordShoppingNote(active, item, MarketLedger.ShoppingResult.Substitute);
         if (quantity < desired)
@@ -376,7 +394,7 @@ internal sealed class MarketRetail
     }
 
     private void RecordShoppingNote(Visit active, Object item, MarketLedger.ShoppingResult result) =>
-        Ledger.RecordShoppingNote(active.Farm, new MarketLedger.ShoppingNote(active.Buyer.Name, item.QualifiedItemId, item.DisplayName, result));
+        Ledger.RecordShoppingNote(active.Farm, new MarketLedger.ShoppingNote(active.Buyer.Name, GardenProcessing.MarketId(item), item.DisplayName, result));
 
     private void FinishAllVisits()
     {
