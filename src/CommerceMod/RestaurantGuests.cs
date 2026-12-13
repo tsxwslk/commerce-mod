@@ -89,7 +89,11 @@ internal sealed class RestaurantGuests
         new(false, 9, new(183, 125, 67), 2, "1044", "2", new(66, 93, 108), 0, Shoes: "4")
     };
 
-    private sealed record Seat(Furniture Chair, Furniture? Table, Point Tile, Vector2 Position, int Facing, Vector2 Plate);
+    private sealed record Seat(Furniture Chair, Furniture? Table, Vector2 TilePosition, int Facing, Vector2 Plate)
+    {
+        internal Point Tile => TilePosition.ToPoint();
+        internal Vector2 PixelPosition => TilePosition * Game1.tileSize;
+    }
     private sealed record Entrance(GameLocation Bus, Point BusStart, Point BusDoor, Farm Farm, Point FarmDoor);
 
     private sealed record MealService(int FirstDeparture, int LastDeparture, string BuyerPrefix, int OutfitOffset, int GuestLimit,
@@ -158,7 +162,7 @@ internal sealed class RestaurantGuests
                 new[] { typeof(SpriteBatch), typeof(int), typeof(int), typeof(float) }),
             transpiler: new HarmonyMethod(typeof(RestaurantGuests), nameof(DrawOccupiedChair)));
         harmony.Patch(AccessTools.DeclaredMethod(typeof(Furniture), nameof(Furniture.AddSittingFarmer)),
-            prefix: new HarmonyMethod(typeof(RestaurantGuests), nameof(CanPlayerSit)));
+            postfix: new HarmonyMethod(typeof(RestaurantGuests), nameof(CheckAssignedSeat)));
     }
 
     private void Reset()
@@ -313,7 +317,7 @@ internal sealed class RestaurantGuests
                     return ReserveSeat(guest) || MoveToWaitingSpot(guest, now) || Leave(guest);
                 if (!Serve(guest, now))
                     return Leave(guest);
-                guest.Position = seat.Position;
+                guest.Position = seat.PixelPosition;
                 guest.Facing = seat.Facing;
                 return true;
             case Stage.Eating:
@@ -416,21 +420,20 @@ internal sealed class RestaurantGuests
         foreach (Furniture chair in room.furniture.Where(piece => piece.GetSeatCapacity() > 0))
         {
             int facing = chair.GetSittingDirection();
-            foreach (Vector2 position in chair.GetSeatPositions(ignore_offsets: false))
+            foreach (Vector2 tilePosition in chair.GetSeatPositions(ignore_offsets: false))
             {
-                Point tile = (position / Game1.tileSize).ToPoint();
-                Point near = tile + Steps[facing];
-                Furniture? table = room.GetFurnitureAt(near.ToVector2()) is Furniture found && found.IsTable() ? found : null;
+                Vector2 near = tilePosition + Steps[facing].ToVector2();
+                Furniture? table = room.GetFurnitureAt(near.ToPoint().ToVector2()) is Furniture found && found.IsTable() ? found : null;
 
                 // Place food on an adjacent table when present, or in front of the seat otherwise.
-                Vector2 plate = near.ToVector2() * Game1.tileSize + (facing switch
+                Vector2 plate = near * Game1.tileSize + (facing switch
                 {
                     0 => new Vector2(32, table is null ? 40 : 54 - (table.getTilesHigh() - 1) * Game1.tileSize),
                     1 => new Vector2(14, 23),
                     2 => new Vector2(32, 16),
                     _ => new Vector2(50, 23)
                 });
-                yield return new Seat(chair, table, tile, position, facing, plate);
+                yield return new Seat(chair, table, tilePosition, facing, plate);
             }
         }
     }
@@ -526,7 +529,7 @@ internal sealed class RestaurantGuests
                 model.ShowSitting();
                 position = model.getLocalPosition(Game1.viewport);
                 origin = new Vector2(model.xOffset, (model.yOffset + 128f - model.GetBoundingBox().Height / 2f) / 4f + 4f);
-                depth = (occupied.Position.Y + 32) / 10000f;
+                depth = (occupied.PixelPosition.Y + 32) / 10000f;
             }
             else
             {
@@ -569,13 +572,15 @@ internal sealed class RestaurantGuests
     private static bool HasOccupantForDrawing(Furniture chair) => chair.HasSittingFarmers()
         || (chair.furniture_type.Value == 0 && IsOccupiedByDiner(chair));
 
-    private static bool CanPlayerSit(Furniture __instance)
+    private static void CheckAssignedSeat(Furniture __instance, Farmer __0, ref Vector2? __result)
     {
-        if (__instance.GetSittingPosition(Game1.player, ignore_offsets: false) is not Vector2 position)
-            return true;
-
-        return !instance.guests.Any(guest => guest.Stage == Stage.Eating && guest.Seat?.Chair == __instance
-            && guest.Seat.Position == position);
+        // Furniture chooses the seat inside AddSittingFarmer, after the player interacts.
+        if (__result is Vector2 position && instance.guests.Any(guest => guest.Seat?.Chair == __instance
+            && guest.Seat.TilePosition == position))
+        {
+            __instance.RemoveSittingFarmer(__0);
+            __result = null;
+        }
     }
 
     private static bool IsOccupiedByDiner(Furniture chair) => instance.guests.Count(guest =>
