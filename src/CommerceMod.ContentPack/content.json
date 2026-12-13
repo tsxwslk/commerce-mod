@@ -74,6 +74,11 @@
       "FromFile": "assets/SeaBassSeaweedSoup.png"
     },
     {
+      "Action": "Load",
+      "Target": "Mods/tsxwslk.CommerceMod/MeatSupply",
+      "FromFile": "assets/MeatSupply.png"
+    },
+    {
       "Action": "EditData",
       "Target": "Data/Fish",
       "Entries": {
@@ -381,6 +386,11 @@
       "FromFile": "assets/BouquetWorkbench.png"
     },
     {
+      "Action": "Load",
+      "Target": "Mods/tsxwslk.CommerceMod/SeasonalBouquets",
+      "FromFile": "assets/SeasonalBouquets.png"
+    },
+    {
       "Action": "EditData",
       "Target": "Data/BigCraftables",
       "Entries": {
@@ -548,8 +558,8 @@
           "Category": -14,
           "Price": 1200,
           "Edibility": -300,
-          "Texture": "Maps/springobjects",
-          "SpriteIndex": 166
+          "Texture": "Mods/tsxwslk.CommerceMod/MeatSupply",
+          "SpriteIndex": 0
         },
         "tsxwslk.CommerceMod_ChickenMeat": {
           "Name": "Chicken Meat",
@@ -559,8 +569,8 @@
           "Category": -14,
           "Price": 220,
           "Edibility": 8,
-          "Texture": "Maps/springobjects",
-          "SpriteIndex": 684
+          "Texture": "Mods/tsxwslk.CommerceMod/MeatSupply",
+          "SpriteIndex": 1
         },
         "tsxwslk.CommerceMod_Beef": {
           "Name": "Beef",
@@ -570,8 +580,8 @@
           "Category": -14,
           "Price": 360,
           "Edibility": 8,
-          "Texture": "Maps/springobjects",
-          "SpriteIndex": 684
+          "Texture": "Mods/tsxwslk.CommerceMod/MeatSupply",
+          "SpriteIndex": 2
         },
         "tsxwslk.CommerceMod_Pork": {
           "Name": "Pork",
@@ -581,8 +591,8 @@
           "Category": -14,
           "Price": 280,
           "Edibility": 8,
-          "Texture": "Maps/springobjects",
-          "SpriteIndex": 684
+          "Texture": "Mods/tsxwslk.CommerceMod/MeatSupply",
+          "SpriteIndex": 3
         },
         "tsxwslk.CommerceMod_MeatTastingPlatter": {
           "Name": "Meat Tasting Platter",
@@ -592,8 +602,8 @@
           "Category": -7,
           "Price": 520,
           "Edibility": 52,
-          "Texture": "Maps/springobjects",
-          "SpriteIndex": 213
+          "Texture": "Mods/tsxwslk.CommerceMod/MeatSupply",
+          "SpriteIndex": 4
         },
         "tsxwslk.CommerceMod_ChickenRoast": {
           "Name": "Roast Chicken",
@@ -603,8 +613,8 @@
           "Category": -7,
           "Price": 460,
           "Edibility": 52,
-          "Texture": "Maps/springobjects",
-          "SpriteIndex": 212
+          "Texture": "Mods/tsxwslk.CommerceMod/MeatSupply",
+          "SpriteIndex": 5
         },
         "tsxwslk.CommerceMod_BeefStew": {
           "Name": "Beef Stew",
@@ -614,8 +624,8 @@
           "Category": -7,
           "Price": 620,
           "Edibility": 60,
-          "Texture": "Maps/springobjects",
-          "SpriteIndex": 214
+          "Texture": "Mods/tsxwslk.CommerceMod/MeatSupply",
+          "SpriteIndex": 6
         },
         "tsxwslk.CommerceMod_PorkChop": {
           "Name": "Pork Chop",
@@ -625,8 +635,8 @@
           "Category": -7,
           "Price": 540,
           "Edibility": 56,
-          "Texture": "Maps/springobjects",
-          "SpriteIndex": 202
+          "Texture": "Mods/tsxwslk.CommerceMod/MeatSupply",
+          "SpriteIndex": 7
         },
         "tsxwslk.CommerceMod_Purslane": {
           "Name": "Purslane",
@@ -775,8 +785,41 @@
           "Type": "Basic",
           "Category": -80,
           "Price": 220,
-          "Texture": "Maps/springobjects",
-          "SpriteIndex": 458
+          "Texture": "Mods/tsxwslk.CommerceMod/SeasonalBouquets",
+          "SpriteIndex": 0
+        },
+        "tsxwslk.CommerceMod_SummerBouquet": {
+          "Name": "Summer Bouquet",
+          "DisplayName": "{{i18n:summer-bouquet-name}}",
+          "Description": "{{i18n:summer-bouquet-description}}",
+          "Type": "Basic",
+          "Category": -80,
+          "Price": 220,
+          "ExcludeFromShippingCollection": true,
+          "Texture": "Mods/tsxwslk.CommerceMod/SeasonalBouquets",
+          "SpriteIndex": 1
+        },
+        "tsxwslk.CommerceMod_FallBouquet": {
+          "Name": "Fall Bouquet",
+          "DisplayName": "{{i18n:fall-bouquet-name}}",
+          "Description": "{{i18n:fall-bouquet-description}}",
+          "Type": "Basic",
+          "Category": -80,
+          "Price": 220,
+          "ExcludeFromShippingCollection": true,
+          "Texture": "Mods/tsxwslk.CommerceMod/SeasonalBouquets",
+          "SpriteIndex": 2
+        },
+        "tsxwslk.CommerceMod_WinterBouquet": {
+          "Name": "Winter Bouquet",
+          "DisplayName": "{{i18n:winter-bouquet-name}}",
+          "Description": "{{i18n:winter-bouquet-description}}",
+          "Type": "Basic",
+          "Category": -80,
+          "Price": 220,
+          "ExcludeFromShippingCollection": true,
+          "Texture": "Mods/tsxwslk.CommerceMod/SeasonalBouquets",
+          "SpriteIndex": 3
         }
       }
     },
