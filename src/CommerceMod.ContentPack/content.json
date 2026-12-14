@@ -417,6 +417,21 @@
     },
     {
       "Action": "Load",
+      "Target": "Mods/tsxwslk.CommerceMod/GardenExpansionCrops",
+      "FromFile": "assets/GardenExpansionCrops.png"
+    },
+    {
+      "Action": "Load",
+      "Target": "Mods/tsxwslk.CommerceMod/GardenExpansionFlowers",
+      "FromFile": "assets/GardenExpansionFlowers.png"
+    },
+    {
+      "Action": "Load",
+      "Target": "Mods/tsxwslk.CommerceMod/GardenExpansionDried",
+      "FromFile": "assets/GardenExpansionDried.png"
+    },
+    {
+      "Action": "Load",
       "Target": "Mods/tsxwslk.CommerceMod/GardenFlowers",
       "FromFile": "assets/GardenFlowers.png"
     },
@@ -565,6 +580,251 @@
           "Texture": "Mods/tsxwslk.CommerceMod/GardenCrops",
           "SpriteIndex": 15
         },
+        "tsxwslk.CommerceMod_GardenViolaSeeds": {
+          "Seasons": ["Spring"],
+          "DaysInPhase": [1,1,1,1],
+          "RegrowDays": 2,
+          "HarvestItemId": "tsxwslk.CommerceMod_GardenViola",
+          "Texture": "Mods/tsxwslk.CommerceMod/GardenExpansionCrops",
+          "SpriteIndex": 0
+        },
+        "tsxwslk.CommerceMod_GardenCornflowerSeeds": {
+          "Seasons": ["Spring"],
+          "DaysInPhase": [1,1,1,2],
+          "RegrowDays": 3,
+          "HarvestItemId": "tsxwslk.CommerceMod_GardenCornflower",
+          "Texture": "Mods/tsxwslk.CommerceMod/GardenExpansionCrops",
+          "SpriteIndex": 1
+        },
+        "tsxwslk.CommerceMod_GardenChinaPinkSeeds": {
+          "Seasons": ["Spring"],
+          "DaysInPhase": [1,2,2,2],
+          "RegrowDays": 4,
+          "HarvestItemId": "tsxwslk.CommerceMod_GardenChinaPink",
+          "Texture": "Mods/tsxwslk.CommerceMod/GardenExpansionCrops",
+          "SpriteIndex": 2
+        },
+        "tsxwslk.CommerceMod_GardenMargueriteSeeds": {
+          "Seasons": ["Spring"],
+          "DaysInPhase": [2,2,2,2],
+          "RegrowDays": 3,
+          "HarvestItemId": "tsxwslk.CommerceMod_GardenMarguerite",
+          "Texture": "Mods/tsxwslk.CommerceMod/GardenExpansionCrops",
+          "SpriteIndex": 3
+        },
+        "tsxwslk.CommerceMod_GardenBellflowerSeeds": {
+          "Seasons": ["Spring"],
+          "DaysInPhase": [2,2,2,2],
+          "HarvestItemId": "tsxwslk.CommerceMod_GardenBellflower",
+          "Texture": "Mods/tsxwslk.CommerceMod/GardenExpansionCrops",
+          "SpriteIndex": 4
+        },
+        "tsxwslk.CommerceMod_GardenJuicyTerrazzaSeeds": {
+          "Seasons": ["Spring"],
+          "DaysInPhase": [2,2,3,3],
+          "RegrowDays": 4,
+          "HarvestItemId": "tsxwslk.CommerceMod_GardenJuicyTerrazza",
+          "Texture": "Mods/tsxwslk.CommerceMod/GardenExpansionCrops",
+          "SpriteIndex": 5
+        },
+        "tsxwslk.CommerceMod_GardenFoxgloveSeeds": {
+          "Seasons": ["Spring"],
+          "DaysInPhase": [2,3,3,3],
+          "HarvestItemId": "tsxwslk.CommerceMod_GardenFoxglove",
+          "Texture": "Mods/tsxwslk.CommerceMod/GardenExpansionCrops",
+          "SpriteIndex": 6
+        },
+        "tsxwslk.CommerceMod_GardenMayBellsSeeds": {
+          "Seasons": ["Spring"],
+          "DaysInPhase": [1,2,2,2],
+          "HarvestItemId": "tsxwslk.CommerceMod_GardenMayBells",
+          "Texture": "Mods/tsxwslk.CommerceMod/GardenExpansionCrops",
+          "SpriteIndex": 7
+        },
+        "tsxwslk.CommerceMod_GardenDaylilySeeds": {
+          "Seasons": ["Summer"],
+          "DaysInPhase": [1,1,2,2],
+          "RegrowDays": 4,
+          "HarvestItemId": "tsxwslk.CommerceMod_GardenDaylily",
+          "Texture": "Mods/tsxwslk.CommerceMod/GardenExpansionCrops",
+          "SpriteIndex": 8
+        },
+        "tsxwslk.CommerceMod_GardenCannaSeeds": {
+          "Seasons": ["Summer"],
+          "DaysInPhase": [2,2,2,2],
+          "RegrowDays": 5,
+          "HarvestItemId": "tsxwslk.CommerceMod_GardenCanna",
+          "Texture": "Mods/tsxwslk.CommerceMod/GardenExpansionCrops",
+          "SpriteIndex": 9
+        },
+        "tsxwslk.CommerceMod_GardenGardeniaSeeds": {
+          "Seasons": ["Summer"],
+          "DaysInPhase": [2,2,2,2],
+          "RegrowDays": 4,
+          "HarvestItemId": "tsxwslk.CommerceMod_GardenGardenia",
+          "Texture": "Mods/tsxwslk.CommerceMod/GardenExpansionCrops",
+          "SpriteIndex": 10
+        },
+        "tsxwslk.CommerceMod_GardenGladiolusSeeds": {
+          "Seasons": ["Summer"],
+          "DaysInPhase": [2,2,3,3],
+          "HarvestItemId": "tsxwslk.CommerceMod_GardenGladiolus",
+          "HarvestMinStack": 2,
+          "HarvestMaxStack": 3,
+          "Texture": "Mods/tsxwslk.CommerceMod/GardenExpansionCrops",
+          "SpriteIndex": 11
+        },
+        "tsxwslk.CommerceMod_GardenTuberoseSeeds": {
+          "Seasons": ["Summer"],
+          "DaysInPhase": [1,2,2,2],
+          "RegrowDays": 3,
+          "HarvestItemId": "tsxwslk.CommerceMod_GardenTuberose",
+          "Texture": "Mods/tsxwslk.CommerceMod/GardenExpansionCrops",
+          "SpriteIndex": 12
+        },
+        "tsxwslk.CommerceMod_GardenEndlessSummerSeeds": {
+          "Seasons": ["Summer"],
+          "DaysInPhase": [2,2,3,3],
+          "RegrowDays": 6,
+          "HarvestItemId": "tsxwslk.CommerceMod_GardenEndlessSummer",
+          "Texture": "Mods/tsxwslk.CommerceMod/GardenExpansionCrops",
+          "SpriteIndex": 13
+        },
+        "tsxwslk.CommerceMod_GardenHollyhockSeeds": {
+          "Seasons": ["Summer"],
+          "DaysInPhase": [2,2,2,3],
+          "HarvestItemId": "tsxwslk.CommerceMod_GardenHollyhock",
+          "Texture": "Mods/tsxwslk.CommerceMod/GardenExpansionCrops",
+          "SpriteIndex": 14
+        },
+        "tsxwslk.CommerceMod_GardenAnthuriumSeeds": {
+          "Seasons": ["Summer"],
+          "DaysInPhase": [2,3,3,3],
+          "HarvestItemId": "tsxwslk.CommerceMod_GardenAnthurium",
+          "Texture": "Mods/tsxwslk.CommerceMod/GardenExpansionCrops",
+          "SpriteIndex": 15
+        },
+        "tsxwslk.CommerceMod_GardenScabiosaSeeds": {
+          "Seasons": ["Fall"],
+          "DaysInPhase": [1,1,2,2],
+          "RegrowDays": 3,
+          "HarvestItemId": "tsxwslk.CommerceMod_GardenScabiosa",
+          "Texture": "Mods/tsxwslk.CommerceMod/GardenExpansionCrops",
+          "SpriteIndex": 16
+        },
+        "tsxwslk.CommerceMod_GardenAsterSeeds": {
+          "Seasons": ["Fall"],
+          "DaysInPhase": [1,2,2,2],
+          "RegrowDays": 4,
+          "HarvestItemId": "tsxwslk.CommerceMod_GardenAster",
+          "Texture": "Mods/tsxwslk.CommerceMod/GardenExpansionCrops",
+          "SpriteIndex": 17
+        },
+        "tsxwslk.CommerceMod_GardenRoseOfSharonSeeds": {
+          "Seasons": ["Fall"],
+          "DaysInPhase": [2,2,2,3],
+          "RegrowDays": 4,
+          "HarvestItemId": "tsxwslk.CommerceMod_GardenRoseOfSharon",
+          "Texture": "Mods/tsxwslk.CommerceMod/GardenExpansionCrops",
+          "SpriteIndex": 18
+        },
+        "tsxwslk.CommerceMod_GardenCottonRoseSeeds": {
+          "Seasons": ["Fall"],
+          "DaysInPhase": [2,2,2,2],
+          "RegrowDays": 4,
+          "HarvestItemId": "tsxwslk.CommerceMod_GardenCottonRose",
+          "Texture": "Mods/tsxwslk.CommerceMod/GardenExpansionCrops",
+          "SpriteIndex": 19
+        },
+        "tsxwslk.CommerceMod_GardenRedHotPokerSeeds": {
+          "Seasons": ["Fall"],
+          "DaysInPhase": [2,2,2,3],
+          "HarvestItemId": "tsxwslk.CommerceMod_GardenRedHotPoker",
+          "Texture": "Mods/tsxwslk.CommerceMod/GardenExpansionCrops",
+          "SpriteIndex": 20
+        },
+        "tsxwslk.CommerceMod_GardenSpiderLilySeeds": {
+          "Seasons": ["Fall"],
+          "DaysInPhase": [2,2,2,2],
+          "HarvestItemId": "tsxwslk.CommerceMod_GardenSpiderLily",
+          "Texture": "Mods/tsxwslk.CommerceMod/GardenExpansionCrops",
+          "SpriteIndex": 21
+        },
+        "tsxwslk.CommerceMod_GardenBirdOfParadiseSeeds": {
+          "Seasons": ["Fall"],
+          "DaysInPhase": [3,3,3,3],
+          "HarvestItemId": "tsxwslk.CommerceMod_GardenBirdOfParadise",
+          "Texture": "Mods/tsxwslk.CommerceMod/GardenExpansionCrops",
+          "SpriteIndex": 22
+        },
+        "tsxwslk.CommerceMod_GardenPincushionProteaSeeds": {
+          "Seasons": ["Fall"],
+          "DaysInPhase": [3,3,3,4],
+          "HarvestItemId": "tsxwslk.CommerceMod_GardenPincushionProtea",
+          "Texture": "Mods/tsxwslk.CommerceMod/GardenExpansionCrops",
+          "SpriteIndex": 23
+        },
+        "tsxwslk.CommerceMod_GardenPrimulaSeeds": {
+          "Seasons": ["Winter"],
+          "DaysInPhase": [1,1,2,2],
+          "RegrowDays": 4,
+          "HarvestItemId": "tsxwslk.CommerceMod_GardenPrimula",
+          "Texture": "Mods/tsxwslk.CommerceMod/GardenExpansionCrops",
+          "SpriteIndex": 24
+        },
+        "tsxwslk.CommerceMod_GardenCinerariaSeeds": {
+          "Seasons": ["Winter"],
+          "DaysInPhase": [1,2,2,2],
+          "RegrowDays": 3,
+          "HarvestItemId": "tsxwslk.CommerceMod_GardenCineraria",
+          "Texture": "Mods/tsxwslk.CommerceMod/GardenExpansionCrops",
+          "SpriteIndex": 25
+        },
+        "tsxwslk.CommerceMod_GardenCyclamenSeeds": {
+          "Seasons": ["Winter"],
+          "DaysInPhase": [2,2,2,3],
+          "RegrowDays": 4,
+          "HarvestItemId": "tsxwslk.CommerceMod_GardenCyclamen",
+          "Texture": "Mods/tsxwslk.CommerceMod/GardenExpansionCrops",
+          "SpriteIndex": 26
+        },
+        "tsxwslk.CommerceMod_GardenChineseNarcissusSeeds": {
+          "Seasons": ["Winter"],
+          "DaysInPhase": [2,2,2,3],
+          "HarvestItemId": "tsxwslk.CommerceMod_GardenChineseNarcissus",
+          "Texture": "Mods/tsxwslk.CommerceMod/GardenExpansionCrops",
+          "SpriteIndex": 27
+        },
+        "tsxwslk.CommerceMod_GardenHelleboreSeeds": {
+          "Seasons": ["Winter"],
+          "DaysInPhase": [2,3,3,3],
+          "RegrowDays": 5,
+          "HarvestItemId": "tsxwslk.CommerceMod_GardenHellebore",
+          "Texture": "Mods/tsxwslk.CommerceMod/GardenExpansionCrops",
+          "SpriteIndex": 28
+        },
+        "tsxwslk.CommerceMod_GardenWintersweetSeeds": {
+          "Seasons": ["Winter"],
+          "DaysInPhase": [2,2,3,3],
+          "RegrowDays": 5,
+          "HarvestItemId": "tsxwslk.CommerceMod_GardenWintersweet",
+          "Texture": "Mods/tsxwslk.CommerceMod/GardenExpansionCrops",
+          "SpriteIndex": 29
+        },
+        "tsxwslk.CommerceMod_GardenCallaLilySeeds": {
+          "Seasons": ["Winter"],
+          "DaysInPhase": [3,3,3,3],
+          "HarvestItemId": "tsxwslk.CommerceMod_GardenCallaLily",
+          "Texture": "Mods/tsxwslk.CommerceMod/GardenExpansionCrops",
+          "SpriteIndex": 30
+        },
+        "tsxwslk.CommerceMod_GardenCliviaSeeds": {
+          "Seasons": ["Winter"],
+          "DaysInPhase": [3,3,4,4],
+          "HarvestItemId": "tsxwslk.CommerceMod_GardenClivia",
+          "Texture": "Mods/tsxwslk.CommerceMod/GardenExpansionCrops",
+          "SpriteIndex": 31
+        },
         "tsxwslk.CommerceMod_PakChoiSeeds": {
           "Seasons": ["Spring"],
           "DaysInPhase": [1, 1, 1, 2],
@@ -628,6 +888,70 @@
           "IgnoreShopPriceModifiers": true,
           "ApplyProfitMargins": true
         },
+        "tsxwslk.CommerceMod_GardenViolaSeeds": {
+          "Id": "tsxwslk.CommerceMod_GardenViolaSeeds",
+          "ItemId": "(O)tsxwslk.CommerceMod_GardenViolaSeeds",
+          "Condition": "SEASON spring, tsxwslk.CommerceMod_GardenUnlocked",
+          "Price": 40,
+          "IgnoreShopPriceModifiers": true,
+          "ApplyProfitMargins": true
+        },
+        "tsxwslk.CommerceMod_GardenCornflowerSeeds": {
+          "Id": "tsxwslk.CommerceMod_GardenCornflowerSeeds",
+          "ItemId": "(O)tsxwslk.CommerceMod_GardenCornflowerSeeds",
+          "Condition": "SEASON spring, tsxwslk.CommerceMod_GardenUnlocked",
+          "Price": 45,
+          "IgnoreShopPriceModifiers": true,
+          "ApplyProfitMargins": true
+        },
+        "tsxwslk.CommerceMod_GardenChinaPinkSeeds": {
+          "Id": "tsxwslk.CommerceMod_GardenChinaPinkSeeds",
+          "ItemId": "(O)tsxwslk.CommerceMod_GardenChinaPinkSeeds",
+          "Condition": "SEASON spring, tsxwslk.CommerceMod_GardenUnlocked",
+          "Price": 65,
+          "IgnoreShopPriceModifiers": true,
+          "ApplyProfitMargins": true
+        },
+        "tsxwslk.CommerceMod_GardenMargueriteSeeds": {
+          "Id": "tsxwslk.CommerceMod_GardenMargueriteSeeds",
+          "ItemId": "(O)tsxwslk.CommerceMod_GardenMargueriteSeeds",
+          "Condition": "SEASON spring, tsxwslk.CommerceMod_GardenUnlocked",
+          "Price": 70,
+          "IgnoreShopPriceModifiers": true,
+          "ApplyProfitMargins": true
+        },
+        "tsxwslk.CommerceMod_GardenBellflowerSeeds": {
+          "Id": "tsxwslk.CommerceMod_GardenBellflowerSeeds",
+          "ItemId": "(O)tsxwslk.CommerceMod_GardenBellflowerSeeds",
+          "Condition": "SEASON spring, tsxwslk.CommerceMod_GardenUnlocked",
+          "Price": 60,
+          "IgnoreShopPriceModifiers": true,
+          "ApplyProfitMargins": true
+        },
+        "tsxwslk.CommerceMod_GardenJuicyTerrazzaSeeds": {
+          "Id": "tsxwslk.CommerceMod_GardenJuicyTerrazzaSeeds",
+          "ItemId": "(O)tsxwslk.CommerceMod_GardenJuicyTerrazzaSeeds",
+          "Condition": "SEASON spring, tsxwslk.CommerceMod_GardenUnlocked",
+          "Price": 120,
+          "IgnoreShopPriceModifiers": true,
+          "ApplyProfitMargins": true
+        },
+        "tsxwslk.CommerceMod_GardenFoxgloveSeeds": {
+          "Id": "tsxwslk.CommerceMod_GardenFoxgloveSeeds",
+          "ItemId": "(O)tsxwslk.CommerceMod_GardenFoxgloveSeeds",
+          "Condition": "SEASON spring, tsxwslk.CommerceMod_GardenUnlocked",
+          "Price": 85,
+          "IgnoreShopPriceModifiers": true,
+          "ApplyProfitMargins": true
+        },
+        "tsxwslk.CommerceMod_GardenMayBellsSeeds": {
+          "Id": "tsxwslk.CommerceMod_GardenMayBellsSeeds",
+          "ItemId": "(O)tsxwslk.CommerceMod_GardenMayBellsSeeds",
+          "Condition": "SEASON spring, tsxwslk.CommerceMod_GardenUnlocked",
+          "Price": 100,
+          "IgnoreShopPriceModifiers": true,
+          "ApplyProfitMargins": true
+        },
         "tsxwslk.CommerceMod_GardenLisianthusSeeds": {
           "Id": "tsxwslk.CommerceMod_GardenLisianthusSeeds",
           "ItemId": "(O)tsxwslk.CommerceMod_GardenLisianthusSeeds",
@@ -657,6 +981,70 @@
           "ItemId": "(O)tsxwslk.CommerceMod_GardenGlobeAmaranthSeeds",
           "Condition": "SEASON summer, tsxwslk.CommerceMod_GardenUnlocked",
           "Price": 90,
+          "IgnoreShopPriceModifiers": true,
+          "ApplyProfitMargins": true
+        },
+        "tsxwslk.CommerceMod_GardenDaylilySeeds": {
+          "Id": "tsxwslk.CommerceMod_GardenDaylilySeeds",
+          "ItemId": "(O)tsxwslk.CommerceMod_GardenDaylilySeeds",
+          "Condition": "SEASON summer, tsxwslk.CommerceMod_GardenUnlocked",
+          "Price": 50,
+          "IgnoreShopPriceModifiers": true,
+          "ApplyProfitMargins": true
+        },
+        "tsxwslk.CommerceMod_GardenCannaSeeds": {
+          "Id": "tsxwslk.CommerceMod_GardenCannaSeeds",
+          "ItemId": "(O)tsxwslk.CommerceMod_GardenCannaSeeds",
+          "Condition": "SEASON summer, tsxwslk.CommerceMod_GardenUnlocked",
+          "Price": 55,
+          "IgnoreShopPriceModifiers": true,
+          "ApplyProfitMargins": true
+        },
+        "tsxwslk.CommerceMod_GardenGardeniaSeeds": {
+          "Id": "tsxwslk.CommerceMod_GardenGardeniaSeeds",
+          "ItemId": "(O)tsxwslk.CommerceMod_GardenGardeniaSeeds",
+          "Condition": "SEASON summer, tsxwslk.CommerceMod_GardenUnlocked",
+          "Price": 80,
+          "IgnoreShopPriceModifiers": true,
+          "ApplyProfitMargins": true
+        },
+        "tsxwslk.CommerceMod_GardenGladiolusSeeds": {
+          "Id": "tsxwslk.CommerceMod_GardenGladiolusSeeds",
+          "ItemId": "(O)tsxwslk.CommerceMod_GardenGladiolusSeeds",
+          "Condition": "SEASON summer, tsxwslk.CommerceMod_GardenUnlocked",
+          "Price": 90,
+          "IgnoreShopPriceModifiers": true,
+          "ApplyProfitMargins": true
+        },
+        "tsxwslk.CommerceMod_GardenTuberoseSeeds": {
+          "Id": "tsxwslk.CommerceMod_GardenTuberoseSeeds",
+          "ItemId": "(O)tsxwslk.CommerceMod_GardenTuberoseSeeds",
+          "Condition": "SEASON summer, tsxwslk.CommerceMod_GardenUnlocked",
+          "Price": 95,
+          "IgnoreShopPriceModifiers": true,
+          "ApplyProfitMargins": true
+        },
+        "tsxwslk.CommerceMod_GardenEndlessSummerSeeds": {
+          "Id": "tsxwslk.CommerceMod_GardenEndlessSummerSeeds",
+          "ItemId": "(O)tsxwslk.CommerceMod_GardenEndlessSummerSeeds",
+          "Condition": "SEASON summer, tsxwslk.CommerceMod_GardenUnlocked",
+          "Price": 100,
+          "IgnoreShopPriceModifiers": true,
+          "ApplyProfitMargins": true
+        },
+        "tsxwslk.CommerceMod_GardenHollyhockSeeds": {
+          "Id": "tsxwslk.CommerceMod_GardenHollyhockSeeds",
+          "ItemId": "(O)tsxwslk.CommerceMod_GardenHollyhockSeeds",
+          "Condition": "SEASON summer, tsxwslk.CommerceMod_GardenUnlocked",
+          "Price": 70,
+          "IgnoreShopPriceModifiers": true,
+          "ApplyProfitMargins": true
+        },
+        "tsxwslk.CommerceMod_GardenAnthuriumSeeds": {
+          "Id": "tsxwslk.CommerceMod_GardenAnthuriumSeeds",
+          "ItemId": "(O)tsxwslk.CommerceMod_GardenAnthuriumSeeds",
+          "Condition": "SEASON summer, tsxwslk.CommerceMod_GardenUnlocked",
+          "Price": 135,
           "IgnoreShopPriceModifiers": true,
           "ApplyProfitMargins": true
         },
@@ -692,6 +1080,70 @@
           "IgnoreShopPriceModifiers": true,
           "ApplyProfitMargins": true
         },
+        "tsxwslk.CommerceMod_GardenScabiosaSeeds": {
+          "Id": "tsxwslk.CommerceMod_GardenScabiosaSeeds",
+          "ItemId": "(O)tsxwslk.CommerceMod_GardenScabiosaSeeds",
+          "Condition": "SEASON fall, tsxwslk.CommerceMod_GardenUnlocked",
+          "Price": 45,
+          "IgnoreShopPriceModifiers": true,
+          "ApplyProfitMargins": true
+        },
+        "tsxwslk.CommerceMod_GardenAsterSeeds": {
+          "Id": "tsxwslk.CommerceMod_GardenAsterSeeds",
+          "ItemId": "(O)tsxwslk.CommerceMod_GardenAsterSeeds",
+          "Condition": "SEASON fall, tsxwslk.CommerceMod_GardenUnlocked",
+          "Price": 45,
+          "IgnoreShopPriceModifiers": true,
+          "ApplyProfitMargins": true
+        },
+        "tsxwslk.CommerceMod_GardenRoseOfSharonSeeds": {
+          "Id": "tsxwslk.CommerceMod_GardenRoseOfSharonSeeds",
+          "ItemId": "(O)tsxwslk.CommerceMod_GardenRoseOfSharonSeeds",
+          "Condition": "SEASON fall, tsxwslk.CommerceMod_GardenUnlocked",
+          "Price": 75,
+          "IgnoreShopPriceModifiers": true,
+          "ApplyProfitMargins": true
+        },
+        "tsxwslk.CommerceMod_GardenCottonRoseSeeds": {
+          "Id": "tsxwslk.CommerceMod_GardenCottonRoseSeeds",
+          "ItemId": "(O)tsxwslk.CommerceMod_GardenCottonRoseSeeds",
+          "Condition": "SEASON fall, tsxwslk.CommerceMod_GardenUnlocked",
+          "Price": 85,
+          "IgnoreShopPriceModifiers": true,
+          "ApplyProfitMargins": true
+        },
+        "tsxwslk.CommerceMod_GardenRedHotPokerSeeds": {
+          "Id": "tsxwslk.CommerceMod_GardenRedHotPokerSeeds",
+          "ItemId": "(O)tsxwslk.CommerceMod_GardenRedHotPokerSeeds",
+          "Condition": "SEASON fall, tsxwslk.CommerceMod_GardenUnlocked",
+          "Price": 65,
+          "IgnoreShopPriceModifiers": true,
+          "ApplyProfitMargins": true
+        },
+        "tsxwslk.CommerceMod_GardenSpiderLilySeeds": {
+          "Id": "tsxwslk.CommerceMod_GardenSpiderLilySeeds",
+          "ItemId": "(O)tsxwslk.CommerceMod_GardenSpiderLilySeeds",
+          "Condition": "SEASON fall, tsxwslk.CommerceMod_GardenUnlocked",
+          "Price": 80,
+          "IgnoreShopPriceModifiers": true,
+          "ApplyProfitMargins": true
+        },
+        "tsxwslk.CommerceMod_GardenBirdOfParadiseSeeds": {
+          "Id": "tsxwslk.CommerceMod_GardenBirdOfParadiseSeeds",
+          "ItemId": "(O)tsxwslk.CommerceMod_GardenBirdOfParadiseSeeds",
+          "Condition": "SEASON fall, tsxwslk.CommerceMod_GardenUnlocked",
+          "Price": 145,
+          "IgnoreShopPriceModifiers": true,
+          "ApplyProfitMargins": true
+        },
+        "tsxwslk.CommerceMod_GardenPincushionProteaSeeds": {
+          "Id": "tsxwslk.CommerceMod_GardenPincushionProteaSeeds",
+          "ItemId": "(O)tsxwslk.CommerceMod_GardenPincushionProteaSeeds",
+          "Condition": "SEASON fall, tsxwslk.CommerceMod_GardenUnlocked",
+          "Price": 160,
+          "IgnoreShopPriceModifiers": true,
+          "ApplyProfitMargins": true
+        },
         "tsxwslk.CommerceMod_GardenSnowdropSeeds": {
           "Id": "tsxwslk.CommerceMod_GardenSnowdropSeeds",
           "ItemId": "(O)tsxwslk.CommerceMod_GardenSnowdropSeeds",
@@ -721,6 +1173,70 @@
           "ItemId": "(O)tsxwslk.CommerceMod_GardenPussyWillowSeeds",
           "Condition": "SEASON winter, tsxwslk.CommerceMod_GardenUnlocked",
           "Price": 100,
+          "IgnoreShopPriceModifiers": true,
+          "ApplyProfitMargins": true
+        },
+        "tsxwslk.CommerceMod_GardenPrimulaSeeds": {
+          "Id": "tsxwslk.CommerceMod_GardenPrimulaSeeds",
+          "ItemId": "(O)tsxwslk.CommerceMod_GardenPrimulaSeeds",
+          "Condition": "SEASON winter, tsxwslk.CommerceMod_GardenUnlocked",
+          "Price": 40,
+          "IgnoreShopPriceModifiers": true,
+          "ApplyProfitMargins": true
+        },
+        "tsxwslk.CommerceMod_GardenCinerariaSeeds": {
+          "Id": "tsxwslk.CommerceMod_GardenCinerariaSeeds",
+          "ItemId": "(O)tsxwslk.CommerceMod_GardenCinerariaSeeds",
+          "Condition": "SEASON winter, tsxwslk.CommerceMod_GardenUnlocked",
+          "Price": 50,
+          "IgnoreShopPriceModifiers": true,
+          "ApplyProfitMargins": true
+        },
+        "tsxwslk.CommerceMod_GardenCyclamenSeeds": {
+          "Id": "tsxwslk.CommerceMod_GardenCyclamenSeeds",
+          "ItemId": "(O)tsxwslk.CommerceMod_GardenCyclamenSeeds",
+          "Condition": "SEASON winter, tsxwslk.CommerceMod_GardenUnlocked",
+          "Price": 85,
+          "IgnoreShopPriceModifiers": true,
+          "ApplyProfitMargins": true
+        },
+        "tsxwslk.CommerceMod_GardenChineseNarcissusSeeds": {
+          "Id": "tsxwslk.CommerceMod_GardenChineseNarcissusSeeds",
+          "ItemId": "(O)tsxwslk.CommerceMod_GardenChineseNarcissusSeeds",
+          "Condition": "SEASON winter, tsxwslk.CommerceMod_GardenUnlocked",
+          "Price": 70,
+          "IgnoreShopPriceModifiers": true,
+          "ApplyProfitMargins": true
+        },
+        "tsxwslk.CommerceMod_GardenHelleboreSeeds": {
+          "Id": "tsxwslk.CommerceMod_GardenHelleboreSeeds",
+          "ItemId": "(O)tsxwslk.CommerceMod_GardenHelleboreSeeds",
+          "Condition": "SEASON winter, tsxwslk.CommerceMod_GardenUnlocked",
+          "Price": 105,
+          "IgnoreShopPriceModifiers": true,
+          "ApplyProfitMargins": true
+        },
+        "tsxwslk.CommerceMod_GardenWintersweetSeeds": {
+          "Id": "tsxwslk.CommerceMod_GardenWintersweetSeeds",
+          "ItemId": "(O)tsxwslk.CommerceMod_GardenWintersweetSeeds",
+          "Condition": "SEASON winter, tsxwslk.CommerceMod_GardenUnlocked",
+          "Price": 110,
+          "IgnoreShopPriceModifiers": true,
+          "ApplyProfitMargins": true
+        },
+        "tsxwslk.CommerceMod_GardenCallaLilySeeds": {
+          "Id": "tsxwslk.CommerceMod_GardenCallaLilySeeds",
+          "ItemId": "(O)tsxwslk.CommerceMod_GardenCallaLilySeeds",
+          "Condition": "SEASON winter, tsxwslk.CommerceMod_GardenUnlocked",
+          "Price": 110,
+          "IgnoreShopPriceModifiers": true,
+          "ApplyProfitMargins": true
+        },
+        "tsxwslk.CommerceMod_GardenCliviaSeeds": {
+          "Id": "tsxwslk.CommerceMod_GardenCliviaSeeds",
+          "ItemId": "(O)tsxwslk.CommerceMod_GardenCliviaSeeds",
+          "Condition": "SEASON winter, tsxwslk.CommerceMod_GardenUnlocked",
+          "Price": 145,
           "IgnoreShopPriceModifiers": true,
           "ApplyProfitMargins": true
         },
@@ -1318,6 +1834,1030 @@
           "Price": 65,
           "ContextTags": ["color_white","flower_item","season_winter"],
           "Texture": "Mods/tsxwslk.CommerceMod/GardenFlowers",
+          "SpriteIndex": 31
+        },
+        "tsxwslk.CommerceMod_GardenViolaSeeds": {
+          "Name": "Commerce Horned Violet Seeds",
+          "DisplayName": "{{i18n:garden.Viola.seed}}",
+          "Description": "{{i18n:garden.Viola.grow}}",
+          "Type": "Seeds",
+          "Category": -74,
+          "Price": 20,
+          "Texture": "Mods/tsxwslk.CommerceMod/GardenExpansionFlowers",
+          "SpriteIndex": 0
+        },
+        "tsxwslk.CommerceMod_GardenViola": {
+          "Name": "Commerce Horned Violet",
+          "DisplayName": "{{i18n:garden.Viola.name}}",
+          "Description": "{{i18n:garden.Viola.description}}",
+          "Type": "Basic",
+          "Category": -80,
+          "Price": 25,
+          "ContextTags": ["color_purple","flower_item","season_spring"],
+          "Texture": "Mods/tsxwslk.CommerceMod/GardenExpansionFlowers",
+          "SpriteIndex": 1
+        },
+        "tsxwslk.CommerceMod_DriedViola": {
+          "Name": "Commerce Dried Viola",
+          "DisplayName": "{{i18n:garden.Viola.dried}}",
+          "Description": "{{i18n:garden.dried-description}}",
+          "Type": "Basic",
+          "Category": -26,
+          "Price": 300,
+          "ExcludeFromShippingCollection": true,
+          "Texture": "Mods/tsxwslk.CommerceMod/GardenExpansionDried",
+          "SpriteIndex": 0
+        },
+        "tsxwslk.CommerceMod_GardenCornflowerSeeds": {
+          "Name": "Commerce Cornflower Seeds",
+          "DisplayName": "{{i18n:garden.Cornflower.seed}}",
+          "Description": "{{i18n:garden.Cornflower.grow}}",
+          "Type": "Seeds",
+          "Category": -74,
+          "Price": 22,
+          "Texture": "Mods/tsxwslk.CommerceMod/GardenExpansionFlowers",
+          "SpriteIndex": 2
+        },
+        "tsxwslk.CommerceMod_GardenCornflower": {
+          "Name": "Commerce Cornflower",
+          "DisplayName": "{{i18n:garden.Cornflower.name}}",
+          "Description": "{{i18n:garden.Cornflower.description}}",
+          "Type": "Basic",
+          "Category": -80,
+          "Price": 35,
+          "ContextTags": ["color_blue","flower_item","season_spring"],
+          "Texture": "Mods/tsxwslk.CommerceMod/GardenExpansionFlowers",
+          "SpriteIndex": 3
+        },
+        "tsxwslk.CommerceMod_DriedCornflower": {
+          "Name": "Commerce Dried Cornflower",
+          "DisplayName": "{{i18n:garden.Cornflower.dried}}",
+          "Description": "{{i18n:garden.dried-description}}",
+          "Type": "Basic",
+          "Category": -26,
+          "Price": 400,
+          "ExcludeFromShippingCollection": true,
+          "Texture": "Mods/tsxwslk.CommerceMod/GardenExpansionDried",
+          "SpriteIndex": 1
+        },
+        "tsxwslk.CommerceMod_GardenChinaPinkSeeds": {
+          "Name": "Commerce China Pink Seeds",
+          "DisplayName": "{{i18n:garden.ChinaPink.seed}}",
+          "Description": "{{i18n:garden.ChinaPink.grow}}",
+          "Type": "Seeds",
+          "Category": -74,
+          "Price": 32,
+          "Texture": "Mods/tsxwslk.CommerceMod/GardenExpansionFlowers",
+          "SpriteIndex": 4
+        },
+        "tsxwslk.CommerceMod_GardenChinaPink": {
+          "Name": "Commerce China Pink",
+          "DisplayName": "{{i18n:garden.ChinaPink.name}}",
+          "Description": "{{i18n:garden.ChinaPink.description}}",
+          "Type": "Basic",
+          "Category": -80,
+          "Price": 55,
+          "ContextTags": ["color_pink","flower_item","season_spring"],
+          "Texture": "Mods/tsxwslk.CommerceMod/GardenExpansionFlowers",
+          "SpriteIndex": 5
+        },
+        "tsxwslk.CommerceMod_DriedChinaPink": {
+          "Name": "Commerce Dried ChinaPink",
+          "DisplayName": "{{i18n:garden.ChinaPink.dried}}",
+          "Description": "{{i18n:garden.dried-description}}",
+          "Type": "Basic",
+          "Category": -26,
+          "Price": 600,
+          "ExcludeFromShippingCollection": true,
+          "Texture": "Mods/tsxwslk.CommerceMod/GardenExpansionDried",
+          "SpriteIndex": 2
+        },
+        "tsxwslk.CommerceMod_GardenMargueriteSeeds": {
+          "Name": "Commerce Marguerite Seeds",
+          "DisplayName": "{{i18n:garden.Marguerite.seed}}",
+          "Description": "{{i18n:garden.Marguerite.grow}}",
+          "Type": "Seeds",
+          "Category": -74,
+          "Price": 35,
+          "Texture": "Mods/tsxwslk.CommerceMod/GardenExpansionFlowers",
+          "SpriteIndex": 6
+        },
+        "tsxwslk.CommerceMod_GardenMarguerite": {
+          "Name": "Commerce Marguerite",
+          "DisplayName": "{{i18n:garden.Marguerite.name}}",
+          "Description": "{{i18n:garden.Marguerite.description}}",
+          "Type": "Basic",
+          "Category": -80,
+          "Price": 50,
+          "ContextTags": ["color_white","flower_item","season_spring"],
+          "Texture": "Mods/tsxwslk.CommerceMod/GardenExpansionFlowers",
+          "SpriteIndex": 7
+        },
+        "tsxwslk.CommerceMod_DriedMarguerite": {
+          "Name": "Commerce Dried Marguerite",
+          "DisplayName": "{{i18n:garden.Marguerite.dried}}",
+          "Description": "{{i18n:garden.dried-description}}",
+          "Type": "Basic",
+          "Category": -26,
+          "Price": 550,
+          "ExcludeFromShippingCollection": true,
+          "Texture": "Mods/tsxwslk.CommerceMod/GardenExpansionDried",
+          "SpriteIndex": 3
+        },
+        "tsxwslk.CommerceMod_GardenBellflowerSeeds": {
+          "Name": "Commerce Bellflower Seeds",
+          "DisplayName": "{{i18n:garden.Bellflower.seed}}",
+          "Description": "{{i18n:garden.Bellflower.grow}}",
+          "Type": "Seeds",
+          "Category": -74,
+          "Price": 30,
+          "Texture": "Mods/tsxwslk.CommerceMod/GardenExpansionFlowers",
+          "SpriteIndex": 8
+        },
+        "tsxwslk.CommerceMod_GardenBellflower": {
+          "Name": "Commerce Bellflower",
+          "DisplayName": "{{i18n:garden.Bellflower.name}}",
+          "Description": "{{i18n:garden.Bellflower.description}}",
+          "Type": "Basic",
+          "Category": -80,
+          "Price": 145,
+          "ContextTags": ["color_purple","flower_item","season_spring"],
+          "Texture": "Mods/tsxwslk.CommerceMod/GardenExpansionFlowers",
+          "SpriteIndex": 9
+        },
+        "tsxwslk.CommerceMod_DriedBellflower": {
+          "Name": "Commerce Dried Bellflower",
+          "DisplayName": "{{i18n:garden.Bellflower.dried}}",
+          "Description": "{{i18n:garden.dried-description}}",
+          "Type": "Basic",
+          "Category": -26,
+          "Price": 1500,
+          "ExcludeFromShippingCollection": true,
+          "Texture": "Mods/tsxwslk.CommerceMod/GardenExpansionDried",
+          "SpriteIndex": 4
+        },
+        "tsxwslk.CommerceMod_GardenJuicyTerrazzaSeeds": {
+          "Name": "Commerce Juicy Terrazza Seeds",
+          "DisplayName": "{{i18n:garden.JuicyTerrazza.seed}}",
+          "Description": "{{i18n:garden.JuicyTerrazza.grow}}",
+          "Type": "Seeds",
+          "Category": -74,
+          "Price": 60,
+          "Texture": "Mods/tsxwslk.CommerceMod/GardenExpansionFlowers",
+          "SpriteIndex": 10
+        },
+        "tsxwslk.CommerceMod_GardenJuicyTerrazza": {
+          "Name": "Commerce Juicy Terrazza",
+          "DisplayName": "{{i18n:garden.JuicyTerrazza.name}}",
+          "Description": "{{i18n:garden.JuicyTerrazza.description}}",
+          "Type": "Basic",
+          "Category": -80,
+          "Price": 85,
+          "ContextTags": ["color_orange","flower_item","season_spring"],
+          "Texture": "Mods/tsxwslk.CommerceMod/GardenExpansionFlowers",
+          "SpriteIndex": 11
+        },
+        "tsxwslk.CommerceMod_DriedJuicyTerrazza": {
+          "Name": "Commerce Dried JuicyTerrazza",
+          "DisplayName": "{{i18n:garden.JuicyTerrazza.dried}}",
+          "Description": "{{i18n:garden.dried-description}}",
+          "Type": "Basic",
+          "Category": -26,
+          "Price": 900,
+          "ExcludeFromShippingCollection": true,
+          "Texture": "Mods/tsxwslk.CommerceMod/GardenExpansionDried",
+          "SpriteIndex": 5
+        },
+        "tsxwslk.CommerceMod_GardenFoxgloveSeeds": {
+          "Name": "Commerce Foxglove Seeds",
+          "DisplayName": "{{i18n:garden.Foxglove.seed}}",
+          "Description": "{{i18n:garden.Foxglove.grow}}",
+          "Type": "Seeds",
+          "Category": -74,
+          "Price": 42,
+          "Texture": "Mods/tsxwslk.CommerceMod/GardenExpansionFlowers",
+          "SpriteIndex": 12
+        },
+        "tsxwslk.CommerceMod_GardenFoxglove": {
+          "Name": "Commerce Foxglove",
+          "DisplayName": "{{i18n:garden.Foxglove.name}}",
+          "Description": "{{i18n:garden.Foxglove.description}}",
+          "Type": "Basic",
+          "Category": -80,
+          "Price": 225,
+          "ContextTags": ["color_pink","flower_item","season_spring"],
+          "Texture": "Mods/tsxwslk.CommerceMod/GardenExpansionFlowers",
+          "SpriteIndex": 13
+        },
+        "tsxwslk.CommerceMod_DriedFoxglove": {
+          "Name": "Commerce Dried Foxglove",
+          "DisplayName": "{{i18n:garden.Foxglove.dried}}",
+          "Description": "{{i18n:garden.dried-description}}",
+          "Type": "Basic",
+          "Category": -26,
+          "Price": 2300,
+          "ExcludeFromShippingCollection": true,
+          "Texture": "Mods/tsxwslk.CommerceMod/GardenExpansionDried",
+          "SpriteIndex": 6
+        },
+        "tsxwslk.CommerceMod_GardenMayBellsSeeds": {
+          "Name": "Commerce May Bells Seeds",
+          "DisplayName": "{{i18n:garden.MayBells.seed}}",
+          "Description": "{{i18n:garden.MayBells.grow}}",
+          "Type": "Seeds",
+          "Category": -74,
+          "Price": 50,
+          "Texture": "Mods/tsxwslk.CommerceMod/GardenExpansionFlowers",
+          "SpriteIndex": 14
+        },
+        "tsxwslk.CommerceMod_GardenMayBells": {
+          "Name": "Commerce May Bells",
+          "DisplayName": "{{i18n:garden.MayBells.name}}",
+          "Description": "{{i18n:garden.MayBells.description}}",
+          "Type": "Basic",
+          "Category": -80,
+          "Price": 205,
+          "ContextTags": ["color_white","flower_item","season_spring"],
+          "Texture": "Mods/tsxwslk.CommerceMod/GardenExpansionFlowers",
+          "SpriteIndex": 15
+        },
+        "tsxwslk.CommerceMod_DriedMayBells": {
+          "Name": "Commerce Dried MayBells",
+          "DisplayName": "{{i18n:garden.MayBells.dried}}",
+          "Description": "{{i18n:garden.dried-description}}",
+          "Type": "Basic",
+          "Category": -26,
+          "Price": 2100,
+          "ExcludeFromShippingCollection": true,
+          "Texture": "Mods/tsxwslk.CommerceMod/GardenExpansionDried",
+          "SpriteIndex": 7
+        },
+        "tsxwslk.CommerceMod_GardenDaylilySeeds": {
+          "Name": "Commerce Daylily Seeds",
+          "DisplayName": "{{i18n:garden.Daylily.seed}}",
+          "Description": "{{i18n:garden.Daylily.grow}}",
+          "Type": "Seeds",
+          "Category": -74,
+          "Price": 25,
+          "Texture": "Mods/tsxwslk.CommerceMod/GardenExpansionFlowers",
+          "SpriteIndex": 16
+        },
+        "tsxwslk.CommerceMod_GardenDaylily": {
+          "Name": "Commerce Daylily",
+          "DisplayName": "{{i18n:garden.Daylily.name}}",
+          "Description": "{{i18n:garden.Daylily.description}}",
+          "Type": "Basic",
+          "Category": -80,
+          "Price": 45,
+          "ContextTags": ["color_orange","flower_item","season_summer"],
+          "Texture": "Mods/tsxwslk.CommerceMod/GardenExpansionFlowers",
+          "SpriteIndex": 17
+        },
+        "tsxwslk.CommerceMod_DriedDaylily": {
+          "Name": "Commerce Dried Daylily",
+          "DisplayName": "{{i18n:garden.Daylily.dried}}",
+          "Description": "{{i18n:garden.dried-description}}",
+          "Type": "Basic",
+          "Category": -26,
+          "Price": 500,
+          "ExcludeFromShippingCollection": true,
+          "Texture": "Mods/tsxwslk.CommerceMod/GardenExpansionDried",
+          "SpriteIndex": 8
+        },
+        "tsxwslk.CommerceMod_GardenCannaSeeds": {
+          "Name": "Commerce Canna Seeds",
+          "DisplayName": "{{i18n:garden.Canna.seed}}",
+          "Description": "{{i18n:garden.Canna.grow}}",
+          "Type": "Seeds",
+          "Category": -74,
+          "Price": 27,
+          "Texture": "Mods/tsxwslk.CommerceMod/GardenExpansionFlowers",
+          "SpriteIndex": 18
+        },
+        "tsxwslk.CommerceMod_GardenCanna": {
+          "Name": "Commerce Canna",
+          "DisplayName": "{{i18n:garden.Canna.name}}",
+          "Description": "{{i18n:garden.Canna.description}}",
+          "Type": "Basic",
+          "Category": -80,
+          "Price": 75,
+          "ContextTags": ["color_red","flower_item","season_summer"],
+          "Texture": "Mods/tsxwslk.CommerceMod/GardenExpansionFlowers",
+          "SpriteIndex": 19
+        },
+        "tsxwslk.CommerceMod_DriedCanna": {
+          "Name": "Commerce Dried Canna",
+          "DisplayName": "{{i18n:garden.Canna.dried}}",
+          "Description": "{{i18n:garden.dried-description}}",
+          "Type": "Basic",
+          "Category": -26,
+          "Price": 800,
+          "ExcludeFromShippingCollection": true,
+          "Texture": "Mods/tsxwslk.CommerceMod/GardenExpansionDried",
+          "SpriteIndex": 9
+        },
+        "tsxwslk.CommerceMod_GardenGardeniaSeeds": {
+          "Name": "Commerce Gardenia Seeds",
+          "DisplayName": "{{i18n:garden.Gardenia.seed}}",
+          "Description": "{{i18n:garden.Gardenia.grow}}",
+          "Type": "Seeds",
+          "Category": -74,
+          "Price": 40,
+          "Texture": "Mods/tsxwslk.CommerceMod/GardenExpansionFlowers",
+          "SpriteIndex": 20
+        },
+        "tsxwslk.CommerceMod_GardenGardenia": {
+          "Name": "Commerce Gardenia",
+          "DisplayName": "{{i18n:garden.Gardenia.name}}",
+          "Description": "{{i18n:garden.Gardenia.description}}",
+          "Type": "Basic",
+          "Category": -80,
+          "Price": 70,
+          "ContextTags": ["color_white","flower_item","season_summer"],
+          "Texture": "Mods/tsxwslk.CommerceMod/GardenExpansionFlowers",
+          "SpriteIndex": 21
+        },
+        "tsxwslk.CommerceMod_DriedGardenia": {
+          "Name": "Commerce Dried Gardenia",
+          "DisplayName": "{{i18n:garden.Gardenia.dried}}",
+          "Description": "{{i18n:garden.dried-description}}",
+          "Type": "Basic",
+          "Category": -26,
+          "Price": 750,
+          "ExcludeFromShippingCollection": true,
+          "Texture": "Mods/tsxwslk.CommerceMod/GardenExpansionDried",
+          "SpriteIndex": 10
+        },
+        "tsxwslk.CommerceMod_GardenGladiolusSeeds": {
+          "Name": "Commerce Gladiolus Seeds",
+          "DisplayName": "{{i18n:garden.Gladiolus.seed}}",
+          "Description": "{{i18n:garden.Gladiolus.grow}}",
+          "Type": "Seeds",
+          "Category": -74,
+          "Price": 45,
+          "Texture": "Mods/tsxwslk.CommerceMod/GardenExpansionFlowers",
+          "SpriteIndex": 22
+        },
+        "tsxwslk.CommerceMod_GardenGladiolus": {
+          "Name": "Commerce Gladiolus",
+          "DisplayName": "{{i18n:garden.Gladiolus.name}}",
+          "Description": "{{i18n:garden.Gladiolus.description}}",
+          "Type": "Basic",
+          "Category": -80,
+          "Price": 90,
+          "ContextTags": ["color_pink","flower_item","season_summer"],
+          "Texture": "Mods/tsxwslk.CommerceMod/GardenExpansionFlowers",
+          "SpriteIndex": 23
+        },
+        "tsxwslk.CommerceMod_DriedGladiolus": {
+          "Name": "Commerce Dried Gladiolus",
+          "DisplayName": "{{i18n:garden.Gladiolus.dried}}",
+          "Description": "{{i18n:garden.dried-description}}",
+          "Type": "Basic",
+          "Category": -26,
+          "Price": 950,
+          "ExcludeFromShippingCollection": true,
+          "Texture": "Mods/tsxwslk.CommerceMod/GardenExpansionDried",
+          "SpriteIndex": 11
+        },
+        "tsxwslk.CommerceMod_GardenTuberoseSeeds": {
+          "Name": "Commerce Tuberose Seeds",
+          "DisplayName": "{{i18n:garden.Tuberose.seed}}",
+          "Description": "{{i18n:garden.Tuberose.grow}}",
+          "Type": "Seeds",
+          "Category": -74,
+          "Price": 47,
+          "Texture": "Mods/tsxwslk.CommerceMod/GardenExpansionFlowers",
+          "SpriteIndex": 24
+        },
+        "tsxwslk.CommerceMod_GardenTuberose": {
+          "Name": "Commerce Tuberose",
+          "DisplayName": "{{i18n:garden.Tuberose.name}}",
+          "Description": "{{i18n:garden.Tuberose.description}}",
+          "Type": "Basic",
+          "Category": -80,
+          "Price": 55,
+          "ContextTags": ["color_white","flower_item","season_summer"],
+          "Texture": "Mods/tsxwslk.CommerceMod/GardenExpansionFlowers",
+          "SpriteIndex": 25
+        },
+        "tsxwslk.CommerceMod_DriedTuberose": {
+          "Name": "Commerce Dried Tuberose",
+          "DisplayName": "{{i18n:garden.Tuberose.dried}}",
+          "Description": "{{i18n:garden.dried-description}}",
+          "Type": "Basic",
+          "Category": -26,
+          "Price": 600,
+          "ExcludeFromShippingCollection": true,
+          "Texture": "Mods/tsxwslk.CommerceMod/GardenExpansionDried",
+          "SpriteIndex": 12
+        },
+        "tsxwslk.CommerceMod_GardenEndlessSummerSeeds": {
+          "Name": "Commerce Endless Summer Seeds",
+          "DisplayName": "{{i18n:garden.EndlessSummer.seed}}",
+          "Description": "{{i18n:garden.EndlessSummer.grow}}",
+          "Type": "Seeds",
+          "Category": -74,
+          "Price": 50,
+          "Texture": "Mods/tsxwslk.CommerceMod/GardenExpansionFlowers",
+          "SpriteIndex": 26
+        },
+        "tsxwslk.CommerceMod_GardenEndlessSummer": {
+          "Name": "Commerce Endless Summer",
+          "DisplayName": "{{i18n:garden.EndlessSummer.name}}",
+          "Description": "{{i18n:garden.EndlessSummer.description}}",
+          "Type": "Basic",
+          "Category": -80,
+          "Price": 135,
+          "ContextTags": ["color_blue","flower_item","season_summer"],
+          "Texture": "Mods/tsxwslk.CommerceMod/GardenExpansionFlowers",
+          "SpriteIndex": 27
+        },
+        "tsxwslk.CommerceMod_DriedEndlessSummer": {
+          "Name": "Commerce Dried EndlessSummer",
+          "DisplayName": "{{i18n:garden.EndlessSummer.dried}}",
+          "Description": "{{i18n:garden.dried-description}}",
+          "Type": "Basic",
+          "Category": -26,
+          "Price": 1400,
+          "ExcludeFromShippingCollection": true,
+          "Texture": "Mods/tsxwslk.CommerceMod/GardenExpansionDried",
+          "SpriteIndex": 13
+        },
+        "tsxwslk.CommerceMod_GardenHollyhockSeeds": {
+          "Name": "Commerce Hollyhock Seeds",
+          "DisplayName": "{{i18n:garden.Hollyhock.seed}}",
+          "Description": "{{i18n:garden.Hollyhock.grow}}",
+          "Type": "Seeds",
+          "Category": -74,
+          "Price": 35,
+          "Texture": "Mods/tsxwslk.CommerceMod/GardenExpansionFlowers",
+          "SpriteIndex": 28
+        },
+        "tsxwslk.CommerceMod_GardenHollyhock": {
+          "Name": "Commerce Hollyhock",
+          "DisplayName": "{{i18n:garden.Hollyhock.name}}",
+          "Description": "{{i18n:garden.Hollyhock.description}}",
+          "Type": "Basic",
+          "Category": -80,
+          "Price": 165,
+          "ContextTags": ["color_red","flower_item","season_summer"],
+          "Texture": "Mods/tsxwslk.CommerceMod/GardenExpansionFlowers",
+          "SpriteIndex": 29
+        },
+        "tsxwslk.CommerceMod_DriedHollyhock": {
+          "Name": "Commerce Dried Hollyhock",
+          "DisplayName": "{{i18n:garden.Hollyhock.dried}}",
+          "Description": "{{i18n:garden.dried-description}}",
+          "Type": "Basic",
+          "Category": -26,
+          "Price": 1700,
+          "ExcludeFromShippingCollection": true,
+          "Texture": "Mods/tsxwslk.CommerceMod/GardenExpansionDried",
+          "SpriteIndex": 14
+        },
+        "tsxwslk.CommerceMod_GardenAnthuriumSeeds": {
+          "Name": "Commerce Anthurium Seeds",
+          "DisplayName": "{{i18n:garden.Anthurium.seed}}",
+          "Description": "{{i18n:garden.Anthurium.grow}}",
+          "Type": "Seeds",
+          "Category": -74,
+          "Price": 67,
+          "Texture": "Mods/tsxwslk.CommerceMod/GardenExpansionFlowers",
+          "SpriteIndex": 30
+        },
+        "tsxwslk.CommerceMod_GardenAnthurium": {
+          "Name": "Commerce Anthurium",
+          "DisplayName": "{{i18n:garden.Anthurium.name}}",
+          "Description": "{{i18n:garden.Anthurium.description}}",
+          "Type": "Basic",
+          "Category": -80,
+          "Price": 290,
+          "ContextTags": ["color_red","flower_item","season_summer"],
+          "Texture": "Mods/tsxwslk.CommerceMod/GardenExpansionFlowers",
+          "SpriteIndex": 31
+        },
+        "tsxwslk.CommerceMod_DriedAnthurium": {
+          "Name": "Commerce Dried Anthurium",
+          "DisplayName": "{{i18n:garden.Anthurium.dried}}",
+          "Description": "{{i18n:garden.dried-description}}",
+          "Type": "Basic",
+          "Category": -26,
+          "Price": 2950,
+          "ExcludeFromShippingCollection": true,
+          "Texture": "Mods/tsxwslk.CommerceMod/GardenExpansionDried",
+          "SpriteIndex": 15
+        },
+        "tsxwslk.CommerceMod_GardenScabiosaSeeds": {
+          "Name": "Commerce Scabiosa Seeds",
+          "DisplayName": "{{i18n:garden.Scabiosa.seed}}",
+          "Description": "{{i18n:garden.Scabiosa.grow}}",
+          "Type": "Seeds",
+          "Category": -74,
+          "Price": 22,
+          "Texture": "Mods/tsxwslk.CommerceMod/GardenExpansionFlowers",
+          "SpriteIndex": 32
+        },
+        "tsxwslk.CommerceMod_GardenScabiosa": {
+          "Name": "Commerce Scabiosa",
+          "DisplayName": "{{i18n:garden.Scabiosa.name}}",
+          "Description": "{{i18n:garden.Scabiosa.description}}",
+          "Type": "Basic",
+          "Category": -80,
+          "Price": 35,
+          "ContextTags": ["color_blue","flower_item","season_fall"],
+          "Texture": "Mods/tsxwslk.CommerceMod/GardenExpansionFlowers",
+          "SpriteIndex": 33
+        },
+        "tsxwslk.CommerceMod_DriedScabiosa": {
+          "Name": "Commerce Dried Scabiosa",
+          "DisplayName": "{{i18n:garden.Scabiosa.dried}}",
+          "Description": "{{i18n:garden.dried-description}}",
+          "Type": "Basic",
+          "Category": -26,
+          "Price": 400,
+          "ExcludeFromShippingCollection": true,
+          "Texture": "Mods/tsxwslk.CommerceMod/GardenExpansionDried",
+          "SpriteIndex": 16
+        },
+        "tsxwslk.CommerceMod_GardenAsterSeeds": {
+          "Name": "Commerce Aster Seeds",
+          "DisplayName": "{{i18n:garden.Aster.seed}}",
+          "Description": "{{i18n:garden.Aster.grow}}",
+          "Type": "Seeds",
+          "Category": -74,
+          "Price": 22,
+          "Texture": "Mods/tsxwslk.CommerceMod/GardenExpansionFlowers",
+          "SpriteIndex": 34
+        },
+        "tsxwslk.CommerceMod_GardenAster": {
+          "Name": "Commerce Aster",
+          "DisplayName": "{{i18n:garden.Aster.name}}",
+          "Description": "{{i18n:garden.Aster.description}}",
+          "Type": "Basic",
+          "Category": -80,
+          "Price": 45,
+          "ContextTags": ["color_purple","flower_item","season_fall"],
+          "Texture": "Mods/tsxwslk.CommerceMod/GardenExpansionFlowers",
+          "SpriteIndex": 35
+        },
+        "tsxwslk.CommerceMod_DriedAster": {
+          "Name": "Commerce Dried Aster",
+          "DisplayName": "{{i18n:garden.Aster.dried}}",
+          "Description": "{{i18n:garden.dried-description}}",
+          "Type": "Basic",
+          "Category": -26,
+          "Price": 500,
+          "ExcludeFromShippingCollection": true,
+          "Texture": "Mods/tsxwslk.CommerceMod/GardenExpansionDried",
+          "SpriteIndex": 17
+        },
+        "tsxwslk.CommerceMod_GardenRoseOfSharonSeeds": {
+          "Name": "Commerce Rose of Sharon Seeds",
+          "DisplayName": "{{i18n:garden.RoseOfSharon.seed}}",
+          "Description": "{{i18n:garden.RoseOfSharon.grow}}",
+          "Type": "Seeds",
+          "Category": -74,
+          "Price": 37,
+          "Texture": "Mods/tsxwslk.CommerceMod/GardenExpansionFlowers",
+          "SpriteIndex": 36
+        },
+        "tsxwslk.CommerceMod_GardenRoseOfSharon": {
+          "Name": "Commerce Rose of Sharon",
+          "DisplayName": "{{i18n:garden.RoseOfSharon.name}}",
+          "Description": "{{i18n:garden.RoseOfSharon.description}}",
+          "Type": "Basic",
+          "Category": -80,
+          "Price": 65,
+          "ContextTags": ["color_purple","flower_item","season_fall"],
+          "Texture": "Mods/tsxwslk.CommerceMod/GardenExpansionFlowers",
+          "SpriteIndex": 37
+        },
+        "tsxwslk.CommerceMod_DriedRoseOfSharon": {
+          "Name": "Commerce Dried RoseOfSharon",
+          "DisplayName": "{{i18n:garden.RoseOfSharon.dried}}",
+          "Description": "{{i18n:garden.dried-description}}",
+          "Type": "Basic",
+          "Category": -26,
+          "Price": 700,
+          "ExcludeFromShippingCollection": true,
+          "Texture": "Mods/tsxwslk.CommerceMod/GardenExpansionDried",
+          "SpriteIndex": 18
+        },
+        "tsxwslk.CommerceMod_GardenCottonRoseSeeds": {
+          "Name": "Commerce Cotton Rose Seeds",
+          "DisplayName": "{{i18n:garden.CottonRose.seed}}",
+          "Description": "{{i18n:garden.CottonRose.grow}}",
+          "Type": "Seeds",
+          "Category": -74,
+          "Price": 42,
+          "Texture": "Mods/tsxwslk.CommerceMod/GardenExpansionFlowers",
+          "SpriteIndex": 38
+        },
+        "tsxwslk.CommerceMod_GardenCottonRose": {
+          "Name": "Commerce Cotton Rose",
+          "DisplayName": "{{i18n:garden.CottonRose.name}}",
+          "Description": "{{i18n:garden.CottonRose.description}}",
+          "Type": "Basic",
+          "Category": -80,
+          "Price": 75,
+          "ContextTags": ["color_pink","flower_item","season_fall"],
+          "Texture": "Mods/tsxwslk.CommerceMod/GardenExpansionFlowers",
+          "SpriteIndex": 39
+        },
+        "tsxwslk.CommerceMod_DriedCottonRose": {
+          "Name": "Commerce Dried CottonRose",
+          "DisplayName": "{{i18n:garden.CottonRose.dried}}",
+          "Description": "{{i18n:garden.dried-description}}",
+          "Type": "Basic",
+          "Category": -26,
+          "Price": 800,
+          "ExcludeFromShippingCollection": true,
+          "Texture": "Mods/tsxwslk.CommerceMod/GardenExpansionDried",
+          "SpriteIndex": 19
+        },
+        "tsxwslk.CommerceMod_GardenRedHotPokerSeeds": {
+          "Name": "Commerce Red Hot Poker Seeds",
+          "DisplayName": "{{i18n:garden.RedHotPoker.seed}}",
+          "Description": "{{i18n:garden.RedHotPoker.grow}}",
+          "Type": "Seeds",
+          "Category": -74,
+          "Price": 32,
+          "Texture": "Mods/tsxwslk.CommerceMod/GardenExpansionFlowers",
+          "SpriteIndex": 40
+        },
+        "tsxwslk.CommerceMod_GardenRedHotPoker": {
+          "Name": "Commerce Red Hot Poker",
+          "DisplayName": "{{i18n:garden.RedHotPoker.name}}",
+          "Description": "{{i18n:garden.RedHotPoker.description}}",
+          "Type": "Basic",
+          "Category": -80,
+          "Price": 150,
+          "ContextTags": ["color_orange","flower_item","season_fall"],
+          "Texture": "Mods/tsxwslk.CommerceMod/GardenExpansionFlowers",
+          "SpriteIndex": 41
+        },
+        "tsxwslk.CommerceMod_DriedRedHotPoker": {
+          "Name": "Commerce Dried RedHotPoker",
+          "DisplayName": "{{i18n:garden.RedHotPoker.dried}}",
+          "Description": "{{i18n:garden.dried-description}}",
+          "Type": "Basic",
+          "Category": -26,
+          "Price": 1550,
+          "ExcludeFromShippingCollection": true,
+          "Texture": "Mods/tsxwslk.CommerceMod/GardenExpansionDried",
+          "SpriteIndex": 20
+        },
+        "tsxwslk.CommerceMod_GardenSpiderLilySeeds": {
+          "Name": "Commerce Red Spider Lily Seeds",
+          "DisplayName": "{{i18n:garden.SpiderLily.seed}}",
+          "Description": "{{i18n:garden.SpiderLily.grow}}",
+          "Type": "Seeds",
+          "Category": -74,
+          "Price": 40,
+          "Texture": "Mods/tsxwslk.CommerceMod/GardenExpansionFlowers",
+          "SpriteIndex": 42
+        },
+        "tsxwslk.CommerceMod_GardenSpiderLily": {
+          "Name": "Commerce Red Spider Lily",
+          "DisplayName": "{{i18n:garden.SpiderLily.name}}",
+          "Description": "{{i18n:garden.SpiderLily.description}}",
+          "Type": "Basic",
+          "Category": -80,
+          "Price": 180,
+          "ContextTags": ["color_red","flower_item","season_fall"],
+          "Texture": "Mods/tsxwslk.CommerceMod/GardenExpansionFlowers",
+          "SpriteIndex": 43
+        },
+        "tsxwslk.CommerceMod_DriedSpiderLily": {
+          "Name": "Commerce Dried SpiderLily",
+          "DisplayName": "{{i18n:garden.SpiderLily.dried}}",
+          "Description": "{{i18n:garden.dried-description}}",
+          "Type": "Basic",
+          "Category": -26,
+          "Price": 1850,
+          "ExcludeFromShippingCollection": true,
+          "Texture": "Mods/tsxwslk.CommerceMod/GardenExpansionDried",
+          "SpriteIndex": 21
+        },
+        "tsxwslk.CommerceMod_GardenBirdOfParadiseSeeds": {
+          "Name": "Commerce Bird of Paradise Seeds",
+          "DisplayName": "{{i18n:garden.BirdOfParadise.seed}}",
+          "Description": "{{i18n:garden.BirdOfParadise.grow}}",
+          "Type": "Seeds",
+          "Category": -74,
+          "Price": 72,
+          "Texture": "Mods/tsxwslk.CommerceMod/GardenExpansionFlowers",
+          "SpriteIndex": 44
+        },
+        "tsxwslk.CommerceMod_GardenBirdOfParadise": {
+          "Name": "Commerce Bird of Paradise",
+          "DisplayName": "{{i18n:garden.BirdOfParadise.name}}",
+          "Description": "{{i18n:garden.BirdOfParadise.description}}",
+          "Type": "Basic",
+          "Category": -80,
+          "Price": 300,
+          "ContextTags": ["color_orange","flower_item","season_fall"],
+          "Texture": "Mods/tsxwslk.CommerceMod/GardenExpansionFlowers",
+          "SpriteIndex": 45
+        },
+        "tsxwslk.CommerceMod_DriedBirdOfParadise": {
+          "Name": "Commerce Dried BirdOfParadise",
+          "DisplayName": "{{i18n:garden.BirdOfParadise.dried}}",
+          "Description": "{{i18n:garden.dried-description}}",
+          "Type": "Basic",
+          "Category": -26,
+          "Price": 3050,
+          "ExcludeFromShippingCollection": true,
+          "Texture": "Mods/tsxwslk.CommerceMod/GardenExpansionDried",
+          "SpriteIndex": 22
+        },
+        "tsxwslk.CommerceMod_GardenPincushionProteaSeeds": {
+          "Name": "Commerce Pincushion Protea Seeds",
+          "DisplayName": "{{i18n:garden.PincushionProtea.seed}}",
+          "Description": "{{i18n:garden.PincushionProtea.grow}}",
+          "Type": "Seeds",
+          "Category": -74,
+          "Price": 80,
+          "Texture": "Mods/tsxwslk.CommerceMod/GardenExpansionFlowers",
+          "SpriteIndex": 46
+        },
+        "tsxwslk.CommerceMod_GardenPincushionProtea": {
+          "Name": "Commerce Pincushion Protea",
+          "DisplayName": "{{i18n:garden.PincushionProtea.name}}",
+          "Description": "{{i18n:garden.PincushionProtea.description}}",
+          "Type": "Basic",
+          "Category": -80,
+          "Price": 320,
+          "ContextTags": ["color_orange","flower_item","season_fall"],
+          "Texture": "Mods/tsxwslk.CommerceMod/GardenExpansionFlowers",
+          "SpriteIndex": 47
+        },
+        "tsxwslk.CommerceMod_DriedPincushionProtea": {
+          "Name": "Commerce Dried PincushionProtea",
+          "DisplayName": "{{i18n:garden.PincushionProtea.dried}}",
+          "Description": "{{i18n:garden.dried-description}}",
+          "Type": "Basic",
+          "Category": -26,
+          "Price": 3250,
+          "ExcludeFromShippingCollection": true,
+          "Texture": "Mods/tsxwslk.CommerceMod/GardenExpansionDried",
+          "SpriteIndex": 23
+        },
+        "tsxwslk.CommerceMod_GardenPrimulaSeeds": {
+          "Name": "Commerce Primrose Seeds",
+          "DisplayName": "{{i18n:garden.Primula.seed}}",
+          "Description": "{{i18n:garden.Primula.grow}}",
+          "Type": "Seeds",
+          "Category": -74,
+          "Price": 20,
+          "Texture": "Mods/tsxwslk.CommerceMod/GardenExpansionFlowers",
+          "SpriteIndex": 48
+        },
+        "tsxwslk.CommerceMod_GardenPrimula": {
+          "Name": "Commerce Primrose",
+          "DisplayName": "{{i18n:garden.Primula.name}}",
+          "Description": "{{i18n:garden.Primula.description}}",
+          "Type": "Basic",
+          "Category": -80,
+          "Price": 45,
+          "ContextTags": ["color_pink","flower_item","season_winter"],
+          "Texture": "Mods/tsxwslk.CommerceMod/GardenExpansionFlowers",
+          "SpriteIndex": 49
+        },
+        "tsxwslk.CommerceMod_DriedPrimula": {
+          "Name": "Commerce Dried Primula",
+          "DisplayName": "{{i18n:garden.Primula.dried}}",
+          "Description": "{{i18n:garden.dried-description}}",
+          "Type": "Basic",
+          "Category": -26,
+          "Price": 500,
+          "ExcludeFromShippingCollection": true,
+          "Texture": "Mods/tsxwslk.CommerceMod/GardenExpansionDried",
+          "SpriteIndex": 24
+        },
+        "tsxwslk.CommerceMod_GardenCinerariaSeeds": {
+          "Name": "Commerce Cineraria Seeds",
+          "DisplayName": "{{i18n:garden.Cineraria.seed}}",
+          "Description": "{{i18n:garden.Cineraria.grow}}",
+          "Type": "Seeds",
+          "Category": -74,
+          "Price": 25,
+          "Texture": "Mods/tsxwslk.CommerceMod/GardenExpansionFlowers",
+          "SpriteIndex": 50
+        },
+        "tsxwslk.CommerceMod_GardenCineraria": {
+          "Name": "Commerce Cineraria",
+          "DisplayName": "{{i18n:garden.Cineraria.name}}",
+          "Description": "{{i18n:garden.Cineraria.description}}",
+          "Type": "Basic",
+          "Category": -80,
+          "Price": 40,
+          "ContextTags": ["color_blue","flower_item","season_winter"],
+          "Texture": "Mods/tsxwslk.CommerceMod/GardenExpansionFlowers",
+          "SpriteIndex": 51
+        },
+        "tsxwslk.CommerceMod_DriedCineraria": {
+          "Name": "Commerce Dried Cineraria",
+          "DisplayName": "{{i18n:garden.Cineraria.dried}}",
+          "Description": "{{i18n:garden.dried-description}}",
+          "Type": "Basic",
+          "Category": -26,
+          "Price": 450,
+          "ExcludeFromShippingCollection": true,
+          "Texture": "Mods/tsxwslk.CommerceMod/GardenExpansionDried",
+          "SpriteIndex": 25
+        },
+        "tsxwslk.CommerceMod_GardenCyclamenSeeds": {
+          "Name": "Commerce Cyclamen Seeds",
+          "DisplayName": "{{i18n:garden.Cyclamen.seed}}",
+          "Description": "{{i18n:garden.Cyclamen.grow}}",
+          "Type": "Seeds",
+          "Category": -74,
+          "Price": 42,
+          "Texture": "Mods/tsxwslk.CommerceMod/GardenExpansionFlowers",
+          "SpriteIndex": 52
+        },
+        "tsxwslk.CommerceMod_GardenCyclamen": {
+          "Name": "Commerce Cyclamen",
+          "DisplayName": "{{i18n:garden.Cyclamen.name}}",
+          "Description": "{{i18n:garden.Cyclamen.description}}",
+          "Type": "Basic",
+          "Category": -80,
+          "Price": 70,
+          "ContextTags": ["color_pink","flower_item","season_winter"],
+          "Texture": "Mods/tsxwslk.CommerceMod/GardenExpansionFlowers",
+          "SpriteIndex": 53
+        },
+        "tsxwslk.CommerceMod_DriedCyclamen": {
+          "Name": "Commerce Dried Cyclamen",
+          "DisplayName": "{{i18n:garden.Cyclamen.dried}}",
+          "Description": "{{i18n:garden.dried-description}}",
+          "Type": "Basic",
+          "Category": -26,
+          "Price": 750,
+          "ExcludeFromShippingCollection": true,
+          "Texture": "Mods/tsxwslk.CommerceMod/GardenExpansionDried",
+          "SpriteIndex": 26
+        },
+        "tsxwslk.CommerceMod_GardenChineseNarcissusSeeds": {
+          "Name": "Commerce Chinese Narcissus Seeds",
+          "DisplayName": "{{i18n:garden.ChineseNarcissus.seed}}",
+          "Description": "{{i18n:garden.ChineseNarcissus.grow}}",
+          "Type": "Seeds",
+          "Category": -74,
+          "Price": 35,
+          "Texture": "Mods/tsxwslk.CommerceMod/GardenExpansionFlowers",
+          "SpriteIndex": 54
+        },
+        "tsxwslk.CommerceMod_GardenChineseNarcissus": {
+          "Name": "Commerce Chinese Narcissus",
+          "DisplayName": "{{i18n:garden.ChineseNarcissus.name}}",
+          "Description": "{{i18n:garden.ChineseNarcissus.description}}",
+          "Type": "Basic",
+          "Category": -80,
+          "Price": 160,
+          "ContextTags": ["color_white","flower_item","season_winter"],
+          "Texture": "Mods/tsxwslk.CommerceMod/GardenExpansionFlowers",
+          "SpriteIndex": 55
+        },
+        "tsxwslk.CommerceMod_DriedChineseNarcissus": {
+          "Name": "Commerce Dried ChineseNarcissus",
+          "DisplayName": "{{i18n:garden.ChineseNarcissus.dried}}",
+          "Description": "{{i18n:garden.dried-description}}",
+          "Type": "Basic",
+          "Category": -26,
+          "Price": 1650,
+          "ExcludeFromShippingCollection": true,
+          "Texture": "Mods/tsxwslk.CommerceMod/GardenExpansionDried",
+          "SpriteIndex": 27
+        },
+        "tsxwslk.CommerceMod_GardenHelleboreSeeds": {
+          "Name": "Commerce Hellebore Seeds",
+          "DisplayName": "{{i18n:garden.Hellebore.seed}}",
+          "Description": "{{i18n:garden.Hellebore.grow}}",
+          "Type": "Seeds",
+          "Category": -74,
+          "Price": 52,
+          "Texture": "Mods/tsxwslk.CommerceMod/GardenExpansionFlowers",
+          "SpriteIndex": 56
+        },
+        "tsxwslk.CommerceMod_GardenHellebore": {
+          "Name": "Commerce Hellebore",
+          "DisplayName": "{{i18n:garden.Hellebore.name}}",
+          "Description": "{{i18n:garden.Hellebore.description}}",
+          "Type": "Basic",
+          "Category": -80,
+          "Price": 95,
+          "ContextTags": ["color_white","flower_item","season_winter"],
+          "Texture": "Mods/tsxwslk.CommerceMod/GardenExpansionFlowers",
+          "SpriteIndex": 57
+        },
+        "tsxwslk.CommerceMod_DriedHellebore": {
+          "Name": "Commerce Dried Hellebore",
+          "DisplayName": "{{i18n:garden.Hellebore.dried}}",
+          "Description": "{{i18n:garden.dried-description}}",
+          "Type": "Basic",
+          "Category": -26,
+          "Price": 1000,
+          "ExcludeFromShippingCollection": true,
+          "Texture": "Mods/tsxwslk.CommerceMod/GardenExpansionDried",
+          "SpriteIndex": 28
+        },
+        "tsxwslk.CommerceMod_GardenWintersweetSeeds": {
+          "Name": "Commerce Wintersweet Seeds",
+          "DisplayName": "{{i18n:garden.Wintersweet.seed}}",
+          "Description": "{{i18n:garden.Wintersweet.grow}}",
+          "Type": "Seeds",
+          "Category": -74,
+          "Price": 55,
+          "Texture": "Mods/tsxwslk.CommerceMod/GardenExpansionFlowers",
+          "SpriteIndex": 58
+        },
+        "tsxwslk.CommerceMod_GardenWintersweet": {
+          "Name": "Commerce Wintersweet",
+          "DisplayName": "{{i18n:garden.Wintersweet.name}}",
+          "Description": "{{i18n:garden.Wintersweet.description}}",
+          "Type": "Basic",
+          "Category": -80,
+          "Price": 100,
+          "ContextTags": ["color_yellow","flower_item","season_winter"],
+          "Texture": "Mods/tsxwslk.CommerceMod/GardenExpansionFlowers",
+          "SpriteIndex": 59
+        },
+        "tsxwslk.CommerceMod_DriedWintersweet": {
+          "Name": "Commerce Dried Wintersweet",
+          "DisplayName": "{{i18n:garden.Wintersweet.dried}}",
+          "Description": "{{i18n:garden.dried-description}}",
+          "Type": "Basic",
+          "Category": -26,
+          "Price": 1050,
+          "ExcludeFromShippingCollection": true,
+          "Texture": "Mods/tsxwslk.CommerceMod/GardenExpansionDried",
+          "SpriteIndex": 29
+        },
+        "tsxwslk.CommerceMod_GardenCallaLilySeeds": {
+          "Name": "Commerce Calla Lily Seeds",
+          "DisplayName": "{{i18n:garden.CallaLily.seed}}",
+          "Description": "{{i18n:garden.CallaLily.grow}}",
+          "Type": "Seeds",
+          "Category": -74,
+          "Price": 55,
+          "Texture": "Mods/tsxwslk.CommerceMod/GardenExpansionFlowers",
+          "SpriteIndex": 60
+        },
+        "tsxwslk.CommerceMod_GardenCallaLily": {
+          "Name": "Commerce Calla Lily",
+          "DisplayName": "{{i18n:garden.CallaLily.name}}",
+          "Description": "{{i18n:garden.CallaLily.description}}",
+          "Type": "Basic",
+          "Category": -80,
+          "Price": 255,
+          "ContextTags": ["color_white","flower_item","season_winter"],
+          "Texture": "Mods/tsxwslk.CommerceMod/GardenExpansionFlowers",
+          "SpriteIndex": 61
+        },
+        "tsxwslk.CommerceMod_DriedCallaLily": {
+          "Name": "Commerce Dried CallaLily",
+          "DisplayName": "{{i18n:garden.CallaLily.dried}}",
+          "Description": "{{i18n:garden.dried-description}}",
+          "Type": "Basic",
+          "Category": -26,
+          "Price": 2600,
+          "ExcludeFromShippingCollection": true,
+          "Texture": "Mods/tsxwslk.CommerceMod/GardenExpansionDried",
+          "SpriteIndex": 30
+        },
+        "tsxwslk.CommerceMod_GardenCliviaSeeds": {
+          "Name": "Commerce Clivia Seeds",
+          "DisplayName": "{{i18n:garden.Clivia.seed}}",
+          "Description": "{{i18n:garden.Clivia.grow}}",
+          "Type": "Seeds",
+          "Category": -74,
+          "Price": 72,
+          "Texture": "Mods/tsxwslk.CommerceMod/GardenExpansionFlowers",
+          "SpriteIndex": 62
+        },
+        "tsxwslk.CommerceMod_GardenClivia": {
+          "Name": "Commerce Clivia",
+          "DisplayName": "{{i18n:garden.Clivia.name}}",
+          "Description": "{{i18n:garden.Clivia.description}}",
+          "Type": "Basic",
+          "Category": -80,
+          "Price": 455,
+          "ContextTags": ["color_orange","flower_item","season_winter"],
+          "Texture": "Mods/tsxwslk.CommerceMod/GardenExpansionFlowers",
+          "SpriteIndex": 63
+        },
+        "tsxwslk.CommerceMod_DriedClivia": {
+          "Name": "Commerce Dried Clivia",
+          "DisplayName": "{{i18n:garden.Clivia.dried}}",
+          "Description": "{{i18n:garden.dried-description}}",
+          "Type": "Basic",
+          "Category": -26,
+          "Price": 4600,
+          "ExcludeFromShippingCollection": true,
+          "Texture": "Mods/tsxwslk.CommerceMod/GardenExpansionDried",
           "SpriteIndex": 31
         },
         "tsxwslk.CommerceMod_PakChoiSeeds": {

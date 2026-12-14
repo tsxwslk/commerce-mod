@@ -146,6 +146,14 @@ internal sealed partial class CommerceBoard
         this.content = content;
         this.ledger = ledger;
         this.contracts = contracts;
+        GameLocation.RegisterTileAction(BoardAction, (location, _, who, tile) =>
+        {
+            if (!who.IsLocalPlayer || location != Game1.currentLocation || !CanUseBoard(tile))
+                return false;
+            Game1.activeClickableMenu = new CommerceBoardMenu(this, translation, tile);
+            Game1.playSound("bigSelect");
+            return true;
+        });
     }
 
     internal static void RegisterQueries()
@@ -179,13 +187,12 @@ internal sealed partial class CommerceBoard
     private int markerTick;
     private string marker = "";
 
-    internal void Open(Action? back = null)
-    {
-        if (!MarketStock.IsCommerceFarmHost())
-            return;
-        Game1.activeClickableMenu = new CommerceBoardMenu(this, translation, back);
-        Game1.playSound("bigSelect");
-    }
+    private const string BoardAction = "tsxwslk.CommerceMod_Board";
+
+    internal static bool CanUseBoard(Point tile) => MarketStock.IsCommerceFarmHost()
+        && Game1.currentLocation is Farm farm && farm == Game1.getFarm()
+        && Utility.tileWithinRadiusOfPlayer(tile.X, tile.Y, 1, Game1.player)
+        && farm.doesTileHaveProperty(tile.X, tile.Y, "Action", "Buildings") == BoardAction;
 
     internal void DrawAvailableMarker(SpriteBatch batch)
     {

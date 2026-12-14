@@ -45,50 +45,24 @@ public sealed class ModEntry : Mod
         helper.Events.GameLoop.DayStarted += InitializeTileIndicators;
         helper.Events.Input.ButtonsChanged += (_, _) => HandleShortcuts(config, services);
         helper.Events.Display.RenderedWorld += (_, e) => services.Board.DrawAvailableMarker(e.SpriteBatch);
-        helper.Events.Display.MenuChanged += (_, e) => (e.OldMenu as FarmOverviewMenu)?.Dispose();
     }
 
     private void HandleShortcuts(MapControlsConfig config, CommerceServices services)
     {
-        if (Game1.activeClickableMenu is CommerceBoardMenu && config.CommerceBoard.JustPressed())
-        {
-            Helper.Input.SuppressActiveKeybinds(config.CommerceBoard);
-            Game1.activeClickableMenu.exitThisMenu();
-            return;
-        }
-
-        if (Game1.activeClickableMenu is (CommerceServicesMenu or CommerceBoardMenu or MarketPricesMenu or RestaurantDishesMenu)
-            && config.CommerceServices.JustPressed())
+        if (Game1.activeClickableMenu is CommerceServicesMenu { IsFarmStand: true } && config.CommerceServices.JustPressed())
         {
             Helper.Input.SuppressActiveKeybinds(config.CommerceServices);
             Game1.activeClickableMenu.exitThisMenu();
-            return;
-        }
-
-        if (Game1.activeClickableMenu is FarmOverviewMenu overview && config.FarmOverview.JustPressed())
-        {
-            Helper.Input.SuppressActiveKeybinds(config.FarmOverview);
-            overview.exitThisMenu();
             return;
         }
 
         if (!Context.CanPlayerMove || Game1.eventUp || Game1.IsChatting || Game1.globalFade)
             return;
 
-        if (config.CommerceBoard.JustPressed() && MarketStock.IsCommerceFarmHost())
-        {
-            Helper.Input.SuppressActiveKeybinds(config.CommerceBoard);
-            services.Board.Open();
-        }
-        else if (config.CommerceServices.JustPressed())
+        if (config.CommerceServices.JustPressed() && Game1.GetFarmTypeID() == CommerceFarmId)
         {
             Helper.Input.SuppressActiveKeybinds(config.CommerceServices);
-            services.OpenFromShortcut();
-        }
-        else if (config.FarmOverview.JustPressed() && Game1.currentLocation is Farm && Game1.GetFarmTypeID() == CommerceFarmId)
-        {
-            Helper.Input.SuppressActiveKeybinds(config.FarmOverview);
-            OpenFarmOverview();
+            services.OpenFarmStand();
         }
         else if (config.ZoomIn.JustPressed())
         {
@@ -108,22 +82,6 @@ public sealed class ModEntry : Mod
         Game1.options.desiredBaseZoomLevel = next / 100f;
         Game1.options.optionsDirty = true;
         Game1.showGlobalMessage(Helper.Translation.Get("zoom-level", new { percent = next }));
-    }
-
-    private void OpenFarmOverview()
-    {
-        try
-        {
-            Game1.activeClickableMenu = FarmOverviewMenu.Capture(
-                Helper.Translation.Get("farm-overview.title"),
-                Helper.Translation.Get("farm-overview.invalid-destination"));
-            Game1.playSound("bigSelect");
-        }
-        catch (Exception ex)
-        {
-            Monitor.Log($"Couldn't open the farm overview. {ex}", LogLevel.Warn);
-            Game1.showGlobalMessage(Helper.Translation.Get("farm-overview.unavailable"));
-        }
     }
 
     private void InitializeTileIndicators(object? sender, DayStartedEventArgs e)

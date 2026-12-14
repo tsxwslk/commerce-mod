@@ -52,7 +52,7 @@ internal sealed partial class CommerceBoard
     private static string[] RewardIcons(Commission c) => c.TextKey switch
     {
         "bouquet" => new[] { "(BC)" + WorkbenchId },
-        "garden" => GardenProcessing.Seeds.Chunk(4).Select(season => season[0]).ToArray(),
+        "garden" => GardenProcessing.Varieties.DistinctBy(v => v.Season).Select(v => v.SeedId).ToArray(),
         "pierre" => SpringSeeds,
         "marnie" => new[] { QuailEggId },
         "meat-tasting" => new[] { ChickenMeatId, BeefId, PorkId, "(O)tsxwslk.CommerceMod_ChickenRoast",

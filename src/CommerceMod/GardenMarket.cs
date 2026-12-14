@@ -21,9 +21,10 @@ internal sealed class GardenMarket
     private readonly Dictionary<string, int> categories = new();
     private readonly Dictionary<string, int> bouquetSeasons = new();
     private readonly NPC[] birthdays = Array.Empty<NPC>();
-    private readonly string[] fresh = Array.Empty<string>();
-    private readonly string[] dried = Array.Empty<string>();
-    private readonly string[] oils = Array.Empty<string>();
+    private readonly Dictionary<string, GardenProcessing.Variety> origins = new();
+    private readonly FlowerPool fresh = new();
+    private readonly FlowerPool dried = new();
+    private readonly FlowerPool oils = new();
     internal readonly BouquetWorkbench.Recipe[] Recipes = Array.Empty<BouquetWorkbench.Recipe>();
     internal readonly Dictionary<string, GardenProcessing.Process[]> Processes = new();
     internal readonly string[] Featured = Array.Empty<string>();
@@ -58,27 +59,38 @@ internal sealed class GardenMarket
         }
         if (garden)
         {
-            fresh = GardenProcessing.Flowers.Where(id => ItemRegistry.GetData(id) is not null).ToArray();
-            foreach (string flower in fresh)
+            foreach (var variety in GardenProcessing.Varieties)
             {
-                categories[flower] = Object.flowersCategory;
+                string flower = variety.FlowerId;
+                if (ItemRegistry.GetData(flower) is null)
+                    continue;
+                Add(fresh, flower, Object.flowersCategory, variety);
                 Processes[flower] = GardenProcessing.Processes(flower, machines).ToArray();
                 foreach (var process in Processes[flower])
                 {
                     if (process.ItemId == GardenProcessing.EssentialOil)
-                        categories[GardenProcessing.OilId(flower)] = OilCategory;
-                    else
-                        categories[process.ItemId] = DriedCategory;
+                        Add(oils, GardenProcessing.OilId(flower), OilCategory, variety);
+                    else if (ItemRegistry.GetData(process.ItemId) is not null)
+                        Add(dried, process.ItemId, DriedCategory, variety);
                 }
             }
-            dried = categories.Where(pair => pair.Value == DriedCategory).Select(pair => pair.Key).ToArray();
-            oils = categories.Where(pair => pair.Value == OilCategory).Select(pair => pair.Key).ToArray();
             var tomorrow = new WorldDate { TotalDays = date + 1 };
             birthdays = RetailVillagers.Residents().Where(npc => npc.GetData() is { } data && (npc.isBirthday()
                 || (data.BirthDay == tomorrow.DayOfMonth && data.BirthSeason == (Season)tomorrow.SeasonIndex))).ToArray();
         }
         Featured = Festival(Game1.season, Game1.dayOfMonth).Items.Where(categories.ContainsKey).ToArray();
     }
+
+    private void Add(FlowerPool pool, string id, int category, GardenProcessing.Variety source)
+    {
+        // A dehydrator and a drying rack may advertise the same product.
+        if (!origins.TryAdd(id, source))
+            return;
+        categories[id] = category;
+        pool.Add(id, source.Season == Game1.season, source.Tier);
+    }
+
+    internal bool IsRare(string id) => origins.TryGetValue(id, out var source) && source.Tier == GardenProcessing.Tier.Rare;
 
     internal static (string Name, int Days, string[] Items) Festival(Season season, int day)
     {
@@ -126,23 +138,54 @@ internal sealed class GardenMarket
         if (id is null && random.Next(100) < (garden ? 24 : 7))
         {
             int roll = random.Next(100);
-            if (roll < 37 && fresh.Length > 0)
-                id = PickFlower(fresh, random);
-            else if (roll >= 75 && dried.Length > 0 && (roll < 90 || oils.Length == 0))
-                id = PickFlower(dried, random);
-            else if (roll >= 90 && oils.Length > 0)
-                id = PickFlower(oils, random);
+            if (roll < 37 && fresh.Any)
+                id = fresh.Pick(random);
+            else if (roll >= 75 && dried.Any && (roll < 90 || !oils.Any))
+                id = dried.Pick(random);
+            else if (roll >= 90 && oils.Any)
+                id = oils.Pick(random);
             else
                 id = PickBouquet(random);
         }
         return id is null ? null : new MarketShopping.Wish(id, categories[id], quantity);
     }
 
-    private static string PickFlower(string[] options, Random random)
+    // Choose a price band before a variety so a larger catalogue doesn't dilute everyday demand.
+    private sealed class FlowerPool
     {
-        if (options.Length == 16 && random.Next(4) != 0)
-            return options[Game1.seasonIndex * 4 + random.Next(4)];
-        return options[random.Next(options.Length)];
+        private readonly Dictionary<GardenProcessing.Tier, List<string>> current = new();
+        private readonly Dictionary<GardenProcessing.Tier, List<string>> other = new();
+        internal bool Any => current.Count > 0 || other.Count > 0;
+
+        internal void Add(string id, bool inSeason, GardenProcessing.Tier tier)
+        {
+            var pool = inSeason ? current : other;
+            if (!pool.TryGetValue(tier, out var items))
+                pool[tier] = items = new();
+            items.Add(id);
+        }
+
+        private static int Weight(GardenProcessing.Tier tier) => tier switch
+        {
+            GardenProcessing.Tier.Value => 35,
+            GardenProcessing.Tier.Standard => 40,
+            GardenProcessing.Tier.Premium => 20,
+            GardenProcessing.Tier.Rare => 5,
+            _ => throw new ArgumentOutOfRangeException(nameof(tier))
+        };
+
+        internal string Pick(Random random)
+        {
+            var pool = current.Count > 0 && (other.Count == 0 || random.Next(100) < 85) ? current : other;
+            int roll = random.Next(pool.Keys.Sum(Weight));
+            foreach (var (tier, items) in pool)
+            {
+                roll -= Weight(tier);
+                if (roll < 0)
+                    return items[random.Next(items.Count)];
+            }
+            throw new InvalidOperationException("No available flower varieties.");
+        }
     }
 
     private string? PickBouquet(Random random)

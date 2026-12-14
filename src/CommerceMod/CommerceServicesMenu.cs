@@ -22,6 +22,7 @@ internal sealed class CommerceServicesMenu : IClickableMenu
     internal sealed record Option(string Label, Action Select, Color? Tint = null, bool Completed = false,
         string? Subtitle = null, bool Enabled = true);
 
+    internal bool IsFarmStand { get; init; }
     private readonly string title;
     private readonly string? description;
     private readonly bool fitDescription;

@@ -188,7 +188,7 @@ internal sealed class ContractGoods
 
         foreach ((string flower, var processes) in garden.Processes)
         {
-            if (!supplies.TryGetValue(flower, out var source))
+            if (garden.IsRare(flower) || !supplies.TryGetValue(flower, out var source))
                 continue;
             int fresh = Math.Min(BatchLimit, Available(flower, due));
             if (fresh > 0)

@@ -22,17 +22,68 @@ internal static class GardenProcessing
     internal const string Alembic = "(BC)Cornucopia_Alembic";
     internal const string EssentialOil = "(O)Cornucopia_EssentialOil";
     private static ITranslationHelper translation = null!;
-    private static readonly string[] Varieties =
+    internal enum Tier { Value, Standard, Premium, Rare }
+    internal sealed record Variety(string Name, Season Season, Tier Tier)
     {
-        "BabysBreath", "ForgetMeNot", "Snapdragon", "Anemone",
-        "Lisianthus", "Zinnia", "Plumbago", "GlobeAmaranth",
-        "Strawflower", "Cockscomb", "Cosmos", "Gentian",
-        "Snowdrop", "Poinsettia", "Amaryllis", "PussyWillow"
+        internal string FlowerId => "(O)" + FlowerPrefix + Name;
+        internal string SeedId => FlowerId + "Seeds";
+    }
+
+    internal static readonly Variety[] Varieties =
+    {
+        new("BabysBreath", Season.Spring, Tier.Value),
+        new("ForgetMeNot", Season.Spring, Tier.Value),
+        new("Snapdragon", Season.Spring, Tier.Standard),
+        new("Anemone", Season.Spring, Tier.Premium),
+        new("Viola", Season.Spring, Tier.Value),
+        new("Cornflower", Season.Spring, Tier.Value),
+        new("ChinaPink", Season.Spring, Tier.Standard),
+        new("Marguerite", Season.Spring, Tier.Standard),
+        new("Bellflower", Season.Spring, Tier.Standard),
+        new("JuicyTerrazza", Season.Spring, Tier.Premium),
+        new("Foxglove", Season.Spring, Tier.Premium),
+        new("MayBells", Season.Spring, Tier.Rare),
+        new("Lisianthus", Season.Summer, Tier.Premium),
+        new("Zinnia", Season.Summer, Tier.Value),
+        new("Plumbago", Season.Summer, Tier.Standard),
+        new("GlobeAmaranth", Season.Summer, Tier.Standard),
+        new("Daylily", Season.Summer, Tier.Value),
+        new("Canna", Season.Summer, Tier.Value),
+        new("Gardenia", Season.Summer, Tier.Standard),
+        new("Gladiolus", Season.Summer, Tier.Standard),
+        new("Tuberose", Season.Summer, Tier.Standard),
+        new("EndlessSummer", Season.Summer, Tier.Premium),
+        new("Hollyhock", Season.Summer, Tier.Premium),
+        new("Anthurium", Season.Summer, Tier.Rare),
+        new("Strawflower", Season.Fall, Tier.Standard),
+        new("Cockscomb", Season.Fall, Tier.Standard),
+        new("Cosmos", Season.Fall, Tier.Value),
+        new("Gentian", Season.Fall, Tier.Premium),
+        new("Scabiosa", Season.Fall, Tier.Value),
+        new("Aster", Season.Fall, Tier.Value),
+        new("RoseOfSharon", Season.Fall, Tier.Standard),
+        new("CottonRose", Season.Fall, Tier.Standard),
+        new("RedHotPoker", Season.Fall, Tier.Standard),
+        new("SpiderLily", Season.Fall, Tier.Premium),
+        new("BirdOfParadise", Season.Fall, Tier.Rare),
+        new("PincushionProtea", Season.Fall, Tier.Rare),
+        new("Snowdrop", Season.Winter, Tier.Standard),
+        new("Poinsettia", Season.Winter, Tier.Premium),
+        new("Amaryllis", Season.Winter, Tier.Premium),
+        new("PussyWillow", Season.Winter, Tier.Standard),
+        new("Primula", Season.Winter, Tier.Value),
+        new("Cineraria", Season.Winter, Tier.Value),
+        new("Cyclamen", Season.Winter, Tier.Standard),
+        new("ChineseNarcissus", Season.Winter, Tier.Standard),
+        new("Hellebore", Season.Winter, Tier.Standard),
+        new("Wintersweet", Season.Winter, Tier.Premium),
+        new("CallaLily", Season.Winter, Tier.Premium),
+        new("Clivia", Season.Winter, Tier.Rare),
     };
-    internal static readonly string[] Seeds = Varieties.Select(name => "(O)" + FlowerPrefix + name + "Seeds").ToArray();
-    internal static readonly string[] Flowers = Varieties.Select(name => "(O)" + FlowerPrefix + name).ToArray();
+    internal static readonly string[] Seeds = Varieties.Select(v => v.SeedId).ToArray();
+    internal static readonly string[] Flowers = Varieties.Select(v => v.FlowerId).ToArray();
     private static readonly Dictionary<string, string> DriedIds = Varieties.ToDictionary(
-        name => FlowerPrefix + name, name => DriedPrefix + name, StringComparer.Ordinal);
+        v => FlowerPrefix + v.Name, v => DriedPrefix + v.Name, StringComparer.Ordinal);
 
     internal static void Register(IModHelper helper, string modId)
     {
@@ -128,8 +179,9 @@ internal static class GardenProcessing
             return;
 
         // Cornucopia's compatibility patches can remove just the dehydrator recipe. Check the loaded rules.
-        foreach (string variety in Varieties)
+        foreach (var entry in Varieties)
         {
+            string variety = entry.Name;
             string flower = FlowerPrefix + variety;
             string ruleId = "tsxwslk.CommerceMod_Dry" + variety;
             if (rules.Any(rule => rule.Id == ruleId || HandlesFlower(rule, flower)))

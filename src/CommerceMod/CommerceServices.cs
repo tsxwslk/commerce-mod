@@ -4,21 +4,16 @@ using System.Linq;
 using Microsoft.Xna.Framework;
 using StardewModdingAPI;
 using StardewValley;
+using StardewValley.BellsAndWhistles;
 using StardewValley.Buildings;
-using StardewValley.Enchantments;
-using StardewValley.Extensions;
-using StardewValley.Locations;
 using StardewValley.Menus;
 using StardewValley.Objects;
-using StardewValley.SpecialOrders;
 using Object = StardewValley.Object;
 
 namespace CommerceMod;
 
 internal sealed class CommerceServices
 {
-    private const int EnchantmentPrice = 5000;
-    private const int VillagersPerPage = 6;
     private readonly ITranslationHelper translation;
     private readonly MarketRetail marketRetail;
     private readonly CommerceBoard commerceBoard;
@@ -28,27 +23,36 @@ internal sealed class CommerceServices
         translation = helper.Translation;
         this.marketRetail = marketRetail;
         commerceBoard = new CommerceBoard(translation, helper.GameContent, marketRetail.Ledger, contracts);
-        GameLocation.RegisterTileAction("tsxwslk.CommerceMod_Board", (location, _, who, _) =>
+        helper.Events.Display.RenderedHud += (_, e) =>
         {
-            if (location != Game1.getFarm() || !who.IsLocalPlayer || !MarketStock.IsCommerceFarmHost())
-                return false;
-            commerceBoard.Open();
-            return true;
-        });
+            if (!CanManageHere())
+                return;
+            Rectangle box = ManageButton;
+            Color tint = box.Contains(Game1.getMousePosition(true)) ? Color.Wheat : Color.White;
+            IClickableMenu.drawTextureBox(e.SpriteBatch, Game1.menuTexture, new Rectangle(0, 256, 60, 60),
+                box.X, box.Y, box.Width, box.Height, tint, 0.55f, drawShadow: false);
+            SpriteText.drawStringHorizontallyCenteredAt(e.SpriteBatch, Text("manage-venue"), box.Center.X, box.Y + 15);
+        };
+        helper.Events.Input.ButtonPressed += (_, e) =>
+        {
+            if (e.Button != SButton.MouseLeft || helper.Input.IsSuppressed(e.Button) || !CanManageHere()
+                || !ManageButton.Contains(Game1.getMousePosition(true)))
+                return;
+            helper.Input.Suppress(e.Button);
+            if (FarmRestaurant.CurrentRoom() is GameLocation diningRoom)
+                OpenDiningMenu(diningRoom);
+            else
+                OpenShop();
+        };
     }
+
+    private static readonly Rectangle ManageButton = new(16, 16, 212, 60);
+
+    private static bool CanManageHere() => Context.IsPlayerFree && Game1.displayHUD && !Game1.globalFade
+        && !Game1.IsChatting && (GetCurrentShop() != null || FarmRestaurant.CurrentRoom() != null);
 
     internal void SyncCommissionJournal() => commerceBoard.SyncJournal();
     internal CommerceBoard Board => commerceBoard;
-
-    public void OpenFromShortcut()
-    {
-        if (FarmRestaurant.CurrentRoom() is GameLocation diningRoom)
-            OpenDiningMenu(diningRoom);
-        else if (GetCurrentShop() is not null || marketRetail.GetFacingTable() is not null)
-            OpenMarket();
-        else
-            Open();
-    }
 
     private void OpenDiningMenu(GameLocation room)
     {
@@ -63,7 +67,7 @@ internal sealed class CommerceServices
         options.Add(Option(bar ? "bar-drinks" : "restaurant-dishes", () => OpenDiningDishes(room)));
         options.Add(Option("branch-ledger", () => OpenBranchLedger(building, false, reopen)));
         string venue = bar ? "bar" : "restaurant";
-        ShowDetailedMenu(Text(venue + "-menu"), translation.Get($"{venue}.dining-{(open ? "open" : "closed")}"), Open, options.ToArray());
+        ShowDetailedMenu(Text(venue + "-menu"), translation.Get($"{venue}.dining-{(open ? "open" : "closed")}"), null, options.ToArray());
     }
 
     private void OpenDiningDishes(GameLocation room)
@@ -105,43 +109,39 @@ internal sealed class CommerceServices
             () => OpenDiningMenu(room), options.ToArray());
     }
 
-    public void Open()
-    {
-        var options = new List<CommerceServicesMenu.Option>
-        {
-            Option("boards", OpenBoards),
-            Option("shops", OpenShops)
-        };
-        if (Game1.GetFarmTypeID() == ModEntry.CommerceFarmId)
-            options.Add(Option("market-retail", OpenMarket));
-        if (MarketStock.IsCommerceFarmHost())
-            options.Insert(0, Option("commerce-board", () => commerceBoard.Open(Open)));
-        ShowMenu("title", null, options.ToArray());
-    }
-
-    private void OpenMarket()
+    internal void OpenFarmStand()
     {
         var options = new List<CommerceServicesMenu.Option>();
-        GameLocation? shop = GetCurrentShop();
-        if (shop?.ParentBuilding is Building building)
-        {
-            options.AddRange(BusinessOptions(shop, FarmShop.IsOpen(shop), () => FarmShop.Toggle(shop), OpenMarket));
-            options.Add(Option("restaurant-menu", () => OpenRestaurantMenu(shop)));
-            options.Add(Option("branch-ledger", () => OpenBranchLedger(building, false, OpenMarket)));
-        }
-        else if (marketRetail.GetFacingTable() is Furniture table)
+        if (marketRetail.GetFacingTable() is Furniture table)
         {
             bool open = MarketRetail.IsOpen(table);
             options.Add(new(Text(open ? "market-close" : "market-open"), () =>
             {
                 marketRetail.Toggle(table);
-                OpenMarket();
+                OpenFarmStand();
             }, open ? new Color(166, 222, 155) : new Color(244, 170, 159)));
         }
-        options.Add(Option("market-prices", OpenMarketPrices));
+        AddReports(options, Game1.getFarm(), OpenFarmStand);
+        Game1.activeClickableMenu = new CommerceServicesMenu(Text("market-retail"), Text("back"), null, options.ToArray()) { IsFarmStand = true };
+        Game1.playSound("bigSelect");
+    }
+
+    private void OpenShop()
+    {
+        if (GetCurrentShop() is not GameLocation shop || shop.ParentBuilding is not Building building)
+            return;
+        var options = BusinessOptions(shop, FarmShop.IsOpen(shop), () => FarmShop.Toggle(shop), OpenShop);
+        options.Add(Option("restaurant-menu", () => OpenRestaurantMenu(shop)));
+        options.Add(Option("branch-ledger", () => OpenBranchLedger(building, false, OpenShop)));
+        AddReports(options, shop, OpenShop);
+        ShowMenu("farm-shop", null, options.ToArray());
+    }
+
+    private void AddReports(List<CommerceServicesMenu.Option> options, GameLocation location, Action back)
+    {
+        options.Add(Option("market-prices", () => OpenMarketPrices(location, back)));
         options.Add(Option("market-receipt", () => ShowDialogue(new List<string> { marketRetail.Ledger.GetLastSaleText() })));
-        options.Add(Option("market-ledger", () => OpenMarketLedger()));
-        ShowMenu(shop is null ? "market-retail" : "farm-shop", Open, options.ToArray());
+        options.Add(Option("market-ledger", () => OpenMarketLedger(false, back)));
     }
 
     private List<CommerceServicesMenu.Option> BusinessOptions(GameLocation room, bool open, Action toggle, Action back)
@@ -218,7 +218,8 @@ internal sealed class CommerceServices
     }
 
     private static GameLocation? GetCurrentShop() => MarketStock.IsCommerceFarmHost()
-        && FarmShop.GetBuildings(Game1.getFarm()).Any(building => FarmShop.GetInterior(building) == Game1.currentLocation)
+        && Game1.currentLocation?.ParentBuilding is Building building && FarmShop.IsShop(building)
+        && FarmShop.GetInterior(building) == Game1.currentLocation
         ? Game1.currentLocation : null;
 
     private void OpenRestaurantMenu(GameLocation shop, string? dishId = null)
@@ -229,13 +230,13 @@ internal sealed class CommerceServices
         string[] dishes = CommerceBoard.GetLearnedSeasonalDishes().ToArray();
         if (dishes.Length == 0)
         {
-            ShowDetailedMenu(Text("restaurant-menu"), translation.Get("restaurant.locked"), OpenMarket);
+            ShowDetailedMenu(Text("restaurant-menu"), translation.Get("restaurant.locked"), OpenShop);
             return;
         }
 
         if (dishes.Length > 1 && dishId is null)
         {
-            ShowMenu("restaurant-menu", OpenMarket, dishes.Select(id => new CommerceServicesMenu.Option(
+            ShowMenu("restaurant-menu", OpenShop, dishes.Select(id => new CommerceServicesMenu.Option(
                 ItemRegistry.GetDataOrErrorItem(id).DisplayName, () => OpenRestaurantMenu(shop, id))).ToArray());
             return;
         }
@@ -269,13 +270,13 @@ internal sealed class CommerceServices
                 OpenRestaurantMenu(shop, selected);
             }));
         }
-        ShowDetailedMenu(Text("restaurant-menu"), text, dishes.Length > 1 ? () => OpenRestaurantMenu(shop) : OpenMarket, options.ToArray());
+        ShowDetailedMenu(Text("restaurant-menu"), text, dishes.Length > 1 ? () => OpenRestaurantMenu(shop) : OpenShop, options.ToArray());
     }
 
-    private void OpenMarketPrices()
+    private void OpenMarketPrices(GameLocation location, Action back)
     {
         var cards = Game1.player.Items.OfType<Object>()
-            .Concat(MarketStock.GetStockForQuotes(GetCurrentShop() ?? Game1.getFarm()))
+            .Concat(MarketStock.GetStockForQuotes(location))
             .Where(MarketStock.CanDisplay)
             .GroupBy(GardenProcessing.MarketId)
             .Select(items =>
@@ -299,13 +300,13 @@ internal sealed class CommerceServices
             .ThenBy(card => card.Names, StringComparer.CurrentCulture)
             .ToArray();
 
-        Game1.activeClickableMenu = new MarketPricesMenu(cards, translation, OpenMarket);
+        Game1.activeClickableMenu = new MarketPricesMenu(cards, translation, back);
         Game1.playSound("bigSelect");
     }
 
     private static string FormatPriceRange(int minimum, int maximum) => minimum == maximum ? $"{minimum}" : $"{minimum}–{maximum}";
 
-    private void OpenMarketLedger(bool yesterday = false, Action? back = null)
+    private void OpenMarketLedger(bool yesterday, Action back)
     {
         MarketLedger.DailyView day = marketRetail.Ledger.GetDailyView(yesterday);
         Action reopen = () => OpenMarketLedger(yesterday, back);
@@ -319,7 +320,7 @@ internal sealed class CommerceServices
             options.Add(Option("branch-ledger", () => OpenBranchPicker(yesterday, reopen)));
         options.Add(Option("market-settlement", () => OpenSettlement(yesterday, reopen)));
         options.Add(Option(yesterday ? "market-today" : "market-yesterday", () => OpenMarketLedger(!yesterday, back)));
-        ShowDetailedMenu(Text("market-ledger"), day.Summary, back ?? OpenMarket, options.ToArray());
+        ShowDetailedMenu(Text("market-ledger"), day.Summary, back, options.ToArray());
     }
 
     private string BranchName(Building building) => translation.Get("market-ledger.branch-name", new
@@ -411,218 +412,18 @@ internal sealed class CommerceServices
         ShowDetailedMenu(title, string.Join(separator, lines.Skip(page * pageSize).Take(pageSize)), back, options.ToArray());
     }
 
-    private void OpenBoards()
-    {
-        var options = new List<CommerceServicesMenu.Option>();
-        options.Add(Option("daily", () =>
-            {
-                Game1.RefreshQuestOfTheDay();
-                Game1.activeClickableMenu = new Billboard(dailyQuest: true);
-            }));
-        options.Add(Option("special", () => OpenOrders("", SpecialOrder.IsSpecialOrdersBoardUnlocked())));
-        options.Add(Option("qi", () => OpenOrders("Qi", Game1.netWorldState.Value.GoldenWalnutsFound >= 100)));
-        ShowMenu("boards", Open, options.ToArray());
-    }
-
-    private void OpenShops()
-    {
-        ShowMenu("shops", Open,
-            Shop("pierre", "SeedShop", "Pierre"),
-            Shop("robin", "Carpenter", "Robin"),
-            Shop("clint", "Blacksmith", "Clint"),
-            Shop("marnie", "AnimalShop", "Marnie"),
-            Shop("willy", "FishShop", "Willy"),
-            Shop("gus", "Saloon", "Gus"));
-    }
-
-    private void OpenOrders(string board, bool unlocked)
-    {
-        if (unlocked)
-            Game1.activeClickableMenu = new SpecialOrdersBoard(board);
-        else
-            Game1.showGlobalMessage(Text("board-locked"));
-    }
-
-    private void OpenVillagers(int page)
-    {
-        List<SocialPage.SocialEntry> villagers = new SocialPage(0, 0, 800, 600).SocialEntries
-            .Where(entry => entry.IsMet && entry.Character is NPC npc && npc.CanReceiveGifts())
-            .OrderBy(entry => entry.DisplayName, StringComparer.CurrentCulture)
-            .ToList();
-        if (villagers.Count == 0)
-        {
-            Game1.showGlobalMessage(Text("no-villagers"));
-            return;
-        }
-
-        page = Math.Clamp(page, 0, (villagers.Count - 1) / VillagersPerPage);
-        var options = villagers.Skip(page * VillagersPerPage).Take(VillagersPerPage)
-            .Select(entry => new CommerceServicesMenu.Option(entry.DisplayName, () => OpenVillager(entry, villagers, page)))
-            .ToList();
-        if (page > 0)
-            options.Add(Option("previous-page", () => OpenVillagers(page - 1)));
-        if ((page + 1) * VillagersPerPage < villagers.Count)
-            options.Add(Option("next-page", () => OpenVillagers(page + 1)));
-
-        ShowMenu("villagers", Open, options.ToArray());
-    }
-
-    private void OpenVillager(SocialPage.SocialEntry entry, List<SocialPage.SocialEntry> villagers, int page)
-    {
-        var npc = (NPC)entry.Character;
-        Object? gift = Game1.player.ActiveObject;
-        var giftLabel = gift is not null && IsOrdinaryGift(gift)
-            ? translation.Get("services.send-taste", new { taste = Text($"taste-{npc.getGiftTasteForThisItem(gift)}") }).ToString()
-            : Text("send-gift");
-        ShowTitledMenu(entry.DisplayName, () => OpenVillagers(page),
-            Option("gift-history", () => Game1.activeClickableMenu = new ProfileMenu(entry, villagers)
-            {
-                exitFunction = () => OpenVillager(entry, villagers, page)
-            }),
-            Option("loved-gifts", () => ShowLovedGifts(npc)),
-            new(giftLabel, () => ConfirmGift(entry, villagers, page, gift)));
-    }
-
-    private void ShowLovedGifts(NPC npc)
-    {
-        string[] names = ItemRegistry.GetObjectTypeDefinition().GetAllData()
-            .Where(item => !item.IsErrorItem)
-            .Select(item => ItemRegistry.Create(item.QualifiedItemId)).OfType<Object>()
-            .Where(item => IsOrdinaryGift(item) && npc.getGiftTasteForThisItem(item) == NPC.gift_taste_love)
-            .Select(item => item.DisplayName).Distinct().OrderBy(name => name, StringComparer.CurrentCulture).ToArray();
-        List<string> pages = names.Chunk(8).Select(items => string.Join(Text("gift-separator"), items)).ToList();
-        if (pages.Count == 0)
-            pages.Add(Text("no-loved-gifts"));
-        ShowDialogue(pages);
-    }
-
-    private void ConfirmGift(SocialPage.SocialEntry entry, List<SocialPage.SocialEntry> villagers, int page, Object? gift)
-    {
-        var npc = (NPC)entry.Character;
-        if (gift is null || !ReferenceEquals(gift, Game1.player.ActiveObject) || !IsOrdinaryGift(gift))
-        {
-            Game1.showGlobalMessage(Text("hold-gift"));
-            return;
-        }
-
-        int taste = npc.getGiftTasteForThisItem(gift);
-        if (taste is not (NPC.gift_taste_love or NPC.gift_taste_like))
-        {
-            Game1.showGlobalMessage(Text("gift-disliked"));
-            return;
-        }
-
-        ShowTitledMenu(translation.Get("services.confirm-gift", new { npc = entry.DisplayName, item = gift.DisplayName }),
-            () => OpenVillager(entry, villagers, page), Option("confirm", () => SendGift(npc, gift)));
-    }
-
-    private void SendGift(NPC npc, Object gift)
-    {
-        Farmer player = Game1.player;
-        if (!ReferenceEquals(gift, player.ActiveObject) || !npc.CanReceiveGifts())
-        {
-            Game1.showGlobalMessage(Text("unavailable"));
-            return;
-        }
-
-        Game1.activeClickableMenu = null;
-        if (!npc.tryToReceiveActiveObject(player))
-            Game1.showGlobalMessage(Text("unavailable"));
-    }
-
-    private static bool IsOrdinaryGift(Object gift) => gift.canBeGivenAsGift()
-        && !gift.IsBreakableStone()
-        && !ItemContextTagManager.HasBaseTag(gift.QualifiedItemId, "not_giftable")
-        && gift.QualifiedItemId is not ("(O)458" or "(O)460" or "(O)808" or "(O)809");
-
-    private void ShowWalnutHint()
-    {
-        if (Game1.getLocationFromName("IslandHut") is not IslandHut hut)
-        {
-            Game1.showGlobalMessage(Text("unavailable"));
-            return;
-        }
-
-        hut.ShowNutHint();
-        int found = Game1.netWorldState.Value.GoldenWalnutsFound;
-        string status = translation.Get("services.walnut-progress", new { found = Math.Min(found, 130) });
-        string hint = hut.hintDialogues.Count > 1 ? hut.hintDialogues[1] : Text("no-walnut-hint");
-        ShowDialogue(new List<string> { status + "^" + hint });
-    }
-
-    private void OpenEnchantments()
-    {
-        if (Game1.player.CurrentTool is not Tool tool)
-        {
-            Game1.showGlobalMessage(Text("enchant-unavailable"));
-            return;
-        }
-
-        CommerceServicesMenu.Option[] options = BaseEnchantment.GetAvailableEnchantmentsForItem(tool)
-            .Where(enchantment => !enchantment.IsForge() && !enchantment.IsSecondaryEnchantment())
-            .Select(enchantment => new CommerceServicesMenu.Option(enchantment.GetDisplayName(), () => ConfirmEnchantment(tool, enchantment)))
-            .ToArray();
-        if (options.Length == 0)
-        {
-            Game1.showGlobalMessage(Text("enchant-unavailable"));
-            return;
-        }
-
-        ShowTitledMenu(tool.DisplayName, Open, options);
-    }
-
-    private void ConfirmEnchantment(Tool tool, BaseEnchantment enchantment)
-    {
-        ShowTitledMenu(translation.Get("services.enchant-price", new { enchantment = enchantment.GetDisplayName(), price = EnchantmentPrice }),
-            OpenEnchantments, Option("confirm", () => ApplyEnchantment(tool, enchantment)));
-    }
-
-    private void ApplyEnchantment(Tool tool, BaseEnchantment enchantment)
-    {
-        Farmer player = Game1.player;
-        if (player.Money < EnchantmentPrice)
-        {
-            Game1.showGlobalMessage(Text("enchant-no-money"));
-            return;
-        }
-
-        if (!ReferenceEquals(player.CurrentTool, tool) || !enchantment.CanApplyTo(tool) || !tool.CanAddEnchantment(enchantment) || !tool.AddEnchantment(enchantment))
-        {
-            Game1.showGlobalMessage(Text("enchant-unavailable"));
-            return;
-        }
-
-        player.Money -= EnchantmentPrice;
-        tool.previousEnchantments.Insert(0, enchantment.GetName());
-        while (tool.previousEnchantments.Count > 2)
-            tool.previousEnchantments.RemoveAt(tool.previousEnchantments.Count - 1);
-        Game1.stats.Increment("timesEnchanted");
-        Open();
-        Game1.playSound("discoverMineral");
-        Game1.showGlobalMessage(Text("enchanted"));
-    }
-
     private static void ShowDialogue(List<string> pages)
     {
         Game1.activeClickableMenu = null;
         Game1.drawObjectDialogue(pages);
     }
 
-    private CommerceServicesMenu.Option Shop(string label, string shopId, string owner) => Option(label, () =>
-    {
-        if (!Utility.TryOpenShopMenu(shopId, owner))
-            Game1.showGlobalMessage(Text("unavailable"));
-    });
-
     private CommerceServicesMenu.Option Option(string label, Action action) => new(Text(label), action);
 
     private string Text(string key) => translation.Get($"services.{key}");
 
     private void ShowMenu(string title, Action? back, params CommerceServicesMenu.Option[] options)
-        => ShowTitledMenu(Text(title), back, options);
-
-    private void ShowTitledMenu(string title, Action? back, params CommerceServicesMenu.Option[] options)
-        => ShowDetailedMenu(title, null, back, options);
+        => ShowDetailedMenu(Text(title), null, back, options);
 
     private void ShowDetailedMenu(string title, string? description, Action? back, params CommerceServicesMenu.Option[] options)
     {

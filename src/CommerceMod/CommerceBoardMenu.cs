@@ -22,7 +22,7 @@ internal sealed class CommerceBoardMenu : IClickableMenu
     private static readonly Color Brown = new(117, 64, 32);
     private readonly CommerceBoard board;
     private readonly ITranslationHelper translation;
-    private readonly Action? back;
+    private readonly Point boardTile;
     private readonly List<Listing> list = new();
     private readonly List<Row> rows = new();
     private readonly List<Button> buttons = new();
@@ -46,11 +46,11 @@ internal sealed class CommerceBoardMenu : IClickableMenu
     private string T(string key, object? values = null) => translation.Get(key, values);
     private string Kind(BoardEntry entry) => T("board." + entry.Kind.ToString().ToLowerInvariant());
 
-    internal CommerceBoardMenu(CommerceBoard board, ITranslationHelper translation, Action? back)
+    internal CommerceBoardMenu(CommerceBoard board, ITranslationHelper translation, Point boardTile)
     {
         this.board = board;
         this.translation = translation;
-        this.back = back;
+        this.boardTile = boardTile;
         Game1.mouseCursorTransparency = 1;
         Layout();
         Reload();
@@ -276,6 +276,11 @@ internal sealed class CommerceBoardMenu : IClickableMenu
 
     private void Execute(Func<bool> action, bool accept, bool delivery = false)
     {
+        if (!CommerceBoard.CanUseBoard(boardTile))
+        {
+            exitThisMenu();
+            return;
+        }
         BoardEntry entry = selected!;
         targets.Clear();
         if (day != Game1.Date.TotalDays || !action())
@@ -309,8 +314,6 @@ internal sealed class CommerceBoardMenu : IClickableMenu
             Reload();
         else if (mode != Mode.Browse)
             ChangeMode(Mode.Browse);
-        else if (back != null)
-            back();
         else
             exitThisMenu();
     }
@@ -429,6 +432,8 @@ internal sealed class CommerceBoardMenu : IClickableMenu
                 tooltip = T("board.fetch");
             targets.Add((icon, () => ChestBrowser.OpenForBoard(active.Goods, () =>
             {
+                if (!CommerceBoard.CanUseBoard(boardTile))
+                    return;
                 Reload(BoardPage.Active, active.Id);
                 Game1.activeClickableMenu = this;
             })));

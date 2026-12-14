@@ -6,14 +6,11 @@ namespace CommerceMod;
 
 internal sealed class MapControlsConfig
 {
-    public int FarmOverviewBindingVersion { get; set; }
     public int ZoomBindingVersion { get; set; }
     public int CommerceServicesBindingVersion { get; set; }
     public KeybindList ZoomIn { get; set; } = new(SButton.OemPeriod);
     public KeybindList ZoomOut { get; set; } = new(SButton.OemComma);
-    public KeybindList FarmOverview { get; set; } = new(SButton.V);
     public KeybindList CommerceServices { get; set; } = new(SButton.H);
-    public KeybindList CommerceBoard { get; set; } = new(SButton.G);
     public bool IncludeCornucopiaInContracts { get; set; }
 
     internal void RegisterMenu(IModHelper helper, IManifest manifest)
@@ -27,13 +24,10 @@ internal sealed class MapControlsConfig
             api.Register(manifest, () =>
             {
                 CommerceServices = new KeybindList(SButton.H);
-                CommerceBoard = new KeybindList(SButton.G);
                 IncludeCornucopiaInContracts = false;
             }, () => helper.WriteConfig(this));
             api.AddKeybindList(manifest, () => CommerceServices, value => CommerceServices = value,
-                () => helper.Translation.Get("services.title"), null, nameof(CommerceServices));
-            api.AddKeybindList(manifest, () => CommerceBoard, value => CommerceBoard = value,
-                () => helper.Translation.Get("services.commerce-board"), null, nameof(CommerceBoard));
+                () => helper.Translation.Get("services.market-retail"), null, nameof(CommerceServices));
             api.AddBoolOption(manifest, () => IncludeCornucopiaInContracts, value => IncludeCornucopiaInContracts = value,
                 () => helper.Translation.Get("contracts.config-cornucopia"),
                 () => helper.Translation.Get("contracts.config-cornucopia-tooltip"), nameof(IncludeCornucopiaInContracts));
@@ -43,17 +37,8 @@ internal sealed class MapControlsConfig
     internal static MapControlsConfig Load(IModHelper helper)
     {
         MapControlsConfig config = helper.ReadConfig<MapControlsConfig>();
-        bool migrateOverview = config.FarmOverviewBindingVersion == 0;
         bool migrateZoom = config.ZoomBindingVersion == 0;
-        bool migrateCommerceServices = config.CommerceServicesBindingVersion < 2;
-
-        if (migrateOverview)
-        {
-            if (config.FarmOverview.ToString() == nameof(SButton.F8))
-                config.FarmOverview = new KeybindList(SButton.V);
-
-            config.FarmOverviewBindingVersion = 1;
-        }
+        bool migrateCommerceServices = config.CommerceServicesBindingVersion < 3;
 
         if (migrateZoom)
         {
@@ -68,13 +53,15 @@ internal sealed class MapControlsConfig
         if (migrateCommerceServices)
         {
             string binding = config.CommerceServices.ToString();
-            if (binding == nameof(SButton.F8) || (config.CommerceServicesBindingVersion == 0 && binding == nameof(SButton.Q)))
+            if ((config.CommerceServicesBindingVersion < 2 && binding == nameof(SButton.F8))
+                || (config.CommerceServicesBindingVersion == 0 && binding == nameof(SButton.Q)))
                 config.CommerceServices = new KeybindList(SButton.H);
 
-            config.CommerceServicesBindingVersion = 2;
+            // Rewrite old configs without the retired overview and quest board bindings.
+            config.CommerceServicesBindingVersion = 3;
         }
 
-        if (migrateOverview || migrateZoom || migrateCommerceServices)
+        if (migrateZoom || migrateCommerceServices)
             helper.WriteConfig(config);
 
         return config;
