@@ -396,6 +396,11 @@
       "FromFile": "assets/SpecialBouquets.png"
     },
     {
+      "Action": "Load",
+      "Target": "Mods/tsxwslk.CommerceMod/FloristBouquets",
+      "FromFile": "assets/FloristBouquets.png"
+    },
+    {
       "Action": "EditData",
       "Target": "Data/BigCraftables",
       "Entries": {
@@ -3298,6 +3303,166 @@
           "Price": 800,
           "Texture": "Mods/tsxwslk.CommerceMod/SpecialBouquets",
           "SpriteIndex": 15
+        },
+        "tsxwslk.CommerceMod_SpecialBouquet_VioletDream": {
+          "Name": "Violet Dream Bouquet",
+          "DisplayName": "{{i18n:bouquet-violet-dream-name}}",
+          "Description": "{{i18n:bouquet-violet-dream-description}}",
+          "Type": "Basic",
+          "Category": -26,
+          "Price": 380,
+          "Texture": "Mods/tsxwslk.CommerceMod/FloristBouquets",
+          "SpriteIndex": 0
+        },
+        "tsxwslk.CommerceMod_SpecialBouquet_BluePages": {
+          "Name": "Blue Pages Bouquet",
+          "DisplayName": "{{i18n:bouquet-blue-pages-name}}",
+          "Description": "{{i18n:bouquet-blue-pages-description}}",
+          "Type": "Basic",
+          "Category": -26,
+          "Price": 270,
+          "Texture": "Mods/tsxwslk.CommerceMod/FloristBouquets",
+          "SpriteIndex": 1
+        },
+        "tsxwslk.CommerceMod_SpecialBouquet_CitrusLetter": {
+          "Name": "Citrus Letter Bouquet",
+          "DisplayName": "{{i18n:bouquet-citrus-letter-name}}",
+          "Description": "{{i18n:bouquet-citrus-letter-description}}",
+          "Type": "Basic",
+          "Category": -26,
+          "Price": 320,
+          "Texture": "Mods/tsxwslk.CommerceMod/FloristBouquets",
+          "SpriteIndex": 2
+        },
+        "tsxwslk.CommerceMod_SpecialBouquet_ForestBells": {
+          "Name": "Forest Bells Bouquet",
+          "DisplayName": "{{i18n:bouquet-forest-bells-name}}",
+          "Description": "{{i18n:bouquet-forest-bells-description}}",
+          "Type": "Basic",
+          "Category": -26,
+          "Price": 950,
+          "Texture": "Mods/tsxwslk.CommerceMod/FloristBouquets",
+          "SpriteIndex": 3
+        },
+        "tsxwslk.CommerceMod_SpecialBouquet_SummerLetter": {
+          "Name": "Summer Letter Bouquet",
+          "DisplayName": "{{i18n:bouquet-summer-letter-name}}",
+          "Description": "{{i18n:bouquet-summer-letter-description}}",
+          "Type": "Basic",
+          "Category": -26,
+          "Price": 470,
+          "Texture": "Mods/tsxwslk.CommerceMod/FloristBouquets",
+          "SpriteIndex": 4
+        },
+        "tsxwslk.CommerceMod_SpecialBouquet_TropicHoliday": {
+          "Name": "Tropical Holiday Bouquet",
+          "DisplayName": "{{i18n:bouquet-tropic-holiday-name}}",
+          "Description": "{{i18n:bouquet-tropic-holiday-description}}",
+          "Type": "Basic",
+          "Category": -26,
+          "Price": 680,
+          "Texture": "Mods/tsxwslk.CommerceMod/FloristBouquets",
+          "SpriteIndex": 5
+        },
+        "tsxwslk.CommerceMod_SpecialBouquet_MoonlitScent": {
+          "Name": "Moonlit Scent Bouquet",
+          "DisplayName": "{{i18n:bouquet-moonlit-scent-name}}",
+          "Description": "{{i18n:bouquet-moonlit-scent-description}}",
+          "Type": "Basic",
+          "Category": -26,
+          "Price": 410,
+          "Texture": "Mods/tsxwslk.CommerceMod/FloristBouquets",
+          "SpriteIndex": 6
+        },
+        "tsxwslk.CommerceMod_SpecialBouquet_SummerCourt": {
+          "Name": "Summer Courtyard Bouquet",
+          "DisplayName": "{{i18n:bouquet-summer-court-name}}",
+          "Description": "{{i18n:bouquet-summer-court-description}}",
+          "Type": "Basic",
+          "Category": -26,
+          "Price": 520,
+          "Texture": "Mods/tsxwslk.CommerceMod/FloristBouquets",
+          "SpriteIndex": 7
+        },
+        "tsxwslk.CommerceMod_SpecialBouquet_ScarletLetter": {
+          "Name": "Scarlet Letter Bouquet",
+          "DisplayName": "{{i18n:bouquet-scarlet-letter-name}}",
+          "Description": "{{i18n:bouquet-scarlet-letter-description}}",
+          "Type": "Basic",
+          "Category": -26,
+          "Price": 700,
+          "Texture": "Mods/tsxwslk.CommerceMod/FloristBouquets",
+          "SpriteIndex": 8
+        },
+        "tsxwslk.CommerceMod_SpecialBouquet_SouthernBirds": {
+          "Name": "Southern Birds Bouquet",
+          "DisplayName": "{{i18n:bouquet-southern-birds-name}}",
+          "Description": "{{i18n:bouquet-southern-birds-description}}",
+          "Type": "Basic",
+          "Category": -26,
+          "Price": 1220,
+          "Texture": "Mods/tsxwslk.CommerceMod/FloristBouquets",
+          "SpriteIndex": 9
+        },
+        "tsxwslk.CommerceMod_SpecialBouquet_AutumnSky": {
+          "Name": "Autumn Sky Bouquet",
+          "DisplayName": "{{i18n:bouquet-autumn-sky-name}}",
+          "Description": "{{i18n:bouquet-autumn-sky-description}}",
+          "Type": "Basic",
+          "Category": -26,
+          "Price": 280,
+          "Texture": "Mods/tsxwslk.CommerceMod/FloristBouquets",
+          "SpriteIndex": 10
+        },
+        "tsxwslk.CommerceMod_SpecialBouquet_FrostGarden": {
+          "Name": "Frost Garden Bouquet",
+          "DisplayName": "{{i18n:bouquet-frost-garden-name}}",
+          "Description": "{{i18n:bouquet-frost-garden-description}}",
+          "Type": "Basic",
+          "Category": -26,
+          "Price": 350,
+          "Texture": "Mods/tsxwslk.CommerceMod/FloristBouquets",
+          "SpriteIndex": 11
+        },
+        "tsxwslk.CommerceMod_SpecialBouquet_WinterSun": {
+          "Name": "Winter Sun Bouquet",
+          "DisplayName": "{{i18n:bouquet-winter-sun-name}}",
+          "Description": "{{i18n:bouquet-winter-sun-description}}",
+          "Type": "Basic",
+          "Category": -26,
+          "Price": 970,
+          "Texture": "Mods/tsxwslk.CommerceMod/FloristBouquets",
+          "SpriteIndex": 12
+        },
+        "tsxwslk.CommerceMod_SpecialBouquet_WhiteVow": {
+          "Name": "White Vow Bouquet",
+          "DisplayName": "{{i18n:bouquet-white-vow-name}}",
+          "Description": "{{i18n:bouquet-white-vow-description}}",
+          "Type": "Basic",
+          "Category": -26,
+          "Price": 840,
+          "Texture": "Mods/tsxwslk.CommerceMod/FloristBouquets",
+          "SpriteIndex": 13
+        },
+        "tsxwslk.CommerceMod_SpecialBouquet_WinterSprite": {
+          "Name": "Winter Sprite Bouquet",
+          "DisplayName": "{{i18n:bouquet-winter-sprite-name}}",
+          "Description": "{{i18n:bouquet-winter-sprite-description}}",
+          "Type": "Basic",
+          "Category": -26,
+          "Price": 330,
+          "Texture": "Mods/tsxwslk.CommerceMod/FloristBouquets",
+          "SpriteIndex": 14
+        },
+        "tsxwslk.CommerceMod_SpecialBouquet_SilentNight": {
+          "Name": "Silent Night Bouquet",
+          "DisplayName": "{{i18n:bouquet-silent-night-name}}",
+          "Description": "{{i18n:bouquet-silent-night-description}}",
+          "Type": "Basic",
+          "Category": -26,
+          "Price": 620,
+          "Texture": "Mods/tsxwslk.CommerceMod/FloristBouquets",
+          "SpriteIndex": 15
         }
       }
     },
@@ -3496,6 +3661,166 @@
                 { "Id": "PussyWillow", "RequiredItemId": "(O)tsxwslk.CommerceMod_GardenPussyWillow", "RequiredCount": 1 }
               ],
               "OutputItem": [{ "ItemId": "(O)tsxwslk.CommerceMod_SpecialBouquet_HearthAndSnow" }],
+              "MinutesUntilReady": 60
+            },
+            {
+              "Id": "SpringBouquet_VioletDream",
+              "Triggers": [
+                { "Id": "Viola", "RequiredItemId": "(O)tsxwslk.CommerceMod_GardenViola", "RequiredCount": 1 },
+                { "Id": "Bellflower", "RequiredItemId": "(O)tsxwslk.CommerceMod_GardenBellflower", "RequiredCount": 1 },
+                { "Id": "BabysBreath", "RequiredItemId": "(O)tsxwslk.CommerceMod_GardenBabysBreath", "RequiredCount": 1 }
+              ],
+              "OutputItem": [{ "ItemId": "(O)tsxwslk.CommerceMod_SpecialBouquet_VioletDream" }],
+              "MinutesUntilReady": 60
+            },
+            {
+              "Id": "SpringBouquet_BluePages",
+              "Triggers": [
+                { "Id": "Cornflower", "RequiredItemId": "(O)tsxwslk.CommerceMod_GardenCornflower", "RequiredCount": 1 },
+                { "Id": "ForgetMeNot", "RequiredItemId": "(O)tsxwslk.CommerceMod_GardenForgetMeNot", "RequiredCount": 1 },
+                { "Id": "Marguerite", "RequiredItemId": "(O)tsxwslk.CommerceMod_GardenMarguerite", "RequiredCount": 1 }
+              ],
+              "OutputItem": [{ "ItemId": "(O)tsxwslk.CommerceMod_SpecialBouquet_BluePages" }],
+              "MinutesUntilReady": 60
+            },
+            {
+              "Id": "SpringBouquet_CitrusLetter",
+              "Triggers": [
+                { "Id": "JuicyTerrazza", "RequiredItemId": "(O)tsxwslk.CommerceMod_GardenJuicyTerrazza", "RequiredCount": 1 },
+                { "Id": "ChinaPink", "RequiredItemId": "(O)tsxwslk.CommerceMod_GardenChinaPink", "RequiredCount": 1 },
+                { "Id": "Tulip", "RequiredItemId": "(O)591", "RequiredCount": 1 }
+              ],
+              "OutputItem": [{ "ItemId": "(O)tsxwslk.CommerceMod_SpecialBouquet_CitrusLetter" }],
+              "MinutesUntilReady": 60
+            },
+            {
+              "Id": "SpringBouquet_ForestBells",
+              "Triggers": [
+                { "Id": "MayBells", "RequiredItemId": "(O)tsxwslk.CommerceMod_GardenMayBells", "RequiredCount": 1 },
+                { "Id": "Foxglove", "RequiredItemId": "(O)tsxwslk.CommerceMod_GardenFoxglove", "RequiredCount": 1 },
+                { "Id": "Anemone", "RequiredItemId": "(O)tsxwslk.CommerceMod_GardenAnemone", "RequiredCount": 1 }
+              ],
+              "OutputItem": [{ "ItemId": "(O)tsxwslk.CommerceMod_SpecialBouquet_ForestBells" }],
+              "MinutesUntilReady": 60
+            },
+            {
+              "Id": "SummerBouquet_SummerLetter",
+              "Triggers": [
+                { "Id": "EndlessSummer", "RequiredItemId": "(O)tsxwslk.CommerceMod_GardenEndlessSummer", "RequiredCount": 1 },
+                { "Id": "Plumbago", "RequiredItemId": "(O)tsxwslk.CommerceMod_GardenPlumbago", "RequiredCount": 1 },
+                { "Id": "Gardenia", "RequiredItemId": "(O)tsxwslk.CommerceMod_GardenGardenia", "RequiredCount": 1 }
+              ],
+              "OutputItem": [{ "ItemId": "(O)tsxwslk.CommerceMod_SpecialBouquet_SummerLetter" }],
+              "MinutesUntilReady": 60
+            },
+            {
+              "Id": "SummerBouquet_TropicHoliday",
+              "Triggers": [
+                { "Id": "Canna", "RequiredItemId": "(O)tsxwslk.CommerceMod_GardenCanna", "RequiredCount": 1 },
+                { "Id": "Anthurium", "RequiredItemId": "(O)tsxwslk.CommerceMod_GardenAnthurium", "RequiredCount": 1 },
+                { "Id": "Zinnia", "RequiredItemId": "(O)tsxwslk.CommerceMod_GardenZinnia", "RequiredCount": 1 }
+              ],
+              "OutputItem": [{ "ItemId": "(O)tsxwslk.CommerceMod_SpecialBouquet_TropicHoliday" }],
+              "MinutesUntilReady": 60
+            },
+            {
+              "Id": "SummerBouquet_MoonlitScent",
+              "Triggers": [
+                { "Id": "Tuberose", "RequiredItemId": "(O)tsxwslk.CommerceMod_GardenTuberose", "RequiredCount": 1 },
+                { "Id": "Lisianthus", "RequiredItemId": "(O)tsxwslk.CommerceMod_GardenLisianthus", "RequiredCount": 1 },
+                { "Id": "Gardenia", "RequiredItemId": "(O)tsxwslk.CommerceMod_GardenGardenia", "RequiredCount": 1 }
+              ],
+              "OutputItem": [{ "ItemId": "(O)tsxwslk.CommerceMod_SpecialBouquet_MoonlitScent" }],
+              "MinutesUntilReady": 60
+            },
+            {
+              "Id": "SummerBouquet_SummerCourt",
+              "Triggers": [
+                { "Id": "Daylily", "RequiredItemId": "(O)tsxwslk.CommerceMod_GardenDaylily", "RequiredCount": 1 },
+                { "Id": "Gladiolus", "RequiredItemId": "(O)tsxwslk.CommerceMod_GardenGladiolus", "RequiredCount": 1 },
+                { "Id": "Hollyhock", "RequiredItemId": "(O)tsxwslk.CommerceMod_GardenHollyhock", "RequiredCount": 1 }
+              ],
+              "OutputItem": [{ "ItemId": "(O)tsxwslk.CommerceMod_SpecialBouquet_SummerCourt" }],
+              "MinutesUntilReady": 60
+            },
+            {
+              "Id": "FallBouquet_ScarletLetter",
+              "Triggers": [
+                { "Id": "SpiderLily", "RequiredItemId": "(O)tsxwslk.CommerceMod_GardenSpiderLily", "RequiredCount": 1 },
+                { "Id": "Gentian", "RequiredItemId": "(O)tsxwslk.CommerceMod_GardenGentian", "RequiredCount": 1 },
+                { "Id": "Aster", "RequiredItemId": "(O)tsxwslk.CommerceMod_GardenAster", "RequiredCount": 1 }
+              ],
+              "OutputItem": [{ "ItemId": "(O)tsxwslk.CommerceMod_SpecialBouquet_ScarletLetter" }],
+              "MinutesUntilReady": 60
+            },
+            {
+              "Id": "FallBouquet_SouthernBirds",
+              "Triggers": [
+                { "Id": "BirdOfParadise", "RequiredItemId": "(O)tsxwslk.CommerceMod_GardenBirdOfParadise", "RequiredCount": 1 },
+                { "Id": "PincushionProtea", "RequiredItemId": "(O)tsxwslk.CommerceMod_GardenPincushionProtea", "RequiredCount": 1 },
+                { "Id": "RedHotPoker", "RequiredItemId": "(O)tsxwslk.CommerceMod_GardenRedHotPoker", "RequiredCount": 1 }
+              ],
+              "OutputItem": [{ "ItemId": "(O)tsxwslk.CommerceMod_SpecialBouquet_SouthernBirds" }],
+              "MinutesUntilReady": 60
+            },
+            {
+              "Id": "FallBouquet_AutumnSky",
+              "Triggers": [
+                { "Id": "Scabiosa", "RequiredItemId": "(O)tsxwslk.CommerceMod_GardenScabiosa", "RequiredCount": 1 },
+                { "Id": "RoseOfSharon", "RequiredItemId": "(O)tsxwslk.CommerceMod_GardenRoseOfSharon", "RequiredCount": 1 },
+                { "Id": "Cosmos", "RequiredItemId": "(O)tsxwslk.CommerceMod_GardenCosmos", "RequiredCount": 1 }
+              ],
+              "OutputItem": [{ "ItemId": "(O)tsxwslk.CommerceMod_SpecialBouquet_AutumnSky" }],
+              "MinutesUntilReady": 60
+            },
+            {
+              "Id": "FallBouquet_FrostGarden",
+              "Triggers": [
+                { "Id": "CottonRose", "RequiredItemId": "(O)tsxwslk.CommerceMod_GardenCottonRose", "RequiredCount": 1 },
+                { "Id": "Aster", "RequiredItemId": "(O)tsxwslk.CommerceMod_GardenAster", "RequiredCount": 1 },
+                { "Id": "Strawflower", "RequiredItemId": "(O)tsxwslk.CommerceMod_GardenStrawflower", "RequiredCount": 1 }
+              ],
+              "OutputItem": [{ "ItemId": "(O)tsxwslk.CommerceMod_SpecialBouquet_FrostGarden" }],
+              "MinutesUntilReady": 60
+            },
+            {
+              "Id": "WinterBouquet_WinterSun",
+              "Triggers": [
+                { "Id": "Wintersweet", "RequiredItemId": "(O)tsxwslk.CommerceMod_GardenWintersweet", "RequiredCount": 1 },
+                { "Id": "Clivia", "RequiredItemId": "(O)tsxwslk.CommerceMod_GardenClivia", "RequiredCount": 1 },
+                { "Id": "Primula", "RequiredItemId": "(O)tsxwslk.CommerceMod_GardenPrimula", "RequiredCount": 1 }
+              ],
+              "OutputItem": [{ "ItemId": "(O)tsxwslk.CommerceMod_SpecialBouquet_WinterSun" }],
+              "MinutesUntilReady": 60
+            },
+            {
+              "Id": "WinterBouquet_WhiteVow",
+              "Triggers": [
+                { "Id": "CallaLily", "RequiredItemId": "(O)tsxwslk.CommerceMod_GardenCallaLily", "RequiredCount": 1 },
+                { "Id": "ChineseNarcissus", "RequiredItemId": "(O)tsxwslk.CommerceMod_GardenChineseNarcissus", "RequiredCount": 1 },
+                { "Id": "Snowdrop", "RequiredItemId": "(O)tsxwslk.CommerceMod_GardenSnowdrop", "RequiredCount": 1 }
+              ],
+              "OutputItem": [{ "ItemId": "(O)tsxwslk.CommerceMod_SpecialBouquet_WhiteVow" }],
+              "MinutesUntilReady": 60
+            },
+            {
+              "Id": "WinterBouquet_WinterSprite",
+              "Triggers": [
+                { "Id": "Cyclamen", "RequiredItemId": "(O)tsxwslk.CommerceMod_GardenCyclamen", "RequiredCount": 1 },
+                { "Id": "Cineraria", "RequiredItemId": "(O)tsxwslk.CommerceMod_GardenCineraria", "RequiredCount": 1 },
+                { "Id": "PussyWillow", "RequiredItemId": "(O)tsxwslk.CommerceMod_GardenPussyWillow", "RequiredCount": 1 }
+              ],
+              "OutputItem": [{ "ItemId": "(O)tsxwslk.CommerceMod_SpecialBouquet_WinterSprite" }],
+              "MinutesUntilReady": 60
+            },
+            {
+              "Id": "WinterBouquet_SilentNight",
+              "Triggers": [
+                { "Id": "Hellebore", "RequiredItemId": "(O)tsxwslk.CommerceMod_GardenHellebore", "RequiredCount": 1 },
+                { "Id": "Wintersweet", "RequiredItemId": "(O)tsxwslk.CommerceMod_GardenWintersweet", "RequiredCount": 1 },
+                { "Id": "Poinsettia", "RequiredItemId": "(O)tsxwslk.CommerceMod_GardenPoinsettia", "RequiredCount": 1 }
+              ],
+              "OutputItem": [{ "ItemId": "(O)tsxwslk.CommerceMod_SpecialBouquet_SilentNight" }],
               "MinutesUntilReady": 60
             }
           ]

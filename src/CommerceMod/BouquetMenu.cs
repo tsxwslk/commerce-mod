@@ -32,6 +32,38 @@ internal sealed class BouquetMenu : IClickableMenu
     private int selectedTab;
     private int focus;
     private bool waiting;
+    private long nextSubmit;
+    private bool craftableOnly;
+    private int quantity = 1;
+    private int queuePage;
+    private BouquetQueue queue = new();
+    private readonly List<ClickableComponent> controls = new();
+    private const int Filter = 120, Less = 121, More = 122, Five = 123, Max = 124, Add = 125,
+        Collect = 126, Previous = 127, Next = 128;
+    private const string FavoritesKey = "tsxwslk.CommerceMod/BouquetFavorites";
+    private readonly HashSet<string> favorites = new((Game1.player.modData.GetValueOrDefault(FavoritesKey) ?? "")
+        .Split(',', StringSplitOptions.RemoveEmptyEntries));
+    private const int Favorite = 129;
+    private bool CanSubmit => Environment.TickCount64 >= nextSubmit && quantity <= Limit;
+    private string T(string key, object? tokens = null) => translation.Get("bouquet." + key, tokens);
+
+    private void ReadStock()
+    {
+        stock.Clear();
+        foreach (var inventory in Sources(Game1.player, Nearby(bench).Where(chest => !chest.GetMutex().IsLocked())))
+        {
+            foreach (var item in inventory)
+            {
+                if (item is not null)
+                    stock[item.QualifiedItemId] = stock.GetValueOrDefault(item.QualifiedItemId) + item.Stack;
+            }
+        }
+        queue = BouquetQueue.Read(bench);
+    }
+
+    private int Available(Recipe recipe) => recipe.Materials.Min(m => stock.GetValueOrDefault(m.Id) / m.Count);
+    private int Limit => focus < 0 || bench.readyForHarvest.Value ? 0 : Math.Min(queue.Space(bench), Available(recipes[focus]));
+    private int QueuePages => Math.Max(1, (queue.Waiting.Count + 2) / 3);
 
     internal BouquetMenu(Object bench, Recipe[] recipes, ITranslationHelper translation)
     {
@@ -59,17 +91,22 @@ internal sealed class BouquetMenu : IClickableMenu
 
     private void Layout()
     {
+        ReadStock();
         int[] visible = Enumerable.Range(0, recipes.Length).Where(i =>
             (selectedTab == 0 || recipes[i].Season == Seasons[selectedTab - 1])
-            && (flowerFilter is null || recipes[i].UsesFlower(flowerFilter))).ToArray();
-        width = Math.Min(768, Game1.uiViewport.Width - 56);
-        materialColumns = width >= 540 ? 2 : 1;
-        int columns = Math.Clamp((width - 48) / 96, 1, 5);
+            && (flowerFilter is null || recipes[i].UsesFlower(flowerFilter))
+            && (!craftableOnly || Available(recipes[i]) > 0))
+            .OrderByDescending(i => favorites.Contains(recipes[i].OutputId)).ToArray();
+        width = Math.Min(844, Game1.uiViewport.Width - 56);
+        materialColumns = width >= 460 ? 2 : 1;
+        int columns = Math.Clamp((width - 48) / 112, 1, selectedTab == 0 ? 6 : 5);
+        if (visible.Length == 9 && columns >= 3 && Game1.uiViewport.Height >= 680)
+            columns = 3;
         int step = (width - 48) / columns;
-        int fixedHeight = 184 + 36 * (4 / materialColumns);
+        int fixedHeight = 324 + 36 * (4 / materialColumns);
         int available = Game1.uiViewport.Height - 40 - fixedHeight;
-        int rows = Math.Clamp(available / 86, 1, Math.Max(1, (visible.Length + columns - 1) / columns));
-        int rowHeight = Math.Clamp(available / rows, 76, 116);
+        int rows = Math.Clamp(available / 78, 1, Math.Max(1, (visible.Length + columns - 1) / columns));
+        int rowHeight = Math.Clamp(available / rows, 68, 106);
         int capacity = rows * columns;
         pageCount = Math.Max(1, (visible.Length + capacity - 1) / capacity);
         page = Math.Clamp(page, 0, pageCount - 1);
@@ -82,7 +119,7 @@ internal sealed class BouquetMenu : IClickableMenu
         slots.Clear();
         arrows.Clear();
         int inset = pageCount > 1 ? 72 : 24;
-        int tabWidth = (width - 2 * inset) / (Seasons.Length + 1);
+        int tabWidth = (width - 2 * inset) / (Seasons.Length + 2);
         int tabTop = yPositionOnScreen + 64;
         for (int i = 0; i <= Seasons.Length; i++)
             tabs.Add(Button(new Rectangle(xPositionOnScreen + inset + tabWidth * i, tabTop, tabWidth - 4, 44), 100 + i));
@@ -99,11 +136,36 @@ internal sealed class BouquetMenu : IClickableMenu
             int y = yPositionOnScreen + 116 + i / columns * rowHeight;
             slots.Add(Button(new Rectangle(x, y, step - 4, rowHeight - 4), items[i]));
         }
-        focus = slots.Count > 0 ? slots[0].myID : -1;
+        if (!slots.Any(slot => slot.myID == focus))
+        {
+            focus = slots.FirstOrDefault()?.myID ?? -1;
+            quantity = 1;
+        }
+        controls.Clear();
+        controls.Add(Button(new Rectangle(xPositionOnScreen + inset + tabWidth * 5, tabTop, tabWidth - 4, 44), Filter));
+        int bottom = yPositionOnScreen + height;
+        int unit = (width - 48) / 12;
+        void Control(int id, int start, int length) => controls.Add(Button(new Rectangle(
+            xPositionOnScreen + 24 + unit * start, bottom - 167, length * unit - 4, 46), id));
+        Control(Favorite, 0, 2);
+        Control(Less, 2, 1);
+        Control(More, 5, 1);
+        Control(Five, 6, 1);
+        Control(Max, 7, 2);
+        Control(Add, 9, 3);
+        controls.Add(Button(new Rectangle(xPositionOnScreen + width - 24 - unit * 3, bottom - 110, unit * 3 - 4, 44), Collect));
+        queuePage = Math.Clamp(queuePage, 0, QueuePages - 1);
+        if (QueuePages > 1)
+        {
+            controls.Add(Button(new Rectangle(xPositionOnScreen + 24, bottom - 62, 40, 38), Previous));
+            controls.Add(Button(new Rectangle(xPositionOnScreen + width - 64, bottom - 62, 40, 38), Next));
+        }
         populateClickableComponentList();
+        if (currentlySnappedComponent is { } old)
+            currentlySnappedComponent = allClickableComponents.Find(c => c.myID == old.myID) ?? tabs[selectedTab];
     }
 
-    public override void populateClickableComponentList() => allClickableComponents = tabs.Concat(slots).Concat(arrows).ToList();
+    public override void populateClickableComponentList() => allClickableComponents = tabs.Concat(slots).Concat(arrows).Concat(controls).ToList();
 
     public override void snapToDefaultClickableComponent()
     {
@@ -143,17 +205,26 @@ internal sealed class BouquetMenu : IClickableMenu
 
     private bool IsAvailable() => Game1.currentLocation == location
         && location.objects.TryGetValue(bench.TileLocation, out Object placed) && ReferenceEquals(placed, bench)
-        && bench.heldObject.Value is null;
+        && Utility.tileWithinRadiusOfPlayer((int)bench.TileLocation.X, (int)bench.TileLocation.Y, 1, Game1.player);
 
     public override void update(GameTime time)
     {
         base.update(time);
         if (!IsAvailable() && Game1.activeClickableMenu == this)
             exitThisMenu();
+        else if (!waiting && Context.IsMultiplayer && Game1.ticks % 30 == 0)
+            Layout();
     }
 
     public override void receiveLeftClick(int x, int y, bool playSound = true)
     {
+        if (waiting || !IsAvailable())
+            return;
+        if (controls.Find(button => button.containsPoint(x, y)) is { } control)
+        {
+            ClickControl(control.myID);
+            return;
+        }
         int arrow = arrows.FindIndex(button => button.containsPoint(x, y));
         if (arrow >= 0)
         {
@@ -163,6 +234,7 @@ internal sealed class BouquetMenu : IClickableMenu
         int tab = tabs.FindIndex(button => button.containsPoint(x, y));
         if (tab >= 0)
         {
+            quantity = 1;
             selectedTab = tab;
             flowerFilter = null;
             page = 0;
@@ -176,19 +248,52 @@ internal sealed class BouquetMenu : IClickableMenu
             base.receiveLeftClick(x, y, playSound);
             return;
         }
-        if (waiting || !IsAvailable())
-            return;
+        if (slot.myID != focus)
+            quantity = 1;
         focus = slot.myID;
-        Recipe recipe = recipes[focus];
-        Chest[] chests = Nearby(bench).Where(chest => !chest.GetMutex().IsLocked()).ToArray();
-        if (!CanMake(Sources(Game1.player, chests), recipe))
+        Game1.playSound("smallSelect");
+    }
+
+    private void ClickControl(int id)
+    {
+        switch (id)
         {
-            Game1.playSound("cancel");
-            return;
+            case Filter:
+                craftableOnly = !craftableOnly;
+                page = 0;
+                quantity = 1;
+                Refresh();
+                break;
+            case Favorite when focus >= 0:
+                string key = recipes[focus].OutputId;
+                if (!favorites.Add(key))
+                    favorites.Remove(key);
+                Game1.player.modData[FavoritesKey] = string.Join(",", favorites);
+                Refresh();
+                break;
+            case Less: quantity = Math.Max(1, quantity - 1); break;
+            case More: quantity = Math.Max(1, Math.Min(Limit, quantity + 1)); break;
+            case Five: quantity = Math.Max(1, Math.Min(Limit, quantity + 5)); break;
+            case Max: quantity = Math.Max(1, Limit); break;
+            case Previous: queuePage = (queuePage + QueuePages - 1) % QueuePages; break;
+            case Next: queuePage = (queuePage + 1) % QueuePages; break;
+            case Add when CanSubmit:
+                Submit(recipes[focus], quantity);
+                return;
+            case Collect when queue.Ready(bench) > 0:
+                Submit(null, 0);
+                return;
+            default: Game1.playSound("cancel"); return;
         }
+        Game1.playSound("shwip");
+    }
+
+    private void Submit(Recipe? recipe, int count)
+    {
+        Chest[] chests = recipe is null ? Array.Empty<Chest>() : Nearby(bench).Where(chest => !chest.GetMutex().IsLocked()).ToArray();
         if (!Context.IsMultiplayer)
         {
-            Make(recipe, chests);
+            Apply(recipe, count, chests);
             return;
         }
 
@@ -200,7 +305,7 @@ internal sealed class BouquetMenu : IClickableMenu
             try
             {
                 if (Game1.activeClickableMenu == this && IsAvailable())
-                    Make(recipe, Nearby(bench).Intersect(chests));
+                    Apply(recipe, count, Nearby(bench).Intersect(chests));
             }
             finally
             {
@@ -215,15 +320,19 @@ internal sealed class BouquetMenu : IClickableMenu
         });
     }
 
-    private void Make(Recipe recipe, IEnumerable<Chest> chests)
+    private void Apply(Recipe? recipe, int count, IEnumerable<Chest> chests)
     {
-        if (!Start(bench, Game1.player, recipe, Sources(Game1.player, chests)))
+        if (recipe is null)
+            BouquetQueue.Collect(bench, Game1.player);
+        else if (Start(bench, Game1.player, recipe, Sources(Game1.player, chests), count))
         {
-            Game1.playSound("cancel");
-            return;
+            quantity = 1;
+            nextSubmit = Environment.TickCount64 + 350;
+            Game1.playSound("Ship");
         }
-        exitThisMenu(playSound: false);
-        Game1.playSound("Ship");
+        else
+            Game1.playSound("cancel");
+        Layout();
     }
 
     public override void draw(SpriteBatch b)
@@ -257,23 +366,13 @@ internal sealed class BouquetMenu : IClickableMenu
                 Hover(arrows[i]) ? Color.Wheat : Color.White);
         }
 
-        stock.Clear();
-        foreach (var inventory in Sources(Game1.player, Nearby(bench).Where(chest => !chest.GetMutex().IsLocked())))
-        {
-            foreach (var item in inventory)
-            {
-                if (item is not null)
-                    stock[item.QualifiedItemId] = stock.GetValueOrDefault(item.QualifiedItemId) + item.Stack;
-            }
-        }
         foreach (var slot in slots)
         {
             Recipe recipe = recipes[slot.myID];
             bool enabled = recipe.Materials.All(m => stock.GetValueOrDefault(m.Id) >= m.Count);
-            if (Hover(slot))
-                focus = slot.myID;
+
             Rectangle box = slot.bounds;
-            Frame(b, box, slot.myID == focus ? new Color(255, 229, 156) : enabled ? Color.White : Color.LightGray);
+            Frame(b, box, slot.myID == focus ? new Color(255, 229, 156) : Hover(slot) ? Color.Wheat : enabled ? Color.White : Color.LightGray);
             var data = ItemRegistry.GetDataOrErrorItem(recipe.OutputId);
             int size = box.Height >= 102 ? 64 : box.Height >= 86 ? 48 : 32;
             b.Draw(data.GetTexture(), new Rectangle(box.Center.X - size / 2, box.Center.Y - size / 2 - 12, size, size),
@@ -283,6 +382,9 @@ internal sealed class BouquetMenu : IClickableMenu
 
         if (focus >= 0)
             DrawMaterials(b, recipes[focus]);
+        else
+            Text(b, T("empty"), center, (detailsTop + yPositionOnScreen + 110) / 2, width - 60, Game1.textColor);
+        DrawControls(b, Hover);
         upperRightCloseButton.draw(b);
         drawMouse(b);
     }
@@ -290,10 +392,10 @@ internal sealed class BouquetMenu : IClickableMenu
     private void DrawMaterials(SpriteBatch b, Recipe current)
     {
         int right = xPositionOnScreen + width;
-        string duration = translation.Get("bouquet.time", new { minutes = current.Rule.MinutesUntilReady });
-        Text(b, translation.Get("bouquet.stock"), xPositionOnScreen + width / 4, detailsTop, width / 2 - 48, Game1.textColor);
-        int price = Game1.objectData[ItemRegistry.GetDataOrErrorItem(current.OutputId).ItemId].Price;
-        Text(b, $"{price}g   {duration}", right - width / 4, detailsTop, width / 2 - 48, Game1.textColor);
+        string title = ItemRegistry.GetDataOrErrorItem(current.OutputId).DisplayName;
+        Text(b, title + "  ×" + quantity + "   " + T("time", new { minutes = quantity * current.Rule.MinutesUntilReady }),
+            xPositionOnScreen + width / 4, detailsTop, width / 2 - 42, Game1.textColor);
+        Text(b, T("stock"), right - width / 4, detailsTop, width / 2 - 42, Game1.textColor);
         int columnWidth = (width - 48) / materialColumns;
         for (int i = 0; i < current.Materials.Length; i++)
         {
@@ -304,8 +406,46 @@ internal sealed class BouquetMenu : IClickableMenu
             int count = stock.GetValueOrDefault(material.Id);
             b.Draw(ingredient.GetTexture(), new Rectangle(left + 8, row - 16, 32, 32), ingredient.GetSourceRect(), Color.White);
             Text(b, ingredient.DisplayName, left + columnWidth / 2 - 23, row, columnWidth - 136, Game1.textColor);
-            Text(b, $"{count} / {material.Count}", left + columnWidth - 48, row, 84, count < material.Count ? Color.Firebrick : Color.DarkGreen);
+            int need = quantity * material.Count;
+            Text(b, $"{count} / {need}", left + columnWidth - 48, row, 84, count < need ? Color.Firebrick : Color.DarkGreen);
         }
+    }
+
+    private void DrawControls(SpriteBatch b, Func<ClickableComponent, bool> hover)
+    {
+        int bottom = yPositionOnScreen + height;
+        int unit = (width - 48) / 12;
+        int left = xPositionOnScreen + 24;
+        bool favorite = focus >= 0 && favorites.Contains(recipes[focus].OutputId);
+        int ready = queue.Ready(bench);
+        foreach (var button in controls)
+        {
+            int id = button.myID;
+            string label = id switch
+            {
+                Filter => T("craftable"), Favorite => T(favorite ? "pinned" : "pin"),
+                Less => "-", More => "+", Five => "+5", Max => T("max"),
+                Add => T(bench.heldObject.Value is null ? "make" : "append"),
+                Collect => T("collect", new { count = ready }), Previous => "<", _ => ">"
+            };
+            bool enabled = !waiting && id switch
+            {
+                Less => quantity > 1, More or Five or Max => quantity < Limit,
+                Add => CanSubmit, Collect => ready > 0, Favorite => focus >= 0, _ => true
+            };
+            bool active = id is Add or Collect || (id == Favorite && favorite) || (id == Filter && craftableOnly);
+            Rectangle box = button.bounds;
+            Frame(b, box, !enabled ? Color.LightGray : hover(button) ? Color.Wheat : active ? new Color(193, 232, 152) : Color.White);
+            Text(b, label, box.Center.X, box.Center.Y, box.Width - 10, Game1.textColor * (enabled ? 1f : 0.55f));
+        }
+        Text(b, $"{quantity} / {Limit}", left + unit * 4, bottom - 144, unit * 2 - 6, Game1.textColor);
+        string status = bench.readyForHarvest.Value ? T("done") : bench.heldObject.Value is Object output
+            ? T("working", new { name = output.DisplayName, minutes = bench.MinutesUntilReady }) : T("idle");
+        Text(b, status, left + unit * 9 / 2, bottom - 88, unit * 9 - 10, Game1.textColor);
+        string line = queue.Waiting.Count == 0 ? T("prepay") : T("waiting", new { count = queue.Waiting.Sum(batch => batch.Count) })
+            + "  " + string.Join("   /   ", queue.Waiting.Skip(queuePage * 3).Take(3)
+                .Select(job => $"{ItemRegistry.GetDataOrErrorItem(job.Output).DisplayName} ×{job.Count}"));
+        Text(b, line, xPositionOnScreen + width / 2, bottom - 43, width - (QueuePages > 1 ? 142 : 60), Game1.textColor);
     }
 
     private static void Frame(SpriteBatch b, Rectangle box, Color tint) => drawTextureBox(b, Game1.menuTexture,

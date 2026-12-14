@@ -15,7 +15,7 @@ namespace CommerceMod;
 
 internal static class BouquetWorkbench
 {
-    private const string Id = "(BC)" + CommerceBoard.WorkbenchId;
+    internal const string Id = "(BC)" + CommerceBoard.WorkbenchId;
     internal static readonly string[] Seasons = { "SpringBouquet", "SummerBouquet", "FallBouquet", "WinterBouquet" };
     internal sealed record Material(string Id, int Count);
     internal sealed record Recipe(string Season, MachineOutputRule Rule, string OutputId, Material[] Materials)
@@ -27,7 +27,9 @@ internal static class BouquetWorkbench
     internal static void Register(string modId, IModHelper helper)
     {
         helper.Events.Input.ButtonPressed += (_, e) => OnAction(e, helper);
-        new Harmony(modId).Patch(AccessTools.Method(typeof(Object), nameof(Object.PlaceInMachine)),
+        var harmony = new Harmony(modId);
+        BouquetQueue.Register(harmony, helper.Translation);
+        harmony.Patch(AccessTools.Method(typeof(Object), nameof(Object.PlaceInMachine)),
             prefix: new HarmonyMethod(typeof(BouquetWorkbench), nameof(LoadMachine)));
     }
 
@@ -38,17 +40,11 @@ internal static class BouquetWorkbench
         Vector2 tile = e.Cursor.GrabTile;
         if (!Utility.tileWithinRadiusOfPlayer((int)tile.X, (int)tile.Y, 1, Game1.player)
             || !Game1.currentLocation.objects.TryGetValue(tile, out Object bench) || bench.QualifiedItemId != Id
-            || bench.readyForHarvest.Value)
+            || (bench.readyForHarvest.Value && BouquetQueue.Read(bench).Finished.Count == 0))
             return;
 
-        if (bench.heldObject.Value is not null)
-        {
-            if (Game1.player.ActiveObject?.QualifiedItemId == "(O)872") // Fairy Dust
-                return;
-            helper.Input.Suppress(e.Button);
-            Game1.showGlobalMessage(helper.Translation.Get("bouquet.remaining", new { minutes = bench.MinutesUntilReady }));
+        if (bench.MinutesUntilReady > 0 && Game1.player.ActiveObject?.QualifiedItemId == "(O)872") // Fairy Dust
             return;
-        }
 
         Recipe[] recipes = Recipes(bench.GetMachineData());
         if (recipes.Length == 0)
@@ -109,20 +105,23 @@ internal static class BouquetWorkbench
         IInventory[] sources = { hopper };
         Recipe[] matches = Recipes(machineData).Where(r => CanMake(sources, r)).Take(2).ToArray();
         if (matches.Length == 1 && matches[0].UsesFlower(inputItem.QualifiedItemId))
-            __result = probe || Start(__instance, who, matches[0], sources);
+            __result = probe || Start(__instance, who, matches[0], sources, 1);
         return false;
     }
 
-    internal static bool Start(Object bench, Farmer player, Recipe recipe, IInventory[] sources)
+    internal static bool Start(Object bench, Farmer player, Recipe recipe, IInventory[] sources, int quantity)
     {
-        if (bench.heldObject.Value is not null || bench.readyForHarvest.Value || bench.MinutesUntilReady > 0
+        var queue = BouquetQueue.Read(bench);
+        bool idle = bench.heldObject.Value is null;
+        if (quantity < 1 || quantity > queue.Space(bench) || bench.readyForHarvest.Value
+            || idle != (bench.MinutesUntilReady <= 0)
             || (recipe.IsSpecial && !CommerceBoard.GardenUnlocked()))
             return false;
 
         var deductions = new List<(IInventory Items, Item Item, int Amount)>();
         foreach (Material material in recipe.Materials)
         {
-            int remaining = material.Count;
+            int remaining = material.Count * quantity;
             // Stable sorting keeps backpack slots ahead of chest slots for equal quality.
             var stacks = sources.SelectMany(items => items.Where(item => item?.QualifiedItemId == material.Id)
                 .Select(item => (Items: items, Item: item))).OrderBy(stack => stack.Item.Quality);
@@ -139,7 +138,7 @@ internal static class BouquetWorkbench
         }
 
         // OutputMachine sets the normal timer, output rule and held item without consuming the trigger again.
-        if (!bench.OutputMachine(bench.GetMachineData(), recipe.Rule, deductions[0].Item, player, bench.Location, false, false))
+        if (idle && !bench.OutputMachine(bench.GetMachineData(), recipe.Rule, deductions[0].Item, player, bench.Location, false, false))
             return false;
         foreach (var take in deductions)
             take.Items.Reduce(take.Item, take.Amount, false);
@@ -148,6 +147,7 @@ internal static class BouquetWorkbench
             if (!ReferenceEquals(source, player.Items))
                 source.RemoveEmptySlots();
         }
+        queue.Append(bench, recipe, idle ? quantity - 1 : quantity);
         return true;
     }
 }
