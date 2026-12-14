@@ -3,4 +3,5 @@ bin/
 obj/
 .vs/
 *.user
+.workbuddy/
 src/CommerceMod.ContentPack/assets/.*.png
