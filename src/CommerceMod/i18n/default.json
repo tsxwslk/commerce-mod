@@ -256,7 +256,7 @@
   "commission.meat-tasting.title": "Gus and Marnie's Meat Tasting",
   "commission.meat-tasting.description": "Buy a Meat Tasting Supply Pack at Marnie’s after accepting. Cook it with an egg and milk to make the platter.",
   "commission.meat-tasting.journal": "Buy a Meat Tasting Supply Pack at Marnie’s, cook it with an egg and milk, and deliver the platter through the Commerce Board.",
-  "commission.meat-tasting.completed": "The tasting was approved. Marnie's Ranch now sells meat, and Gus taught you three meat dishes.",
+  "commission.meat-tasting.completed": "The tasting was approved. Marnie's Ranch now sells eight cuts of meat, and Gus taught you three meat dishes.",
   "commission.meat-tasting.locked": "Gus and Marnie will post a meat tasting after your restaurant has served 10 guests.",
   "commission.texas.title": "Texas's Road Supplies",
   "commission.texas.description": "I’m passing through on a delivery. Could you pack me some provisions?",
@@ -302,7 +302,7 @@
   "board.weekly": "Could you restock the kitchen this week? The first weekly delivery unlocks shops at Robin’s.",
   "commission.bouquet.reward": "Learn to craft the Bouquet Workbench and four seasonal bouquets.",
   "commission.marnie.reward": "Buy quail at Marnie’s Ranch with space in a coop.",
-  "commission.meat-tasting.reward": "Marnie stocks poultry, beef and pork. Learn Roast Chicken, Beef Stew and Pork Chop.",
+  "commission.meat-tasting.reward": "Marnie stocks eight cuts of meat. Learn Roast Chicken, Beef Stew and Pork Chop.",
   "commission.pierre.reward": "Spring prices below. Return Pierre's stocklist to buy out of season at a markup.^Fava Bean 35g, 5 days, 2–4 beans per plant.^Shepherd's Purse 20g, 3 days.^Crown Daisy 80g, 7 days, then every 3 days.",
   "commission.seafood-tasting.reward": "Learn Sea Bass and Seaweed Soup. Cook one sea bass with one seaweed.",
   "commission.seasonal-tasting.reward": "Learn {{dish}} and build restaurants and bars at Robin’s."

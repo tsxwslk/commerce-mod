@@ -79,6 +79,11 @@
       "FromFile": "assets/MeatSupply.png"
     },
     {
+      "Action": "Load",
+      "Target": "Mods/tsxwslk.CommerceMod/MeatCuts",
+      "FromFile": "assets/MeatCuts.png"
+    },
+    {
       "Action": "EditData",
       "Target": "Data/Fish",
       "Entries": {
@@ -1294,6 +1299,33 @@
           "IgnoreShopPriceModifiers": true,
           "ApplyProfitMargins": true
         },
+        "tsxwslk.CommerceMod_Pork": {
+          "Id": "tsxwslk.CommerceMod_Pork",
+          "ItemId": "(O)tsxwslk.CommerceMod_Pork",
+          "Condition": "tsxwslk.CommerceMod_MeatSupplyUnlocked",
+          "Price": 280,
+          "AvailableStock": 15,
+          "IgnoreShopPriceModifiers": true,
+          "ApplyProfitMargins": true
+        },
+        "tsxwslk.CommerceMod_DuckMeat": {
+          "Id": "tsxwslk.CommerceMod_DuckMeat",
+          "ItemId": "(O)tsxwslk.CommerceMod_DuckMeat",
+          "Condition": "tsxwslk.CommerceMod_MeatSupplyUnlocked",
+          "Price": 300,
+          "AvailableStock": 12,
+          "IgnoreShopPriceModifiers": true,
+          "ApplyProfitMargins": true
+        },
+        "tsxwslk.CommerceMod_RabbitMeat": {
+          "Id": "tsxwslk.CommerceMod_RabbitMeat",
+          "ItemId": "(O)tsxwslk.CommerceMod_RabbitMeat",
+          "Condition": "tsxwslk.CommerceMod_MeatSupplyUnlocked",
+          "Price": 320,
+          "AvailableStock": 10,
+          "IgnoreShopPriceModifiers": true,
+          "ApplyProfitMargins": true
+        },
         "tsxwslk.CommerceMod_Beef": {
           "Id": "tsxwslk.CommerceMod_Beef",
           "ItemId": "(O)tsxwslk.CommerceMod_Beef",
@@ -1303,12 +1335,30 @@
           "IgnoreShopPriceModifiers": true,
           "ApplyProfitMargins": true
         },
-        "tsxwslk.CommerceMod_Pork": {
-          "Id": "tsxwslk.CommerceMod_Pork",
-          "ItemId": "(O)tsxwslk.CommerceMod_Pork",
+        "tsxwslk.CommerceMod_Mutton": {
+          "Id": "tsxwslk.CommerceMod_Mutton",
+          "ItemId": "(O)tsxwslk.CommerceMod_Mutton",
           "Condition": "tsxwslk.CommerceMod_MeatSupplyUnlocked",
-          "Price": 280,
-          "AvailableStock": 15,
+          "Price": 380,
+          "AvailableStock": 10,
+          "IgnoreShopPriceModifiers": true,
+          "ApplyProfitMargins": true
+        },
+        "tsxwslk.CommerceMod_GooseMeat": {
+          "Id": "tsxwslk.CommerceMod_GooseMeat",
+          "ItemId": "(O)tsxwslk.CommerceMod_GooseMeat",
+          "Condition": "tsxwslk.CommerceMod_MeatSupplyUnlocked",
+          "Price": 420,
+          "AvailableStock": 8,
+          "IgnoreShopPriceModifiers": true,
+          "ApplyProfitMargins": true
+        },
+        "tsxwslk.CommerceMod_Venison": {
+          "Id": "tsxwslk.CommerceMod_Venison",
+          "ItemId": "(O)tsxwslk.CommerceMod_Venison",
+          "Condition": "tsxwslk.CommerceMod_MeatSupplyUnlocked",
+          "Price": 520,
+          "AvailableStock": 5,
           "IgnoreShopPriceModifiers": true,
           "ApplyProfitMargins": true
         }
@@ -1383,6 +1433,61 @@
           "Edibility": 8,
           "Texture": "Mods/tsxwslk.CommerceMod/MeatSupply",
           "SpriteIndex": 3
+        },
+        "tsxwslk.CommerceMod_DuckMeat": {
+          "Name": "Duck Meat",
+          "DisplayName": "{{i18n:duck-meat-name}}",
+          "Description": "{{i18n:duck-meat-description}}",
+          "Type": "Basic",
+          "Category": -14,
+          "Price": 300,
+          "Edibility": 8,
+          "Texture": "Mods/tsxwslk.CommerceMod/MeatCuts",
+          "SpriteIndex": 0
+        },
+        "tsxwslk.CommerceMod_RabbitMeat": {
+          "Name": "Rabbit Meat",
+          "DisplayName": "{{i18n:rabbit-meat-name}}",
+          "Description": "{{i18n:rabbit-meat-description}}",
+          "Type": "Basic",
+          "Category": -14,
+          "Price": 320,
+          "Edibility": 8,
+          "Texture": "Mods/tsxwslk.CommerceMod/MeatCuts",
+          "SpriteIndex": 1
+        },
+        "tsxwslk.CommerceMod_Mutton": {
+          "Name": "Mutton",
+          "DisplayName": "{{i18n:mutton-name}}",
+          "Description": "{{i18n:mutton-description}}",
+          "Type": "Basic",
+          "Category": -14,
+          "Price": 380,
+          "Edibility": 8,
+          "Texture": "Mods/tsxwslk.CommerceMod/MeatCuts",
+          "SpriteIndex": 2
+        },
+        "tsxwslk.CommerceMod_GooseMeat": {
+          "Name": "Goose Meat",
+          "DisplayName": "{{i18n:goose-meat-name}}",
+          "Description": "{{i18n:goose-meat-description}}",
+          "Type": "Basic",
+          "Category": -14,
+          "Price": 420,
+          "Edibility": 8,
+          "Texture": "Mods/tsxwslk.CommerceMod/MeatCuts",
+          "SpriteIndex": 3
+        },
+        "tsxwslk.CommerceMod_Venison": {
+          "Name": "Venison",
+          "DisplayName": "{{i18n:venison-name}}",
+          "Description": "{{i18n:venison-description}}",
+          "Type": "Basic",
+          "Category": -14,
+          "Price": 520,
+          "Edibility": 8,
+          "Texture": "Mods/tsxwslk.CommerceMod/MeatCuts",
+          "SpriteIndex": 4
         },
         "tsxwslk.CommerceMod_MeatTastingPlatter": {
           "Name": "Meat Tasting Platter",

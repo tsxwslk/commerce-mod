@@ -256,7 +256,7 @@
   "commission.meat-tasting.title": "格斯与玛妮的肉类试菜",
   "commission.meat-tasting.description": "接单后在玛妮的牧场购买肉类试供包，用试供包、鸡蛋和牛奶各一份制作试菜拼盘。",
   "commission.meat-tasting.journal": "向玛妮购买肉类试供包，和鸡蛋、牛奶一起做成试菜拼盘，在商会任务板交付。",
-  "commission.meat-tasting.completed": "试菜通过。玛妮的牧场开始出售肉类，格斯教会了三道肉菜。",
+  "commission.meat-tasting.completed": "试菜通过。玛妮的牧场开始出售 8 种肉类，格斯教会了三道肉菜。",
   "commission.meat-tasting.locked": "餐厅累计接待 10 位顾客后，格斯与玛妮会发布肉类试菜供货委托。",
   "commission.texas.title": "德克萨斯的路途补给",
   "commission.texas.description": "送货要经过这里，麻烦留些路上吃的。",
@@ -302,7 +302,7 @@
   "board.weekly": "这周的厨房补货就拜托你了！完成首份周单后可找罗宾建造商店。",
   "commission.bouquet.reward": "学会制作花束工作台和四季基础花束。",
   "commission.marnie.reward": "鸡舍有空位时，可在玛妮的牧场购买鹌鹑。",
-  "commission.meat-tasting.reward": "玛妮开始出售禽肉、牛肉和猪肉。学会烤鸡、炖牛肉和香煎猪排。",
+  "commission.meat-tasting.reward": "玛妮开始出售8 种肉类。学会烤鸡、炖牛肉和香煎猪排。",
   "commission.pierre.reward": "皮埃尔春季供种，交还存货单后可反季加价购买。^蚕豆春价 35 金币，5 天成熟，每株收获 2～4 份。^荠菜春价 20 金币，3 天成熟。^茼蒿春价 80 金币，7 天成熟，之后每 3 天再收。",
   "commission.seafood-tasting.reward": "学会海鲈海藻汤。厨房用海鲈和海藻各一份制作。",
   "commission.seasonal-tasting.reward": "学会{{dish}}，可找罗宾建造餐厅和酒吧。"

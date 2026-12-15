@@ -41,7 +41,7 @@ internal sealed class MarketShopping
         (Object.MilkCategory, new[] { "(O)184", "(O)436" }),
         (Object.artisanGoodsCategory, new[] { "(O)306", "(O)340", "(O)424", "(O)426", "(O)428" }),
         (Object.CookingCategory, new[] { "(O)194", "(O)196", "(O)200", "(O)211", "(O)220", "(O)223", "(O)224", "(O)608" }),
-        (Object.meatCategory, new[] { CommerceBoard.ChickenMeatId, CommerceBoard.BeefId, CommerceBoard.PorkId })
+        (Object.meatCategory, CommerceBoard.MarnieMeats)
     };
 
     internal sealed record Wish(string ItemId, int Category, int Quantity, bool FollowUp = false);
@@ -82,13 +82,16 @@ internal sealed class MarketShopping
             .Select(id => (preference.Category, Item: ItemRegistry.Create<Object>(id))))
             .Select(entry =>
             {
-                int weight = buyer.getGiftTasteForThisItem(entry.Item) switch
+                double weight = buyer.getGiftTasteForThisItem(entry.Item) switch
                 {
                     NPC.gift_taste_love => 8,
                     NPC.gift_taste_like => 4,
                     NPC.gift_taste_neutral => 2,
                     _ => 1
                 };
+                // Share the original three cuts' demand weight across the full range.
+                if (entry.Category == Object.meatCategory)
+                    weight *= 3.0 / CommerceBoard.MarnieMeats.Length;
                 return (Wish: new Wish(entry.Item.QualifiedItemId, entry.Category, desiredQuantity),
                     Rank: -Math.Log(1 - random.NextDouble()) / weight);
             })
@@ -103,9 +106,9 @@ internal sealed class MarketShopping
 
     private static bool IsAvailable(string id) => ItemRegistry.GetData(id) is not null
         && (!CommerceBoard.SpringProduce.Contains(id) || (Game1.season == Season.Spring && CommerceBoard.SpringSeedsUnlocked()))
-        && (!IsMeat(id) || CommerceBoard.HasMeatSupply(Game1.getFarm()));
+        && (!IsMarnieMeat(id) || CommerceBoard.HasMeatSupply(Game1.getFarm()));
 
-    private static bool IsMeat(string id) => id is CommerceBoard.ChickenMeatId or CommerceBoard.BeefId or CommerceBoard.PorkId;
+    internal static bool IsMarnieMeat(string id) => CommerceBoard.MarnieMeats.Contains(id);
 
     internal Purchase? ChoosePurchase(Object item, bool allowFallback)
     {

@@ -34,9 +34,13 @@ internal sealed partial class CommerceBoard
     private const string SeafoodRecipe = "tsxwslk.CommerceMod_SeaBassSeaweedSoup";
     internal const string MeatTastingRecipe = "tsxwslk.CommerceMod_MeatTastingPlatter";
     private const string MeatTastingPlatterId = "(O)tsxwslk.CommerceMod_MeatTastingPlatter";
-    internal const string ChickenMeatId = "(O)tsxwslk.CommerceMod_ChickenMeat";
-    internal const string BeefId = "(O)tsxwslk.CommerceMod_Beef";
-    internal const string PorkId = "(O)tsxwslk.CommerceMod_Pork";
+    internal static readonly string[] MarnieMeats =
+    {
+        "(O)tsxwslk.CommerceMod_ChickenMeat", "(O)tsxwslk.CommerceMod_Pork",
+        "(O)tsxwslk.CommerceMod_DuckMeat", "(O)tsxwslk.CommerceMod_RabbitMeat",
+        "(O)tsxwslk.CommerceMod_Beef", "(O)tsxwslk.CommerceMod_Mutton",
+        "(O)tsxwslk.CommerceMod_GooseMeat", "(O)tsxwslk.CommerceMod_Venison"
+    };
     private const string Accepted = "accepted";
     private const string Completed = "completed";
     private const string Expired = "expired";

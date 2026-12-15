@@ -55,8 +55,8 @@ internal sealed partial class CommerceBoard
         "garden" => GardenProcessing.Varieties.DistinctBy(v => v.Season).Select(v => v.SeedId).ToArray(),
         "pierre" => SpringSeeds,
         "marnie" => new[] { QuailEggId },
-        "meat-tasting" => new[] { ChickenMeatId, BeefId, PorkId, "(O)tsxwslk.CommerceMod_ChickenRoast",
-            "(O)tsxwslk.CommerceMod_BeefStew", "(O)tsxwslk.CommerceMod_PorkChop" },
+        "meat-tasting" => MarnieMeats.Concat(new[] { "(O)tsxwslk.CommerceMod_ChickenRoast",
+            "(O)tsxwslk.CommerceMod_BeefStew", "(O)tsxwslk.CommerceMod_PorkChop" }).ToArray(),
         _ => c.RecipeId is string recipe ? new[] { "(O)" + recipe } : Array.Empty<string>()
     };
 

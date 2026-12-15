@@ -381,7 +381,7 @@ internal sealed class MarketLedger
             .GroupBy(item => MarketShopping.NormalizeItemId(GardenProcessing.MarketId(item)))
             .ToDictionary(group => group.Key, group => group.Sum(item => item.Stack));
         string[] featured = yesterday ? Array.Empty<string>() : GardenMarket.Today.Featured;
-        return items.Where(item => item.Quantity > 0)
+        return items.Where(item => item.Quantity > 0 && !MarketShopping.IsMarnieMeat(item.ItemId))
             .GroupBy(item => MarketShopping.NormalizeItemId(item.ItemId))
             .Select(group => new { id = group.Key, item = FormatWantedName(group.Key, group.First().ItemName),
                 count = group.Sum(item => item.Quantity), stock = inventory.GetValueOrDefault(group.Key) })
