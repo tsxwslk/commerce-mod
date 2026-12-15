@@ -239,6 +239,10 @@ internal sealed class ContractGoods
         HashSet<string> seeds = GetShopSeeds(deadline);
         foreach ((string seedId, var crop) in DataLoader.Crops(Game1.content))
         {
+            // Don't promise wild rice: the same seed may yield water bamboo on treated plots.
+            bool waterCrop = seedId.StartsWith(Jiangnan.Prefix, StringComparison.Ordinal);
+            if (waterCrop && (!CommerceBoard.JiangnanUnlocked() || seedId == Jiangnan.Prefix + "WildRiceSeeds"))
+                continue;
             if (!crop.Seasons.Contains(season)
                 || ItemRegistry.Create(crop.HarvestItemId, allowNull: true) is not Object item
                 || (!Allowed(item) && !(CommerceBoard.GardenUnlocked() && GardenProcessing.Flowers.Contains(item.QualifiedItemId)))
@@ -253,6 +257,14 @@ internal sealed class ContractGoods
             int readyDay = Math.Max(seasonStart, today) + growth;
             int stored = stock.GetValueOrDefault(item.QualifiedItemId);
             int obtainableSeeds = seeds.Contains(qualifiedSeed) ? BatchLimit : ownedSeeds;
+            // Shop availability for these starts can change in the middle of a season.
+            if (waterCrop && ownedSeeds == 0)
+            {
+                while (readyDay <= due && !Jiangnan.SeedAvailable(seedId[Jiangnan.Prefix.Length..], season,
+                    readyDay - growth - seasonStart + 1))
+                    readyDay++;
+                obtainableSeeds = readyDay <= due ? BatchLimit : 0;
+            }
             if (GatheredSeeds.Contains(seedId))
                 obtainableSeeds = Math.Max(obtainableSeeds, 2);
             if (growth <= 0 || readyDay > due)
@@ -393,6 +405,9 @@ internal sealed class ContractGoods
     {
         if (IsCornucopia(item.ItemId) || (item.GetPreservedItemId() is string flavor && IsCornucopia(flavor)))
             return includeCornucopia;
+        if (item.ItemId.StartsWith(Jiangnan.Prefix, StringComparison.Ordinal))
+            return CommerceBoard.JiangnanUnlocked() && item.ItemId[Jiangnan.Prefix.Length..] is
+                "WaterChestnut" or "Watershield" or "GorgonNut" or "Arrowhead" or "WaterCelery";
         return VanillaItems.Value.Contains(item.ItemId);
     }
 

@@ -1,6 +1,7 @@
 {
   "Format": "2.9.0",
   "Changes": [
+    { "Action": "Include", "FromFile": "assets/Jiangnan.json" },
     {
       "Action": "Load",
       "Target": "Mods/tsxwslk.CommerceMod/TexasPortrait",

@@ -11,6 +11,7 @@ internal sealed class MapControlsConfig
     public KeybindList ZoomIn { get; set; } = new(SButton.OemPeriod);
     public KeybindList ZoomOut { get; set; } = new(SButton.OemComma);
     public KeybindList CommerceServices { get; set; } = new(SButton.H);
+    public bool EnableCompactMillStarch { get; set; }
     public bool IncludeCornucopiaInContracts { get; set; }
 
     internal void RegisterMenu(IModHelper helper, IManifest manifest)
@@ -25,7 +26,11 @@ internal sealed class MapControlsConfig
             {
                 CommerceServices = new KeybindList(SButton.H);
                 IncludeCornucopiaInContracts = false;
+                EnableCompactMillStarch = false;
             }, () => helper.WriteConfig(this));
+            if (helper.ModRegistry.IsLoaded("Cornucopia.ArtisanMachines"))
+                api.AddBoolOption(manifest, () => EnableCompactMillStarch, value => EnableCompactMillStarch = value,
+                    () => helper.Translation.Get("jiangnan.mill"), () => helper.Translation.Get("jiangnan.mill-hint"), nameof(EnableCompactMillStarch));
             api.AddKeybindList(manifest, () => CommerceServices, value => CommerceServices = value,
                 () => helper.Translation.Get("services.market-retail"), null, nameof(CommerceServices));
             api.AddBoolOption(manifest, () => IncludeCornucopiaInContracts, value => IncludeCornucopiaInContracts = value,

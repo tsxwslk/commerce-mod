@@ -110,6 +110,15 @@ internal sealed partial class CommerceBoard
         () => ItemRegistry.GetData("(O)" + SeafoodRecipe) is not null && CraftingRecipe.cookingRecipes.ContainsKey(SeafoodRecipe),
         () => Game1.player.cookingRecipes.TryAdd(SeafoodRecipe, 0), RecipeId: SeafoodRecipe);
 
+    private static readonly Commission JiangnanTasting = new("jiangnan", "tsxwslk.CommerceMod/JiangnanTasting",
+        "tsxwslk.CommerceMod_JiangnanTasting", new Material[]
+        {
+            new("(O)423", 8),
+            new("(O)176", 4, new[] { "(O)180", "(O)174", "(O)182" }, "gus-order.chicken-eggs"),
+            new("(O)247", 1)
+        }, Jiangnan.RewardsAvailable, Jiangnan.GrantRewards,
+        Prerequisite: _ => GusOrder.GetStarterOrder() is { Delivered: true });
+
     private static readonly Commission MeatTasting = new("meat-tasting", "tsxwslk.CommerceMod/MeatTasting",
         "tsxwslk.CommerceMod_MeatTasting", new Material[] { new(MeatTastingPlatterId, 1) },
         () => ItemRegistry.GetData("(O)" + MeatTastingRecipe) is not null && CraftingRecipe.cookingRecipes.ContainsKey(MeatTastingRecipe),
@@ -135,7 +144,7 @@ internal sealed partial class CommerceBoard
             GoldReward: 650, PortraitAsset: "Mods/tsxwslk.CommerceMod/ExusiaiPortrait", Weekly: true)
     };
     private static readonly Commission[] Commissions = new[] { Bouquet, Garden, Pierre, Marnie }.Concat(SeasonalTastings)
-        .Append(SeafoodTasting).Append(MeatTasting).Concat(ArknightsCommissions).ToArray();
+        .Append(SeafoodTasting).Append(JiangnanTasting).Append(MeatTasting).Concat(ArknightsCommissions).ToArray();
 
     private const string MeatSupplyKey = "tsxwslk.CommerceMod/MeatSupplyUnlocked";
 
@@ -175,6 +184,8 @@ internal sealed partial class CommerceBoard
     }
 
     internal static bool HasCompleted(Farm farm) => GetState(farm, Bouquet) == Completed;
+    internal static bool JiangnanUnlocked() => Context.IsWorldReady && Game1.GetFarmTypeID() == ModEntry.CommerceFarmId
+        && GetState(Game1.getFarm(), JiangnanTasting) == Completed;
     internal static bool GardenUnlocked() => Context.IsWorldReady && Game1.GetFarmTypeID() == ModEntry.CommerceFarmId
         && GetState(Game1.getFarm(), Garden) == Completed;
     internal static bool SpringSeedsUnlocked() => Context.IsWorldReady && Game1.GetFarmTypeID() == ModEntry.CommerceFarmId
@@ -271,8 +282,8 @@ internal sealed partial class CommerceBoard
             || !plan.Take(Goods(commission)))
             return false;
         Farmer player = Game1.player;
-        commission.GrantReward?.Invoke();
         farm.modData[commission.SaveKey] = Completed;
+        commission.GrantReward?.Invoke();
         if (commission.GoldReward > 0)
         {
             player.Money = (int)Math.Min(int.MaxValue, (long)player.Money + commission.GoldReward);

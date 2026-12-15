@@ -1,0 +1,875 @@
+{
+  "Changes": [
+    {
+      "Action": "Load",
+      "Target": "Mods/tsxwslk.CommerceMod/JiangnanItems",
+      "FromFile": "assets/JiangnanItems.png"
+    },
+    {
+      "Action": "Load",
+      "Target": "Mods/tsxwslk.CommerceMod/JiangnanCrops",
+      "FromFile": "assets/JiangnanCrops.png"
+    },
+    {
+      "Action": "Load",
+      "Target": "Mods/tsxwslk.CommerceMod/JiangnanTrees",
+      "FromFile": "assets/JiangnanTrees.png"
+    },
+    {
+      "Action": "EditData",
+      "Target": "Data/Objects",
+      "Entries": {
+        "tsxwslk.CommerceMod_JNWaterChestnut": {
+          "Name": "Jiangnan Water Chestnut",
+          "DisplayName": "{{i18n:jiangnan.WaterChestnut}}",
+          "Description": "{{i18n:jiangnan.WaterChestnut.description}}",
+          "Type": "Basic",
+          "Category": -75,
+          "Price": 55,
+          "Edibility": 8,
+          "Texture": "Mods/tsxwslk.CommerceMod/JiangnanItems",
+          "SpriteIndex": 0,
+          "ContextTags": [
+            "jn_water_chestnut"
+          ]
+        },
+        "tsxwslk.CommerceMod_JNWatershield": {
+          "Name": "Jiangnan Watershield",
+          "DisplayName": "{{i18n:jiangnan.Watershield}}",
+          "Description": "{{i18n:jiangnan.Watershield.description}}",
+          "Type": "Basic",
+          "Category": -75,
+          "Price": 60,
+          "Edibility": 9,
+          "Texture": "Mods/tsxwslk.CommerceMod/JiangnanItems",
+          "SpriteIndex": 1
+        },
+        "tsxwslk.CommerceMod_JNWildRice": {
+          "Name": "Jiangnan Wild Rice",
+          "DisplayName": "{{i18n:jiangnan.WildRice}}",
+          "Description": "{{i18n:jiangnan.WildRice.description}}",
+          "Type": "Basic",
+          "Category": -75,
+          "Price": 140,
+          "Edibility": 10,
+          "Texture": "Mods/tsxwslk.CommerceMod/JiangnanItems",
+          "SpriteIndex": 2,
+          "ContextTags": [
+            "jn_wild_rice"
+          ]
+        },
+        "tsxwslk.CommerceMod_JNGorgonNut": {
+          "Name": "Jiangnan Gorgon Seed",
+          "DisplayName": "{{i18n:jiangnan.GorgonNut}}",
+          "Description": "{{i18n:jiangnan.GorgonNut.description}}",
+          "Type": "Basic",
+          "Category": -75,
+          "Price": 260,
+          "Edibility": 11,
+          "Texture": "Mods/tsxwslk.CommerceMod/JiangnanItems",
+          "SpriteIndex": 3
+        },
+        "tsxwslk.CommerceMod_JNArrowhead": {
+          "Name": "Jiangnan Arrowhead Corm",
+          "DisplayName": "{{i18n:jiangnan.Arrowhead}}",
+          "Description": "{{i18n:jiangnan.Arrowhead.description}}",
+          "Type": "Basic",
+          "Category": -75,
+          "Price": 130,
+          "Edibility": 12,
+          "Texture": "Mods/tsxwslk.CommerceMod/JiangnanItems",
+          "SpriteIndex": 4
+        },
+        "tsxwslk.CommerceMod_JNWaterCelery": {
+          "Name": "Jiangnan Water Celery",
+          "DisplayName": "{{i18n:jiangnan.WaterCelery}}",
+          "Description": "{{i18n:jiangnan.WaterCelery.description}}",
+          "Type": "Basic",
+          "Category": -75,
+          "Price": 48,
+          "Edibility": 8,
+          "Texture": "Mods/tsxwslk.CommerceMod/JiangnanItems",
+          "SpriteIndex": 5
+        },
+        "tsxwslk.CommerceMod_JNRiceStem": {
+          "Name": "Jiangnan Water Bamboo",
+          "DisplayName": "{{i18n:jiangnan.RiceStem}}",
+          "Description": "{{i18n:jiangnan.RiceStem.description}}",
+          "Type": "Basic",
+          "Category": -75,
+          "Price": 185,
+          "Edibility": 9,
+          "Texture": "Mods/tsxwslk.CommerceMod/JiangnanItems",
+          "SpriteIndex": 6
+        },
+        "tsxwslk.CommerceMod_JNMalan": {
+          "Name": "Jiangnan Indian Aster Greens",
+          "DisplayName": "{{i18n:jiangnan.Malan}}",
+          "Description": "{{i18n:jiangnan.Malan.description}}",
+          "Type": "Basic",
+          "Category": -81,
+          "Price": 45,
+          "Edibility": 10,
+          "Texture": "Mods/tsxwslk.CommerceMod/JiangnanItems",
+          "SpriteIndex": 7
+        },
+        "tsxwslk.CommerceMod_JNMugwort": {
+          "Name": "Jiangnan Mugwort",
+          "DisplayName": "{{i18n:jiangnan.Mugwort}}",
+          "Description": "{{i18n:jiangnan.Mugwort.description}}",
+          "Type": "Basic",
+          "Category": -81,
+          "Price": 40,
+          "Edibility": 11,
+          "Texture": "Mods/tsxwslk.CommerceMod/JiangnanItems",
+          "SpriteIndex": 8
+        },
+        "tsxwslk.CommerceMod_JNCaltrop": {
+          "Name": "Jiangnan Water Caltrop",
+          "DisplayName": "{{i18n:jiangnan.Caltrop}}",
+          "Description": "{{i18n:jiangnan.Caltrop.description}}",
+          "Type": "Basic",
+          "Category": -81,
+          "Price": 85,
+          "Edibility": 12,
+          "Texture": "Mods/tsxwslk.CommerceMod/JiangnanItems",
+          "SpriteIndex": 9
+        },
+        "tsxwslk.CommerceMod_JNToon": {
+          "Name": "Jiangnan Chinese Toon Shoots",
+          "DisplayName": "{{i18n:jiangnan.Toon}}",
+          "Description": "{{i18n:jiangnan.Toon.description}}",
+          "Type": "Basic",
+          "Category": -75,
+          "Price": 95,
+          "Edibility": 8,
+          "Texture": "Mods/tsxwslk.CommerceMod/JiangnanItems",
+          "SpriteIndex": 10
+        },
+        "tsxwslk.CommerceMod_JNLoquat": {
+          "Name": "Jiangnan Loquat",
+          "DisplayName": "{{i18n:jiangnan.Loquat}}",
+          "Description": "{{i18n:jiangnan.Loquat.description}}",
+          "Type": "Basic",
+          "Category": -79,
+          "Price": 125,
+          "Edibility": 9,
+          "Texture": "Mods/tsxwslk.CommerceMod/JiangnanItems",
+          "SpriteIndex": 11
+        },
+        "tsxwslk.CommerceMod_JNBayberry": {
+          "Name": "Jiangnan Chinese Bayberry",
+          "DisplayName": "{{i18n:jiangnan.Bayberry}}",
+          "Description": "{{i18n:jiangnan.Bayberry.description}}",
+          "Type": "Basic",
+          "Category": -79,
+          "Price": 145,
+          "Edibility": 10,
+          "Texture": "Mods/tsxwslk.CommerceMod/JiangnanItems",
+          "SpriteIndex": 12
+        },
+        "tsxwslk.CommerceMod_JNOsmanthus": {
+          "Name": "Jiangnan Sweet Osmanthus",
+          "DisplayName": "{{i18n:jiangnan.Osmanthus}}",
+          "Description": "{{i18n:jiangnan.Osmanthus.description}}",
+          "Type": "Basic",
+          "Category": -80,
+          "Price": 95,
+          "Edibility": 11,
+          "Texture": "Mods/tsxwslk.CommerceMod/JiangnanItems",
+          "SpriteIndex": 13,
+          "ContextTags": [
+            "flower_item",
+            "color_yellow",
+            "season_fall"
+          ]
+        },
+        "tsxwslk.CommerceMod_JNWaterChestnutSeeds": {
+          "Name": "Jiangnan Water Chestnut Corms",
+          "DisplayName": "{{i18n:jiangnan.WaterChestnutSeeds}}",
+          "Description": "{{i18n:jiangnan.WaterChestnutSeeds.description}}",
+          "Type": "Seeds",
+          "Category": -74,
+          "Price": 27,
+          "Edibility": -300,
+          "Texture": "Mods/tsxwslk.CommerceMod/JiangnanItems",
+          "SpriteIndex": 14
+        },
+        "tsxwslk.CommerceMod_JNWatershieldSeeds": {
+          "Name": "Jiangnan Watershield Starts",
+          "DisplayName": "{{i18n:jiangnan.WatershieldSeeds}}",
+          "Description": "{{i18n:jiangnan.WatershieldSeeds.description}}",
+          "Type": "Seeds",
+          "Category": -74,
+          "Price": 47,
+          "Edibility": -300,
+          "Texture": "Mods/tsxwslk.CommerceMod/JiangnanItems",
+          "SpriteIndex": 15
+        },
+        "tsxwslk.CommerceMod_JNWildRiceSeeds": {
+          "Name": "Jiangnan Wild Rice Seeds",
+          "DisplayName": "{{i18n:jiangnan.WildRiceSeeds}}",
+          "Description": "{{i18n:jiangnan.WildRiceSeeds.description}}",
+          "Type": "Seeds",
+          "Category": -74,
+          "Price": 37,
+          "Edibility": -300,
+          "Texture": "Mods/tsxwslk.CommerceMod/JiangnanItems",
+          "SpriteIndex": 16
+        },
+        "tsxwslk.CommerceMod_JNGorgonNutSeeds": {
+          "Name": "Jiangnan Gorgon Seeds",
+          "DisplayName": "{{i18n:jiangnan.GorgonNutSeeds}}",
+          "Description": "{{i18n:jiangnan.GorgonNutSeeds.description}}",
+          "Type": "Seeds",
+          "Category": -74,
+          "Price": 65,
+          "Edibility": -300,
+          "Texture": "Mods/tsxwslk.CommerceMod/JiangnanItems",
+          "SpriteIndex": 17
+        },
+        "tsxwslk.CommerceMod_JNArrowheadSeeds": {
+          "Name": "Jiangnan Arrowhead Corms",
+          "DisplayName": "{{i18n:jiangnan.ArrowheadSeeds}}",
+          "Description": "{{i18n:jiangnan.ArrowheadSeeds.description}}",
+          "Type": "Seeds",
+          "Category": -74,
+          "Price": 30,
+          "Edibility": -300,
+          "Texture": "Mods/tsxwslk.CommerceMod/JiangnanItems",
+          "SpriteIndex": 18
+        },
+        "tsxwslk.CommerceMod_JNWaterCelerySeeds": {
+          "Name": "Jiangnan Water Celery Starts",
+          "DisplayName": "{{i18n:jiangnan.WaterCelerySeeds}}",
+          "Description": "{{i18n:jiangnan.WaterCelerySeeds.description}}",
+          "Type": "Seeds",
+          "Category": -74,
+          "Price": 40,
+          "Edibility": -300,
+          "Texture": "Mods/tsxwslk.CommerceMod/JiangnanItems",
+          "SpriteIndex": 19
+        },
+        "tsxwslk.CommerceMod_JNToonSapling": {
+          "Name": "Jiangnan Chinese Toon Sapling",
+          "DisplayName": "{{i18n:jiangnan.ToonSapling}}",
+          "Description": "{{i18n:jiangnan.ToonSapling.description}}",
+          "Type": "Seeds",
+          "Category": -74,
+          "Price": 1400,
+          "Edibility": -300,
+          "Texture": "Mods/tsxwslk.CommerceMod/JiangnanItems",
+          "SpriteIndex": 20
+        },
+        "tsxwslk.CommerceMod_JNLoquatSapling": {
+          "Name": "Jiangnan Loquat Sapling",
+          "DisplayName": "{{i18n:jiangnan.LoquatSapling}}",
+          "Description": "{{i18n:jiangnan.LoquatSapling.description}}",
+          "Type": "Seeds",
+          "Category": -74,
+          "Price": 1700,
+          "Edibility": -300,
+          "Texture": "Mods/tsxwslk.CommerceMod/JiangnanItems",
+          "SpriteIndex": 21
+        },
+        "tsxwslk.CommerceMod_JNBayberrySapling": {
+          "Name": "Jiangnan Chinese Bayberry Sapling",
+          "DisplayName": "{{i18n:jiangnan.BayberrySapling}}",
+          "Description": "{{i18n:jiangnan.BayberrySapling.description}}",
+          "Type": "Seeds",
+          "Category": -74,
+          "Price": 1900,
+          "Edibility": -300,
+          "Texture": "Mods/tsxwslk.CommerceMod/JiangnanItems",
+          "SpriteIndex": 22
+        },
+        "tsxwslk.CommerceMod_JNOsmanthusSapling": {
+          "Name": "Jiangnan Sweet Osmanthus Sapling",
+          "DisplayName": "{{i18n:jiangnan.OsmanthusSapling}}",
+          "Description": "{{i18n:jiangnan.OsmanthusSapling.description}}",
+          "Type": "Seeds",
+          "Category": -74,
+          "Price": 2000,
+          "Edibility": -300,
+          "Texture": "Mods/tsxwslk.CommerceMod/JiangnanItems",
+          "SpriteIndex": 23
+        },
+        "tsxwslk.CommerceMod_JNCulture": {
+          "Name": "Jiangnan Wild Rice Culture",
+          "DisplayName": "{{i18n:jiangnan.Culture}}",
+          "Description": "{{i18n:jiangnan.Culture.description}}",
+          "Type": "Fertilizer",
+          "Category": -19,
+          "Price": 20,
+          "Edibility": -300,
+          "Texture": "Mods/tsxwslk.CommerceMod/JiangnanItems",
+          "SpriteIndex": 24
+        },
+        "tsxwslk.CommerceMod_JNTofu": {
+          "Name": "Jiangnan Pressed Tofu",
+          "DisplayName": "{{i18n:jiangnan.Tofu}}",
+          "Description": "{{i18n:jiangnan.Tofu.description}}",
+          "Type": "Basic",
+          "Category": 0,
+          "Price": 45,
+          "Edibility": 8,
+          "Texture": "Mods/tsxwslk.CommerceMod/JiangnanItems",
+          "SpriteIndex": 25
+        },
+        "tsxwslk.CommerceMod_JNStarch": {
+          "Name": "Jiangnan Water Chestnut Starch",
+          "DisplayName": "{{i18n:jiangnan.Starch}}",
+          "Description": "{{i18n:jiangnan.Starch.description}}",
+          "Type": "Basic",
+          "Category": 0,
+          "Price": 85,
+          "Edibility": -300,
+          "Texture": "Mods/tsxwslk.CommerceMod/JiangnanItems",
+          "SpriteIndex": 26
+        },
+        "tsxwslk.CommerceMod_JNFlour": {
+          "Name": "Jiangnan Wild Rice Flour",
+          "DisplayName": "{{i18n:jiangnan.Flour}}",
+          "Description": "{{i18n:jiangnan.Flour.description}}",
+          "Type": "Basic",
+          "Category": 0,
+          "Price": 210,
+          "Edibility": -300,
+          "Texture": "Mods/tsxwslk.CommerceMod/JiangnanItems",
+          "SpriteIndex": 27
+        },
+        "tsxwslk.CommerceMod_JNDriedOsmanthus": {
+          "Name": "Jiangnan Dried Osmanthus",
+          "DisplayName": "{{i18n:jiangnan.DriedOsmanthus}}",
+          "Description": "{{i18n:jiangnan.DriedOsmanthus.description}}",
+          "Type": "Basic",
+          "Category": -26,
+          "Price": 1000,
+          "Edibility": 25,
+          "Texture": "Mods/tsxwslk.CommerceMod/JiangnanItems",
+          "SpriteIndex": 28
+        },
+        "tsxwslk.CommerceMod_JNChestnutCake": {
+          "Name": "Jiangnan Water Chestnut Cake",
+          "DisplayName": "{{i18n:jiangnan.ChestnutCake}}",
+          "Description": "{{i18n:jiangnan.ChestnutCake.description}}",
+          "Type": "Cooking",
+          "Category": -7,
+          "Price": 235,
+          "Edibility": 23,
+          "Texture": "Mods/tsxwslk.CommerceMod/JiangnanItems",
+          "SpriteIndex": 29
+        },
+        "tsxwslk.CommerceMod_JNWatershieldSoup": {
+          "Name": "Jiangnan Watershield Soup",
+          "DisplayName": "{{i18n:jiangnan.WatershieldSoup}}",
+          "Description": "{{i18n:jiangnan.WatershieldSoup.description}}",
+          "Type": "Cooking",
+          "Category": -7,
+          "Price": 440,
+          "Edibility": 44,
+          "Texture": "Mods/tsxwslk.CommerceMod/JiangnanItems",
+          "SpriteIndex": 30
+        },
+        "tsxwslk.CommerceMod_JNWildRiceBowl": {
+          "Name": "Jiangnan Steamed Wild Rice",
+          "DisplayName": "{{i18n:jiangnan.WildRiceBowl}}",
+          "Description": "{{i18n:jiangnan.WildRiceBowl.description}}",
+          "Type": "Cooking",
+          "Category": -7,
+          "Price": 430,
+          "Edibility": 43,
+          "Texture": "Mods/tsxwslk.CommerceMod/JiangnanItems",
+          "SpriteIndex": 31
+        },
+        "tsxwslk.CommerceMod_JNBraisedRiceStem": {
+          "Name": "Jiangnan Braised Water Bamboo",
+          "DisplayName": "{{i18n:jiangnan.BraisedRiceStem}}",
+          "Description": "{{i18n:jiangnan.BraisedRiceStem.description}}",
+          "Type": "Cooking",
+          "Category": -7,
+          "Price": 580,
+          "Edibility": 58,
+          "Texture": "Mods/tsxwslk.CommerceMod/JiangnanItems",
+          "SpriteIndex": 32
+        },
+        "tsxwslk.CommerceMod_JNGorgonEgg": {
+          "Name": "Jiangnan Steamed Egg with Gorgon Seeds",
+          "DisplayName": "{{i18n:jiangnan.GorgonEgg}}",
+          "Description": "{{i18n:jiangnan.GorgonEgg.description}}",
+          "Type": "Cooking",
+          "Category": -7,
+          "Price": 475,
+          "Edibility": 47,
+          "Texture": "Mods/tsxwslk.CommerceMod/JiangnanItems",
+          "SpriteIndex": 33
+        },
+        "tsxwslk.CommerceMod_JNCrispArrowhead": {
+          "Name": "Jiangnan Crispy Arrowhead",
+          "DisplayName": "{{i18n:jiangnan.CrispArrowhead}}",
+          "Description": "{{i18n:jiangnan.CrispArrowhead.description}}",
+          "Type": "Cooking",
+          "Category": -7,
+          "Price": 445,
+          "Edibility": 44,
+          "Texture": "Mods/tsxwslk.CommerceMod/JiangnanItems",
+          "SpriteIndex": 34
+        },
+        "tsxwslk.CommerceMod_JNArrowheadPork": {
+          "Name": "Jiangnan Braised Pork with Arrowhead",
+          "DisplayName": "{{i18n:jiangnan.ArrowheadPork}}",
+          "Description": "{{i18n:jiangnan.ArrowheadPork.description}}",
+          "Type": "Cooking",
+          "Category": -7,
+          "Price": 580,
+          "Edibility": 58,
+          "Texture": "Mods/tsxwslk.CommerceMod/JiangnanItems",
+          "SpriteIndex": 35
+        },
+        "tsxwslk.CommerceMod_JNCeleryEgg": {
+          "Name": "Jiangnan Water Celery Scramble",
+          "DisplayName": "{{i18n:jiangnan.CeleryEgg}}",
+          "Description": "{{i18n:jiangnan.CeleryEgg.description}}",
+          "Type": "Cooking",
+          "Category": -7,
+          "Price": 430,
+          "Edibility": 43,
+          "Texture": "Mods/tsxwslk.CommerceMod/JiangnanItems",
+          "SpriteIndex": 36
+        },
+        "tsxwslk.CommerceMod_JNCaltropFry": {
+          "Name": "Jiangnan Stir-Fried Water Caltrops",
+          "DisplayName": "{{i18n:jiangnan.CaltropFry}}",
+          "Description": "{{i18n:jiangnan.CaltropFry.description}}",
+          "Type": "Cooking",
+          "Category": -7,
+          "Price": 380,
+          "Edibility": 38,
+          "Texture": "Mods/tsxwslk.CommerceMod/JiangnanItems",
+          "SpriteIndex": 37
+        },
+        "tsxwslk.CommerceMod_JNOsmanthusTaro": {
+          "Name": "Jiangnan Sweet Osmanthus Taro",
+          "DisplayName": "{{i18n:jiangnan.OsmanthusTaro}}",
+          "Description": "{{i18n:jiangnan.OsmanthusTaro.description}}",
+          "Type": "Cooking",
+          "Category": -7,
+          "Price": 395,
+          "Edibility": 39,
+          "Texture": "Mods/tsxwslk.CommerceMod/JiangnanItems",
+          "SpriteIndex": 38
+        },
+        "tsxwslk.CommerceMod_JNMalanTofu": {
+          "Name": "Jiangnan Indian Aster with Pressed Tofu",
+          "DisplayName": "{{i18n:jiangnan.MalanTofu}}",
+          "Description": "{{i18n:jiangnan.MalanTofu.description}}",
+          "Type": "Cooking",
+          "Category": -7,
+          "Price": 465,
+          "Edibility": 46,
+          "Texture": "Mods/tsxwslk.CommerceMod/JiangnanItems",
+          "SpriteIndex": 39
+        },
+        "tsxwslk.CommerceMod_JNQingtuan": {
+          "Name": "Jiangnan Mugwort Rice Dumplings",
+          "DisplayName": "{{i18n:jiangnan.Qingtuan}}",
+          "Description": "{{i18n:jiangnan.Qingtuan.description}}",
+          "Type": "Cooking",
+          "Category": -7,
+          "Price": 335,
+          "Edibility": 33,
+          "Texture": "Mods/tsxwslk.CommerceMod/JiangnanItems",
+          "SpriteIndex": 40
+        },
+        "tsxwslk.CommerceMod_JNToonEgg": {
+          "Name": "Jiangnan Chinese Toon Scramble",
+          "DisplayName": "{{i18n:jiangnan.ToonEgg}}",
+          "Description": "{{i18n:jiangnan.ToonEgg.description}}",
+          "Type": "Cooking",
+          "Category": -7,
+          "Price": 465,
+          "Edibility": 46,
+          "Texture": "Mods/tsxwslk.CommerceMod/JiangnanItems",
+          "SpriteIndex": 41
+        },
+        "tsxwslk.CommerceMod_JNBayberryJuice": {
+          "Name": "Jiangnan Bayberry Juice",
+          "DisplayName": "{{i18n:jiangnan.BayberryJuice}}",
+          "Description": "{{i18n:jiangnan.BayberryJuice.description}}",
+          "Type": "Cooking",
+          "Category": -7,
+          "Price": 310,
+          "Edibility": 31,
+          "Texture": "Mods/tsxwslk.CommerceMod/JiangnanItems",
+          "SpriteIndex": 42,
+          "IsDrink": true
+        },
+        "tsxwslk.CommerceMod_JNLoquatSyrup": {
+          "Name": "Jiangnan Loquat Syrup",
+          "DisplayName": "{{i18n:jiangnan.LoquatSyrup}}",
+          "Description": "{{i18n:jiangnan.LoquatSyrup.description}}",
+          "Type": "Cooking",
+          "Category": -7,
+          "Price": 285,
+          "Edibility": 28,
+          "Texture": "Mods/tsxwslk.CommerceMod/JiangnanItems",
+          "SpriteIndex": 43
+        }
+      }
+    },
+    {
+      "Action": "EditData",
+      "Target": "Data/Crops",
+      "Entries": {
+        "tsxwslk.CommerceMod_JNWaterChestnutSeeds": {
+          "Seasons": [
+            "Spring"
+          ],
+          "DaysInPhase": [
+            1,
+            1,
+            2,
+            2
+          ],
+          "RegrowDays": -1,
+          "IsPaddyCrop": true,
+          "HarvestItemId": "tsxwslk.CommerceMod_JNWaterChestnut",
+          "Texture": "Mods/tsxwslk.CommerceMod/JiangnanCrops",
+          "SpriteIndex": 0,
+          "HarvestMinStack": 2,
+          "HarvestMaxStack": 3
+        },
+        "tsxwslk.CommerceMod_JNWatershieldSeeds": {
+          "Seasons": [
+            "Spring",
+            "Summer"
+          ],
+          "DaysInPhase": [
+            1,
+            2,
+            2,
+            2
+          ],
+          "RegrowDays": 3,
+          "IsPaddyCrop": true,
+          "HarvestItemId": "tsxwslk.CommerceMod_JNWatershield",
+          "Texture": "Mods/tsxwslk.CommerceMod/JiangnanCrops",
+          "SpriteIndex": 1
+        },
+        "tsxwslk.CommerceMod_JNWildRiceSeeds": {
+          "Seasons": [
+            "Summer",
+            "Fall"
+          ],
+          "DaysInPhase": [
+            1,
+            2,
+            3,
+            3
+          ],
+          "RegrowDays": -1,
+          "IsPaddyCrop": true,
+          "HarvestItemId": "tsxwslk.CommerceMod_JNWildRice",
+          "Texture": "Mods/tsxwslk.CommerceMod/JiangnanCrops",
+          "SpriteIndex": 2
+        },
+        "tsxwslk.CommerceMod_JNGorgonNutSeeds": {
+          "Seasons": [
+            "Summer",
+            "Fall"
+          ],
+          "DaysInPhase": [
+            2,
+            3,
+            4,
+            3
+          ],
+          "RegrowDays": -1,
+          "IsPaddyCrop": true,
+          "HarvestItemId": "tsxwslk.CommerceMod_JNGorgonNut",
+          "Texture": "Mods/tsxwslk.CommerceMod/JiangnanCrops",
+          "SpriteIndex": 3
+        },
+        "tsxwslk.CommerceMod_JNArrowheadSeeds": {
+          "Seasons": [
+            "Fall",
+            "Winter"
+          ],
+          "DaysInPhase": [
+            1,
+            2,
+            2,
+            3
+          ],
+          "RegrowDays": -1,
+          "IsPaddyCrop": true,
+          "HarvestItemId": "tsxwslk.CommerceMod_JNArrowhead",
+          "Texture": "Mods/tsxwslk.CommerceMod/JiangnanCrops",
+          "SpriteIndex": 4
+        },
+        "tsxwslk.CommerceMod_JNWaterCelerySeeds": {
+          "Seasons": [
+            "Fall",
+            "Winter",
+            "Spring"
+          ],
+          "DaysInPhase": [
+            1,
+            1,
+            1,
+            2
+          ],
+          "RegrowDays": 3,
+          "IsPaddyCrop": true,
+          "HarvestItemId": "tsxwslk.CommerceMod_JNWaterCelery",
+          "Texture": "Mods/tsxwslk.CommerceMod/JiangnanCrops",
+          "SpriteIndex": 5
+        }
+      }
+    },
+    {
+      "Action": "EditData",
+      "Target": "Data/FruitTrees",
+      "Entries": {
+        "tsxwslk.CommerceMod_JNToonSapling": {
+          "DisplayName": "{{i18n:jiangnan.ToonSapling.tree}}",
+          "Seasons": [
+            "Spring"
+          ],
+          "Fruit": [
+            {
+              "Id": "tsxwslk.CommerceMod_JNToon",
+              "ItemId": "(O)tsxwslk.CommerceMod_JNToon"
+            }
+          ],
+          "Texture": "Mods/tsxwslk.CommerceMod/JiangnanTrees",
+          "TextureSpriteRow": 0
+        },
+        "tsxwslk.CommerceMod_JNLoquatSapling": {
+          "DisplayName": "{{i18n:jiangnan.LoquatSapling.tree}}",
+          "Seasons": [
+            "Spring",
+            "Summer"
+          ],
+          "Fruit": [
+            {
+              "Id": "tsxwslk.CommerceMod_JNLoquat",
+              "ItemId": "(O)tsxwslk.CommerceMod_JNLoquat",
+              "Condition": "tsxwslk.CommerceMod_JiangnanLoquat"
+            }
+          ],
+          "Texture": "Mods/tsxwslk.CommerceMod/JiangnanTrees",
+          "TextureSpriteRow": 1
+        },
+        "tsxwslk.CommerceMod_JNBayberrySapling": {
+          "DisplayName": "{{i18n:jiangnan.BayberrySapling.tree}}",
+          "Seasons": [
+            "Summer"
+          ],
+          "Fruit": [
+            {
+              "Id": "tsxwslk.CommerceMod_JNBayberry",
+              "ItemId": "(O)tsxwslk.CommerceMod_JNBayberry"
+            }
+          ],
+          "Texture": "Mods/tsxwslk.CommerceMod/JiangnanTrees",
+          "TextureSpriteRow": 2
+        },
+        "tsxwslk.CommerceMod_JNOsmanthusSapling": {
+          "DisplayName": "{{i18n:jiangnan.OsmanthusSapling.tree}}",
+          "Seasons": [
+            "Fall"
+          ],
+          "Fruit": [
+            {
+              "Id": "tsxwslk.CommerceMod_JNOsmanthus",
+              "ItemId": "(O)tsxwslk.CommerceMod_JNOsmanthus"
+            }
+          ],
+          "Texture": "Mods/tsxwslk.CommerceMod/JiangnanTrees",
+          "TextureSpriteRow": 3
+        }
+      }
+    },
+    {
+      "Action": "EditData",
+      "Target": "Data/CookingRecipes",
+      "Entries": {
+        "tsxwslk.CommerceMod_JNChestnutCake": "tsxwslk.CommerceMod_JNStarch 1 245 1/1 10/tsxwslk.CommerceMod_JNChestnutCake/",
+        "tsxwslk.CommerceMod_JNWatershieldSoup": "tsxwslk.CommerceMod_JNWatershield 1 -5 1 247 1/1 10/tsxwslk.CommerceMod_JNWatershieldSoup/",
+        "tsxwslk.CommerceMod_JNWildRiceBowl": "tsxwslk.CommerceMod_JNWildRice 1 423 1/1 10/tsxwslk.CommerceMod_JNWildRiceBowl/",
+        "tsxwslk.CommerceMod_JNBraisedRiceStem": "tsxwslk.CommerceMod_JNRiceStem 1 247 1 245 1/1 10/tsxwslk.CommerceMod_JNBraisedRiceStem/",
+        "tsxwslk.CommerceMod_JNGorgonEgg": "tsxwslk.CommerceMod_JNGorgonNut 1 -5 1/1 10/tsxwslk.CommerceMod_JNGorgonEgg/",
+        "tsxwslk.CommerceMod_JNCrispArrowhead": "tsxwslk.CommerceMod_JNArrowhead 1 247 1/1 10/tsxwslk.CommerceMod_JNCrispArrowhead/",
+        "tsxwslk.CommerceMod_JNArrowheadPork": "tsxwslk.CommerceMod_JNArrowhead 1 tsxwslk.CommerceMod_Pork 1/1 10/tsxwslk.CommerceMod_JNArrowheadPork/",
+        "tsxwslk.CommerceMod_JNCeleryEgg": "tsxwslk.CommerceMod_JNWaterCelery 1 -5 1 247 1/1 10/tsxwslk.CommerceMod_JNCeleryEgg/",
+        "tsxwslk.CommerceMod_JNCaltropFry": "tsxwslk.CommerceMod_JNCaltrop 1 247 1/1 10/tsxwslk.CommerceMod_JNCaltropFry/",
+        "tsxwslk.CommerceMod_JNOsmanthusTaro": "tsxwslk.CommerceMod_JNOsmanthus 1 830 1 245 1/1 10/tsxwslk.CommerceMod_JNOsmanthusTaro/",
+        "tsxwslk.CommerceMod_JNMalanTofu": "tsxwslk.CommerceMod_JNMalan 1 tsxwslk.CommerceMod_JNTofu 1 247 1/1 10/tsxwslk.CommerceMod_JNMalanTofu/",
+        "tsxwslk.CommerceMod_JNQingtuan": "tsxwslk.CommerceMod_JNMugwort 1 423 1 245 1/1 10/tsxwslk.CommerceMod_JNQingtuan/",
+        "tsxwslk.CommerceMod_JNToonEgg": "tsxwslk.CommerceMod_JNToon 1 -5 1 247 1/1 10/tsxwslk.CommerceMod_JNToonEgg/",
+        "tsxwslk.CommerceMod_JNBayberryJuice": "tsxwslk.CommerceMod_JNBayberry 1 245 1/1 10/tsxwslk.CommerceMod_JNBayberryJuice/",
+        "tsxwslk.CommerceMod_JNLoquatSyrup": "tsxwslk.CommerceMod_JNLoquat 1 245 1/1 10/tsxwslk.CommerceMod_JNLoquatSyrup/"
+      }
+    },
+    {
+      "Action": "EditData",
+      "Target": "Data/CraftingRecipes",
+      "Entries": {
+        "tsxwslk.CommerceMod_JNCulture": "771 5 92 2/Home/tsxwslk.CommerceMod_JNCulture/false/null"
+      }
+    },
+    {
+      "Action": "EditData",
+      "Target": "Data/Shops",
+      "TargetField": [
+        "SeedShop",
+        "Items"
+      ],
+      "Entries": {
+        "tsxwslk.CommerceMod_JNWaterChestnutSeeds": {
+          "Id": "tsxwslk.CommerceMod_JNWaterChestnutSeeds",
+          "ItemId": "(O)tsxwslk.CommerceMod_JNWaterChestnutSeeds",
+          "Condition": "tsxwslk.CommerceMod_JiangnanUnlocked, tsxwslk.CommerceMod_JiangnanSeed WaterChestnutSeeds",
+          "Price": 55,
+          "IgnoreShopPriceModifiers": true,
+          "ApplyProfitMargins": true
+        },
+        "tsxwslk.CommerceMod_JNWatershieldSeeds": {
+          "Id": "tsxwslk.CommerceMod_JNWatershieldSeeds",
+          "ItemId": "(O)tsxwslk.CommerceMod_JNWatershieldSeeds",
+          "Condition": "tsxwslk.CommerceMod_JiangnanUnlocked, tsxwslk.CommerceMod_JiangnanSeed WatershieldSeeds",
+          "Price": 95,
+          "IgnoreShopPriceModifiers": true,
+          "ApplyProfitMargins": true
+        },
+        "tsxwslk.CommerceMod_JNWildRiceSeeds": {
+          "Id": "tsxwslk.CommerceMod_JNWildRiceSeeds",
+          "ItemId": "(O)tsxwslk.CommerceMod_JNWildRiceSeeds",
+          "Condition": "tsxwslk.CommerceMod_JiangnanUnlocked, tsxwslk.CommerceMod_JiangnanSeed WildRiceSeeds",
+          "Price": 75,
+          "IgnoreShopPriceModifiers": true,
+          "ApplyProfitMargins": true
+        },
+        "tsxwslk.CommerceMod_JNGorgonNutSeeds": {
+          "Id": "tsxwslk.CommerceMod_JNGorgonNutSeeds",
+          "ItemId": "(O)tsxwslk.CommerceMod_JNGorgonNutSeeds",
+          "Condition": "tsxwslk.CommerceMod_JiangnanUnlocked, tsxwslk.CommerceMod_JiangnanSeed GorgonNutSeeds",
+          "Price": 130,
+          "IgnoreShopPriceModifiers": true,
+          "ApplyProfitMargins": true
+        },
+        "tsxwslk.CommerceMod_JNArrowheadSeeds": {
+          "Id": "tsxwslk.CommerceMod_JNArrowheadSeeds",
+          "ItemId": "(O)tsxwslk.CommerceMod_JNArrowheadSeeds",
+          "Condition": "tsxwslk.CommerceMod_JiangnanUnlocked, tsxwslk.CommerceMod_JiangnanSeed ArrowheadSeeds",
+          "Price": 60,
+          "IgnoreShopPriceModifiers": true,
+          "ApplyProfitMargins": true
+        },
+        "tsxwslk.CommerceMod_JNWaterCelerySeeds": {
+          "Id": "tsxwslk.CommerceMod_JNWaterCelerySeeds",
+          "ItemId": "(O)tsxwslk.CommerceMod_JNWaterCelerySeeds",
+          "Condition": "tsxwslk.CommerceMod_JiangnanUnlocked, tsxwslk.CommerceMod_JiangnanSeed WaterCelerySeeds",
+          "Price": 80,
+          "IgnoreShopPriceModifiers": true,
+          "ApplyProfitMargins": true
+        },
+        "tsxwslk.CommerceMod_JNToonSapling": {
+          "Id": "tsxwslk.CommerceMod_JNToonSapling",
+          "ItemId": "(O)tsxwslk.CommerceMod_JNToonSapling",
+          "Condition": "tsxwslk.CommerceMod_JiangnanUnlocked",
+          "Price": 2800,
+          "IgnoreShopPriceModifiers": true,
+          "ApplyProfitMargins": true
+        },
+        "tsxwslk.CommerceMod_JNLoquatSapling": {
+          "Id": "tsxwslk.CommerceMod_JNLoquatSapling",
+          "ItemId": "(O)tsxwslk.CommerceMod_JNLoquatSapling",
+          "Condition": "tsxwslk.CommerceMod_JiangnanUnlocked",
+          "Price": 3400,
+          "IgnoreShopPriceModifiers": true,
+          "ApplyProfitMargins": true
+        },
+        "tsxwslk.CommerceMod_JNBayberrySapling": {
+          "Id": "tsxwslk.CommerceMod_JNBayberrySapling",
+          "ItemId": "(O)tsxwslk.CommerceMod_JNBayberrySapling",
+          "Condition": "tsxwslk.CommerceMod_JiangnanUnlocked",
+          "Price": 3800,
+          "IgnoreShopPriceModifiers": true,
+          "ApplyProfitMargins": true
+        },
+        "tsxwslk.CommerceMod_JNOsmanthusSapling": {
+          "Id": "tsxwslk.CommerceMod_JNOsmanthusSapling",
+          "ItemId": "(O)tsxwslk.CommerceMod_JNOsmanthusSapling",
+          "Condition": "tsxwslk.CommerceMod_JiangnanUnlocked",
+          "Price": 4000,
+          "IgnoreShopPriceModifiers": true,
+          "ApplyProfitMargins": true
+        },
+        "tsxwslk.CommerceMod_JNCulture": {
+          "Id": "tsxwslk.CommerceMod_JNCulture",
+          "ItemId": "(O)tsxwslk.CommerceMod_JNCulture",
+          "Condition": "tsxwslk.CommerceMod_JiangnanUnlocked",
+          "Price": 40,
+          "IgnoreShopPriceModifiers": true,
+          "ApplyProfitMargins": true
+        },
+        "tsxwslk.CommerceMod_JNTofu": {
+          "Id": "tsxwslk.CommerceMod_JNTofu",
+          "ItemId": "(O)tsxwslk.CommerceMod_JNTofu",
+          "Condition": "tsxwslk.CommerceMod_JiangnanUnlocked",
+          "Price": 90,
+          "IgnoreShopPriceModifiers": true,
+          "ApplyProfitMargins": true
+        }
+      }
+    },
+    {
+      "Action": "EditData",
+      "Target": "Data/Buildings",
+      "TargetField": [
+        "Mill",
+        "ItemConversions"
+      ],
+      "Entries": {
+        "tsxwslk.CommerceMod_JNStarch": {
+          "Id": "tsxwslk.CommerceMod_JNStarch",
+          "RequiredTags": [
+            "jn_water_chestnut"
+          ],
+          "RequiredCount": 1,
+          "MaxDailyConversions": -1,
+          "SourceChest": "Input",
+          "DestinationChest": "Output",
+          "ProducedItems": [
+            {
+              "Id": "tsxwslk.CommerceMod_JNStarch",
+              "ItemId": "(O)tsxwslk.CommerceMod_JNStarch",
+              "MinStack": 1,
+              "MaxStack": 1
+            }
+          ]
+        },
+        "tsxwslk.CommerceMod_JNFlour": {
+          "Id": "tsxwslk.CommerceMod_JNFlour",
+          "RequiredTags": [
+            "jn_wild_rice"
+          ],
+          "RequiredCount": 1,
+          "MaxDailyConversions": -1,
+          "SourceChest": "Input",
+          "DestinationChest": "Output",
+          "ProducedItems": [
+            {
+              "Id": "tsxwslk.CommerceMod_JNFlour",
+              "ItemId": "(O)tsxwslk.CommerceMod_JNFlour",
+              "MinStack": 1,
+              "MaxStack": 1
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

@@ -32,10 +32,13 @@ internal sealed class MarketShopping
 
     private static readonly (int Category, string[] Items)[] ResidentPreferences =
     {
-        (Object.VegetableCategory, new[] { "(O)24", "(O)190", "(O)256", "(O)272", "(O)280" }.Concat(CommerceBoard.SpringProduce).ToArray()),
-        (Object.FruitsCategory, new[] { "(O)254", "(O)258", "(O)282", "(O)613", "(O)634", "(O)636", "(O)637", "(O)638" }),
-        (Object.flowersCategory, new[] { "(O)591", "(O)593", "(O)595", "(O)597" }),
-        (Object.GreensCategory, new[] { "(O)16", "(O)20", "(O)22", "(O)78", "(O)257" }),
+        (Object.VegetableCategory, new[] { "(O)24", "(O)190", "(O)256", "(O)272", "(O)280" }.Concat(CommerceBoard.SpringProduce)
+            .Concat(Jiangnan.Vegetables.Select(id => Jiangnan.ObjectPrefix + id)).ToArray()),
+        (Object.FruitsCategory, new[] { "(O)254", "(O)258", "(O)282", "(O)613", "(O)634", "(O)636", "(O)637", "(O)638" }
+            .Concat(Jiangnan.Fruit.Select(id => Jiangnan.ObjectPrefix + id)).ToArray()),
+        (Object.flowersCategory, new[] { "(O)591", "(O)593", "(O)595", "(O)597", Jiangnan.ObjectPrefix + "Osmanthus" }),
+        (Object.GreensCategory, new[] { "(O)16", "(O)20", "(O)22", "(O)78", "(O)257" }
+            .Concat(Jiangnan.Forage.Select(id => Jiangnan.ObjectPrefix + id)).ToArray()),
         (Object.FishCategory, new[] { "(O)129", "(O)136", "(O)142", "(O)701", "(O)702" }),
         (Object.EggCategory, new[] { "(O)176", "(O)442" }),
         (Object.MilkCategory, new[] { "(O)184", "(O)436" }),
@@ -105,6 +108,7 @@ internal sealed class MarketShopping
     }
 
     private static bool IsAvailable(string id) => ItemRegistry.GetData(id) is not null
+        && Jiangnan.InSeason(id)
         && (!CommerceBoard.SpringProduce.Contains(id) || (Game1.season == Season.Spring && CommerceBoard.SpringSeedsUnlocked()))
         && (!IsMarnieMeat(id) || CommerceBoard.HasMeatSupply(Game1.getFarm()));
 

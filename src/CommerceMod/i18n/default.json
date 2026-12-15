@@ -305,5 +305,15 @@
   "commission.meat-tasting.reward": "Marnie stocks eight cuts of meat. Learn Roast Chicken, Beef Stew and Pork Chop.",
   "commission.pierre.reward": "Spring prices below. Return Pierre's stocklist to buy out of season at a markup.^Fava Bean 35g, 5 days, 2–4 beans per plant.^Shepherd's Purse 20g, 3 days.^Crown Daisy 80g, 7 days, then every 3 days.",
   "commission.seafood-tasting.reward": "Learn Sea Bass and Seaweed Soup. Cook one sea bass with one seaweed.",
-  "commission.seasonal-tasting.reward": "Learn {{dish}} and build restaurants and bars at Robin’s."
+  "commission.seasonal-tasting.reward": "Learn {{dish}} and build restaurants and bars at Robin’s.",
+  "commission.jiangnan.title": "Jiangnan Tasting with Pierre and Gus",
+  "commission.jiangnan.prerequisite": "Complete Gus's first purchase order.",
+  "commission.jiangnan.description": "Pierre has found a seed merchant from the water towns. Gus wants to try some local ingredients first. White or brown chicken eggs of either size count. Bring milled rice.^In spring, look along the forest river for Indian aster and by the paths for mugwort. Find water caltrops by the farm ponds in fall.",
+  "commission.jiangnan.journal": "Deliver {{materials}} at the Commerce Board to unlock Jiangnan produce and recipes.",
+  "commission.jiangnan.reward": "Unlock 14 products, 15 dishes and a wild rice culture recipe. Receive five seasonal starts.^Pierre sells pressed tofu, cultures and four saplings year-round. Seeds: water chestnut in spring, watershield Spring 15 through summer, wild rice in summer and fall, gorgon Summer 15 through fall, arrowhead Fall 15 to Winter 7, water celery fall through spring.^Mill water chestnuts for starch and wild rice for flour.",
+  "commission.jiangnan.completed": "Buy pressed tofu from Pierre and combine with Indian aster and oil.",
+  "jiangnan.full": "Make room in your backpack to receive the trial seeds automatically.",
+  "jiangnan.received": "Received five {{name}}.",
+  "jiangnan.mill": "Mill water chestnuts in the Cornucopia Compact Mill",
+  "jiangnan.mill-hint": "Convert one water chestnut into one portion of starch."
 }

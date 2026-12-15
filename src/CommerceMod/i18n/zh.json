@@ -305,5 +305,15 @@
   "commission.meat-tasting.reward": "玛妮开始出售8 种肉类。学会烤鸡、炖牛肉和香煎猪排。",
   "commission.pierre.reward": "皮埃尔春季供种，交还存货单后可反季加价购买。^蚕豆春价 35 金币，5 天成熟，每株收获 2～4 份。^荠菜春价 20 金币，3 天成熟。^茼蒿春价 80 金币，7 天成熟，之后每 3 天再收。",
   "commission.seafood-tasting.reward": "学会海鲈海藻汤。厨房用海鲈和海藻各一份制作。",
-  "commission.seasonal-tasting.reward": "学会{{dish}}，可找罗宾建造餐厅和酒吧。"
+  "commission.seasonal-tasting.reward": "学会{{dish}}，可找罗宾建造餐厅和酒吧。",
+  "commission.jiangnan.title": "皮埃尔与格斯的江南风味试菜",
+  "commission.jiangnan.prerequisite": "先完成格斯的第一份采购订单。",
+  "commission.jiangnan.description": "皮埃尔找到了一位水乡种子商，格斯想先用镇上的食材试菜。普通鸡蛋和大鸡蛋均可，白壳、棕壳可混交。请带大米，不收未碾米。^春季去林地河岸采马兰头，沿小径找艾草。秋季到农场水塘边采菱角。",
+  "commission.jiangnan.journal": "在商会任务板交齐 {{materials}}，解锁水乡物产与菜谱。",
+  "commission.jiangnan.reward": "永久解锁 14 种物产、15 道菜谱和菰用菌包配方，另赠当季种苗 5 份。^皮埃尔全年供应香干、菌包和四种树苗。荸荠春季，莼菜春 15 日至夏末，菰夏秋，芡实夏 15 日至秋末，慈姑秋 15 日至冬 7 日，水芹秋冬春供应。^磨坊可加工荸荠淀粉和菰米粉。",
+  "commission.jiangnan.completed": "已开放水乡物产。在皮埃尔的商会分类购买香干，配马兰头和油做香干马兰头。",
+  "jiangnan.full": "背包空间不足。腾出空位后自动领取试种包。",
+  "jiangnan.received": "已收到试种包：{{name}} ×5。",
+  "jiangnan.mill": "聚宝盆小型磨粉机加工荸荠",
+  "jiangnan.mill-hint": "允许小型磨粉机把一份荸荠磨成一份荸荠淀粉。"
 }

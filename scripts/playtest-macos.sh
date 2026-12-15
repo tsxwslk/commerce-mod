@@ -30,7 +30,7 @@ ditto "$repo_dir/src/CommerceMod/i18n" "$mods_dir/CommerceMod/i18n"
 
 map_pack="$repo_dir/src/CommerceMod.ContentPack"
 cp "$map_pack/manifest.json" "$map_pack/content.json" "$mods_dir/CommerceModMaps/"
-cp "$map_pack"/assets/*.tmx "$map_pack"/assets/*.png "$mods_dir/CommerceModMaps/assets/"
+cp "$map_pack"/assets/*.json "$map_pack"/assets/*.tmx "$map_pack"/assets/*.png "$mods_dir/CommerceModMaps/assets/"
 ditto "$map_pack/i18n" "$mods_dir/CommerceModMaps/i18n"
 
 printf 'Playtest saves: %s/StardewValley/Saves\n' "$config_dir"
