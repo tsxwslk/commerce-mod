@@ -32,7 +32,10 @@ internal static class Jiangnan
     {
         messages = helper.Translation;
         GameStateQuery.Register(Query + "Unlocked", (_, _) => CommerceBoard.JiangnanUnlocked());
-        GameStateQuery.Register(Query + "Seed", (args, _) => args.Length == 2 && Context.IsWorldReady
+        // Pierre's stocklist skips season queries and applies the vanilla markup. Keep the commission mandatory.
+        const string seedSeason = Query + "Seed";
+        GameStateQuery.SeasonQueryKeys.Add(seedSeason);
+        GameStateQuery.Register(seedSeason, (args, _) => args.Length == 2 && Context.IsWorldReady
             && SeedAvailable(args[1], Game1.season, Game1.dayOfMonth));
         GameStateQuery.Register(Query + "Loquat", (_, context) => context.Location?.SeedsIgnoreSeasonsHere() == true
             || InLoquatSeason(Game1.season, Game1.dayOfMonth));

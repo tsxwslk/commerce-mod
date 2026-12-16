@@ -70,6 +70,7 @@ bash scripts/playtest-macos.sh
 | `debug where Lewis` / `debug where Linus` | 在控制台查看刘易斯或莱纳斯所在的地图和格坐标。 |
 | `commerce_test_sale` | 以农场主人身份站在商会农场室外，面向已摆货的桌子执行。模拟取走一件商品，触发相邻箱子补货，金币余额照旧。也可输入 `commerce_test_sale X Y`，其中 `X`、`Y` 是桌子的整数格坐标。 |
 | `list_items Parsnip` / `help commerce_test_sale` | 用英文名搜索物品 ID，或查看本模组模拟取货命令的参数。 |
+| `debug fruittrees` | 果树成熟 |
 
 测补货时，把 1 个防风草摆上桌，把同类货品放进相邻木箱并关上箱子，然后运行 `commerce_test_sale`。等约一秒，检查桌面补回 1 个、箱内库存少 1 个。
 

@@ -667,6 +667,7 @@ function shield(j) {
     return;
   }
   if (j === 7) {
+    // Picked back to two small pads; keep the new shoot low against the water.
     pad(2, 24);
     pad(9, 22, true, true);
     stamp(8, 24, 'p/mp/p', field);
@@ -684,6 +685,13 @@ function shield(j) {
   }
   stamp(7, 18, '.n/mn/pm/p./p.', field);
   if (j === 5) {
+    // New curled leaves sit above the pads; the flowers have not opened yet.
+    stamp(4, 14, '..m../.mpn./..p..', field);
+    stamp(10, 15, '..m./.pn./.p..', field);
+  }
+  if (j === 6) {
+    pad(0, 22, true);
+    pad(12, 23, true, true);
     stamp(3, 14, '..n../n.m.n/mntnm/.pmp./..p..', field);
     stamp(10, 15, '.n./nmn/pmp/.p./.p.', field);
     pad(8, 25, true, true);
@@ -802,7 +810,7 @@ function celery(j) {
     stamp(3, 21, '...h...../h..3..h.3/3..2..3.2/.3.2.2.2./.h.3232../..2h32.../..1311...', field);
     return;
   }
-  const tips = [
+  const stages = [
     [
       [5, 22],
       [10, 19],
@@ -814,14 +822,22 @@ function celery(j) {
       [10, 22],
     ],
     [
-      [3, 15],
-      [8, 10],
-      [12, 14],
-      [6, 18],
-      [11, 21],
-      [3, 22],
+      [3, 18],
+      [7, 12],
+      [12, 16],
+      [5, 21],
+      [11, 22],
     ],
-  ][j - 3];
+    [
+      [2, 15],
+      [5, 12],
+      [9, 10],
+      [13, 14],
+      [4, 19],
+      [11, 20],
+    ],
+  ];
+  const tips = stages[j - 3];
   for (const [x, y] of tips) {
     const root = 7 + Math.round((x - 7) * 0.5);
     stem(root, 27, x, y + 2);
@@ -855,19 +871,39 @@ function checkGrowth(first, last) {
   };
 }
 const checkPlant = checkGrowth(2, 5);
+const regrowthFrames = new Map();
+function checkRegrowthSprite(species, frame) {
+  if (![1, 5].includes(species) || frame < 3 || frame > 7) return;
+  const sequence = regrowthFrames.get(species) || new Map();
+  const pixels = c.p.map((pixel) => (pixel ? '#' : '.')).join('');
+  if (sequence.has(frame) && sequence.get(frame) !== pixels)
+    throw Error('Unstable regrowth frame: ' + species + '/' + frame);
+  sequence.set(frame, pixels);
+  regrowthFrames.set(species, sequence);
+}
+
 plants.forEach((draw, i) => {
   for (let j = 0; j < 8; j++) {
     start(16, 32);
     if (j < 2) sow(i, j === 1);
     else {
-      // Frames 6 and 7 are harvest-ready regrowth and the cut plant, respectively.
-      draw(j === 6 ? 5 : j === 7 && i !== 1 && i !== 5 ? 3 : j);
+      // Frame 6 is ripe, frame 7 is freshly cut; frames 4–5 must differ across regrowth days.
+      draw(j === 6 && i !== 1 && i !== 5 ? 5 : j === 7 && i !== 1 && i !== 5 ? 3 : j);
       edge('203e34');
+      checkRegrowthSprite(i, j);
     }
     checkPlant(i, j);
     blit(crops, (i % 2) * 128 + j * 16, Math.floor(i / 2) * 32);
   }
 });
+for (const species of [1, 5]) {
+  const sequence = regrowthFrames.get(species);
+  if (![3, 4, 5, 6, 7].every((frame) => sequence?.has(frame)))
+    throw Error('Missing regrowth artwork for species ' + species);
+  if (new Set([...sequence.values()]).size !== 5) {
+    throw Error('Regrowth frames must each have a distinct silhouette for species ' + species);
+  }
+}
 save('Crops', crops);
 const trees = canvas(432, 320),
   bark = pal('462633 703934 9d5a3c c38049 ffb960'),
@@ -1020,12 +1056,18 @@ const crowns = [
       [-11, 36],
       [1, 36],
       [11, 38],
-      [-13, 43],
-      [-4, 45],
-      [8, 46],
-      [13, 46],
-      [-7, 51],
-      [4, 53],
+      [-14, 45],
+      [-5, 44],
+      [5, 47],
+      [14, 46],
+      [-13, 53],
+      [-3, 53],
+      [11, 55],
+      [5, 56],
+      // The upper fruit is centered at x=32, y=8–13 even when the tree is mirrored.
+      [-7, 63],
+      [8, 63],
+      [0, 65],
     ],
   ],
   [
@@ -1235,6 +1277,14 @@ for (let i = 0; i < 4; i++)
   for (let j = 0; j < 9; j++) {
     start(48, 80);
     drawTree(i, j);
+    if (i === 2 && j >= 4 && j <= 7) {
+      // Both orientations need foliage behind the berry at its highest position.
+      for (const x of [15, 32]) {
+        for (let y = 5; y <= 13; y++) {
+          if (!c.p[y * c.w + x]) throw Error(`Exposed bayberry in frame ${j} at ${x},${y}`);
+        }
+      }
+    }
     edge('382835');
     checkTree(i, j);
     blit(trees, 48 * j, 80 * i);

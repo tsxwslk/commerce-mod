@@ -43,13 +43,21 @@ foreach ($key in [regex]::Matches(($data | ConvertTo-Json -Depth 20), '\{\{i18n:
         if (!$language[$key.Groups[1].Value]) { throw "Missing translation $key" }
     }
 }
+$shopPatch = $root.Changes | Where-Object { $_.Target -eq 'Data/Shops' -and $_.TargetField[0] -eq 'SeedShop' } | Select-Object -First 1
+$seasonalCrops = ($root.Changes | Where-Object Target -eq 'Data/Crops').Entries
+if ($shopPatch.Entries.Count -ne 51) { throw 'Expected 48 flower seeds and 3 spring seeds' }
+foreach ($id in $shopPatch.Entries.Keys) {
+    $season = $seasonalCrops[$id].Seasons[0]
+    $gate = if ($id -like 'tsxwslk.CommerceMod_Garden*') { 'GardenUnlocked' } else { 'SpringSeedsUnlocked' }
+    if ($shopPatch.Entries[$id].Condition -ne "SEASON $season, tsxwslk.CommerceMod_$gate") { throw "Check season and commission: $id" }
+}
 foreach ($id in $shops.Keys) {
     $row = $shops[$id]
     if (!$objects[$id] -or $row.ItemId -ne "(O)$id" -or $row.Condition -notmatch 'CommerceMod_JiangnanUnlocked' -or $row.Price -le 0) { throw "Bad shop entry $id" }
 }
 foreach ($id in $crops.Keys) {
     $crop = $crops[$id]
-    if (!$crop.IsPaddyCrop -or !$objects[$crop.HarvestItemId] -or !$shops[$id] -or !$shops[$id].Condition.EndsWith(' '+$id.Substring($prefix.Length))) { throw "Bad paddy $id" }
+    if (!$crop.IsPaddyCrop -or !$objects[$crop.HarvestItemId] -or !$shops[$id] -or $shops[$id].Condition -ne "tsxwslk.CommerceMod_JiangnanUnlocked, tsxwslk.CommerceMod_JiangnanSeed $($id.Substring($prefix.Length))") { throw "Bad paddy $id" }
     Test-JiangnanSprite $crop 256 ((1 + [Math]::Floor($crop.SpriteIndex / 2)) * 32)
 }
 Test-JiangnanSprite $crops["${prefix}WildRiceSeeds"] 128 128 # alternate water bamboo row

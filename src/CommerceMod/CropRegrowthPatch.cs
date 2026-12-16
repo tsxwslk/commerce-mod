@@ -20,20 +20,40 @@ internal static class CropRegrowthPatch
 
         string seed = __instance.netSeedIndex.Value;
         bool garden = seed?.StartsWith("tsxwslk.CommerceMod_Garden", StringComparison.Ordinal) == true;
-        if (!garden && seed != "tsxwslk.CommerceMod_CrownDaisySeeds")
+        bool jiangnan = seed?.StartsWith(Jiangnan.Prefix, StringComparison.Ordinal) == true;
+        bool crownDaisy = seed == "tsxwslk.CommerceMod_CrownDaisySeeds";
+        if (!garden && !jiangnan && !crownDaisy)
             return;
 
-        // The last two frames are the partly open flowers and the freshly cut plant.
+        int regrowDays = __instance.GetData()?.RegrowDays ?? -1;
+        if (!crownDaisy && regrowDays <= 0)
+            return;
+
+        // Crop atlas frame selection depends on the remaining regrowth days.
         int daysLeft = __instance.dayOfCurrentPhase.Value;
-        int frame = daysLeft switch
+        int frame;
+        if (jiangnan)
         {
-            <= 0 => 5,
-            1 when garden => 6,
-            1 => 4,
-            2 when garden && __instance.GetData()?.RegrowDays > 3 => 4,
-            _ when daysLeft >= (__instance.GetData()?.RegrowDays ?? 3) => 7,
-            _ => 3
-        };
+            // Frame 7 is freshly harvested; frames 4–5 show regrowth; frame 6 is ripe.
+            frame = daysLeft switch
+            {
+                <= 0 => 6,
+                _ when daysLeft >= regrowDays => 7,
+                _ => 4 + Math.Min(1, (regrowDays - daysLeft) * 2 / regrowDays)
+            };
+        }
+        else
+        {
+            frame = daysLeft switch
+            {
+                <= 0 => 5,
+                1 when garden => 6,
+                1 => 4,
+                2 when garden && __instance.GetData()?.RegrowDays > 3 => 4,
+                _ when daysLeft >= (__instance.GetData()?.RegrowDays ?? 3) => 7,
+                _ => 3
+            };
+        }
         // Each texture row contains two eight-frame strips.
         int stripWidth = 8 * __result.Width;
         __result.X = __result.X / stripWidth * stripWidth + frame * __result.Width;
