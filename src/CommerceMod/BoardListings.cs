@@ -56,8 +56,7 @@ internal sealed partial class CommerceBoard
         "pierre" => SpringSeeds,
         "marnie" => new[] { QuailEggId },
         "jiangnan" => Jiangnan.RewardIcons,
-        "meat-tasting" => MarnieMeats.Concat(new[] { "(O)tsxwslk.CommerceMod_ChickenRoast",
-            "(O)tsxwslk.CommerceMod_BeefStew", "(O)tsxwslk.CommerceMod_PorkChop" }).ToArray(),
+        "meat-tasting" => MarnieMeats.Concat(MeatRecipes.Select(id => "(O)" + id)).ToArray(),
         _ => c.RecipeId is string recipe ? new[] { "(O)" + recipe } : Array.Empty<string>()
     };
 

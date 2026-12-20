@@ -19,6 +19,7 @@ public sealed class ModEntry : Mod
         config.RegisterMenu(helper, ModManifest);
         FarmShop.Register(helper, ModManifest.UniqueID);
         FarmRestaurant.Register(helper);
+        RestaurantKitchen.Register(ModManifest.UniqueID, helper.Translation);
         CommerceBoard.RegisterQueries();
         Jiangnan.Register(helper, ModManifest.UniqueID, config);
         new ChestBrowser(helper).Register(ModManifest.UniqueID);

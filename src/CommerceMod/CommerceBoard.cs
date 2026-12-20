@@ -41,6 +41,12 @@ internal sealed partial class CommerceBoard
         "(O)tsxwslk.CommerceMod_Beef", "(O)tsxwslk.CommerceMod_Mutton",
         "(O)tsxwslk.CommerceMod_GooseMeat", "(O)tsxwslk.CommerceMod_Venison"
     };
+    private static readonly string[] MeatRecipes =
+    {
+        "tsxwslk.CommerceMod_ChickenRoast", "tsxwslk.CommerceMod_BeefStew", "tsxwslk.CommerceMod_PorkChop",
+        "tsxwslk.CommerceMod_ParsnipDuck", "tsxwslk.CommerceMod_TomatoRabbit", "tsxwslk.CommerceMod_YamMutton",
+        "tsxwslk.CommerceMod_CranberryGoose", "tsxwslk.CommerceMod_WinterRootVenison"
+    };
     private const string Accepted = "accepted";
     private const string Completed = "completed";
     private const string Expired = "expired";
@@ -121,18 +127,24 @@ internal sealed partial class CommerceBoard
 
     private static readonly Commission MeatTasting = new("meat-tasting", "tsxwslk.CommerceMod/MeatTasting",
         "tsxwslk.CommerceMod_MeatTasting", new Material[] { new(MeatTastingPlatterId, 1) },
-        () => ItemRegistry.GetData("(O)" + MeatTastingRecipe) is not null && CraftingRecipe.cookingRecipes.ContainsKey(MeatTastingRecipe),
-        GrantReward: () =>
-        {
-            Game1.getFarm().modData[MeatSupplyKey] = "1";
-            Game1.player.cookingRecipes.Remove(MeatTastingRecipe);
-            Game1.player.cookingRecipes.TryAdd("tsxwslk.CommerceMod_ChickenRoast", 0);
-            Game1.player.cookingRecipes.TryAdd("tsxwslk.CommerceMod_BeefStew", 0);
-            Game1.player.cookingRecipes.TryAdd("tsxwslk.CommerceMod_PorkChop", 0);
-        }, RecipeId: MeatTastingRecipe,
+        () => HasCookingRecipe(MeatTastingRecipe) && MeatRecipes.All(HasCookingRecipe)
+            && MarnieMeats.All(id => ItemRegistry.GetData(id) is not null),
+        GrantReward: () => UnlockMeatMenu(Game1.getFarm()), RecipeId: MeatTastingRecipe,
         OnAccept: () => Game1.player.cookingRecipes.TryAdd(MeatTastingRecipe, 0),
         Prerequisite: farm => FarmRestaurant.GetBuildings(farm).Any(building => !FarmRestaurant.IsBar(building)
             && FarmRestaurant.GetRoom(building) is not null) && MarketLedger.DiningCovers(farm) >= MarketLedger.StableDiningCovers);
+
+    private static bool HasCookingRecipe(string id) => ItemRegistry.GetData("(O)" + id) is not null
+        && CraftingRecipe.cookingRecipes.ContainsKey(id);
+
+    private static void UnlockMeatMenu(Farm farm)
+    {
+        farm.modData[MeatSupplyKey] = "1";
+        Game1.player.cookingRecipes.Remove(MeatTastingRecipe);
+        foreach (string recipe in MeatRecipes)
+            if (HasCookingRecipe(recipe))
+                Game1.player.cookingRecipes.TryAdd(recipe, 0);
+    }
 
     private static readonly Commission[] ArknightsCommissions =
     {
@@ -314,11 +326,17 @@ internal sealed partial class CommerceBoard
         markerTick = 0;
         if (!Game1.player.hasOrWillReceiveMail(Welcome) && DataLoader.Mail(Game1.content).ContainsKey(Welcome))
             Game1.player.mailbox.Add(Welcome);
+
+        // Some older farms recorded the supply unlock but not the tasting itself.
+        if (HasMeatSupply(farm) && !farm.modData.ContainsKey(MeatTasting.SaveKey))
+            farm.modData[MeatTasting.SaveKey] = Completed;
+        if (GetState(farm, MeatTasting) == Completed)
+            UnlockMeatMenu(farm);
+        else if (GetState(farm, MeatTasting) == Accepted && HasCookingRecipe(MeatTastingRecipe))
+            Game1.player.cookingRecipes.TryAdd(MeatTastingRecipe, 0);
+
         foreach (Commission commission in Commissions)
         {
-            // Ensure older saves with an accepted tasting can cook its trial dish after updating.
-            if (ReferenceEquals(commission, MeatTasting) && GetState(farm, commission) == Accepted)
-                Game1.player.cookingRecipes.TryAdd(MeatTastingRecipe, 0);
             // The old one-time orders saved completion without a delivery date.
             if (commission.Weekly && GetState(farm, commission) == Completed && GetLastDelivery(farm, commission) is null
                 && !farm.modData.ContainsKey(commission.SaveKey + "/CycleStart"))

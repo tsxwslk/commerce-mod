@@ -5,6 +5,7 @@ using Microsoft.Xna.Framework;
 using StardewModdingAPI;
 using StardewValley;
 using StardewValley.Buildings;
+using StardewValley.Extensions;
 using StardewValley.GameData.Objects;
 using StardewValley.Objects;
 using Object = StardewValley.Object;
@@ -21,6 +22,9 @@ internal static class FarmRestaurant
     private const string DeluxeBarBuildingId = "tsxwslk.CommerceMod_DeluxeBar";
     private const string OpenKey = "tsxwslk.CommerceMod/RestaurantOpen";
     private const string FurnishedKey = "tsxwslk.CommerceMod/RestaurantFurnished";
+    private const string DiningTableId = "(F)807";
+    internal const string TeaTableId = "(F)1216";
+    private const string OakChairId = "(F)0";
     private const string PrepKey = "tsxwslk.CommerceMod/RestaurantPrep";
     private const string MenuKey = "tsxwslk.CommerceMod/RestaurantMenu/";
     private const string CookingRecipesAsset = "Data/CookingRecipes";
@@ -61,8 +65,21 @@ internal static class FarmRestaurant
     internal static void Prepare(Building building)
     {
         building.updateInteriorWarps();
-        if (building.modData.ContainsKey(FurnishedKey) || building.GetIndoors() is not GameLocation room)
+        if (building.GetIndoors() is not GameLocation room)
             return;
+
+        // Version 2 already used a long table in restaurants, but still a tea table in bars.
+        string layoutVersion = IsBar(building) ? "3" : "2";
+        if (building.modData.TryGetValue(FurnishedKey, out string? version))
+        {
+            if (version == "1" || (version == "2" && IsBar(building)))
+            {
+                UpgradeStarterTable(room);
+                // Only inspect legacy layouts once; later edits belong to the player.
+                building.modData[FurnishedKey] = layoutVersion;
+            }
+            return;
+        }
 
         var tile = new Vector2(10, 4);
         if (room.objects.ContainsKey(tile))
@@ -72,14 +89,59 @@ internal static class FarmRestaurant
         chest.modData[PrepKey] = "1";
         room.objects.Add(tile, chest);
 
-        Furniture table = ItemRegistry.Create<Furniture>("(F)1216").SetPlacement(5, 5);
+        Furniture table = ItemRegistry.Create<Furniture>(DiningTableId).SetPlacement(4, 5);
         room.furniture.Add(table);
-        int bottom = 5 + table.getTilesHigh();
-        room.furniture.Add(ItemRegistry.Create<Furniture>("(F)0").SetPlacement(5, 4));
-        room.furniture.Add(ItemRegistry.Create<Furniture>("(F)0").SetPlacement(6, 4));
-        room.furniture.Add(ItemRegistry.Create<Furniture>("(F)0").SetPlacement(5, bottom, 2));
-        room.furniture.Add(ItemRegistry.Create<Furniture>("(F)0").SetPlacement(6, bottom, 2));
-        building.modData[FurnishedKey] = "1";
+        foreach (var (position, rotation) in ChairLayout(table))
+            room.furniture.Add(ItemRegistry.Create<Furniture>(OakChairId).SetPlacement(position, rotation));
+        building.modData[FurnishedKey] = layoutVersion;
+    }
+
+    private static IEnumerable<(Point Position, int Rotation)> ChairLayout(Furniture table)
+    {
+        Point origin = table.TileLocation.ToPoint();
+        int inset = table.QualifiedItemId == DiningTableId ? 1 : 0;
+        foreach (int column in new[] { inset, table.getTilesWide() - 1 - inset })
+        {
+            yield return (origin + new Point(column, -1), 0);
+            yield return (origin + new Point(column, table.getTilesHigh()), 2);
+        }
+    }
+
+    private static void UpgradeStarterTable(GameLocation room)
+    {
+        // Upgrading the building can shift all five pieces, so match the set, not absolute coordinates.
+        var candidates = room.furniture.Where(f => f.QualifiedItemId == TeaTableId).ToArray();
+        if (candidates.Length != 1 || candidates[0].heldObject.Value is not null || candidates[0].modData.Any())
+            return;
+        Furniture old = candidates[0];
+        var chairs = new List<Furniture>();
+        foreach (var (position, rotation) in ChairLayout(old))
+        {
+            if (room.GetFurnitureAt(position.ToVector2()) is not Furniture chair || chair.QualifiedItemId != OakChairId
+                || chair.currentRotation.Value != rotation || chair.HasSittingFarmers() || chair.modData.Any())
+                return;
+            chairs.Add(chair);
+        }
+
+        // Try both ways to expand the two-column set, without moving other furnishings or the door.
+        foreach (int shift in new[] { 1, 2 })
+        {
+            var table = ItemRegistry.Create<Furniture>(DiningTableId).SetPlacement(old.TileLocation - Vector2.UnitX * shift);
+            var layout = ChairLayout(table).ToArray();
+            bool Free(Point tile) => room.isTileOnMap(tile) && FarmShop.GetInsideDoor(room) != tile
+                && !room.IsTileBlockedBy(tile.ToVector2(), CollisionMask.All & ~CollisionMask.Furniture)
+                && !room.furniture.Any(f => f != old && !chairs.Contains(f) && !f.isPassable()
+                    && f.GetBoundingBox().Contains(tile.X * Game1.tileSize, tile.Y * Game1.tileSize));
+            var footprint = new Rectangle((int)table.TileLocation.X, (int)table.TileLocation.Y, table.getTilesWide(), table.getTilesHigh());
+            if (!layout.All(seat => Free(seat.Position)) || !footprint.GetPoints().All(Free))
+                continue;
+
+            room.furniture.Remove(old);
+            room.furniture.Add(table);
+            for (int i = 0; i < chairs.Count; i++)
+                chairs[i].TileLocation = layout[i].Position.ToVector2();
+            return;
+        }
     }
 
     internal static bool IsDiningBuilding(Building? building) => building is not null && IsDiningBlueprint(building.buildingType.Value);
@@ -156,10 +218,6 @@ internal static class FarmRestaurant
         if (!chest.modData.Remove(PrepKey))
             chest.modData[PrepKey] = "1";
     }
-
-    internal static Dictionary<string, int> CountServings(GameLocation room) => PrepStock(room)
-        .GroupBy(item => item.QualifiedItemId)
-        .ToDictionary(group => group.Key, group => group.Sum(item => item.Stack));
 
     internal static IEnumerable<Object> PrepStock(GameLocation room) => Chests(room).Where(IsPrepChest)
         .SelectMany(chest => chest.GetItemsForPlayer(Game1.MasterPlayer.UniqueMultiplayerID).OfType<Object>());

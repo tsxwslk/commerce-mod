@@ -85,6 +85,21 @@
       "FromFile": "assets/MeatCuts.png"
     },
     {
+      "Action": "Load",
+      "Target": "Mods/tsxwslk.CommerceMod/MeatDishes",
+      "FromFile": "assets/MeatDishes.png"
+    },
+    {
+      "Action": "Load",
+      "Target": "Mods/tsxwslk.CommerceMod/PlaceSetting",
+      "FromFile": "assets/PlaceSetting.png"
+    },
+    {
+      "Action": "Load",
+      "Target": "Mods/tsxwslk.CommerceMod/BarDrinks",
+      "FromFile": "assets/BarDrinks.png"
+    },
+    {
       "Action": "EditData",
       "Target": "Data/Fish",
       "Entries": {
@@ -117,7 +132,12 @@
         "tsxwslk.CommerceMod_MeatTastingPlatter": "tsxwslk.CommerceMod_MeatTrialPack 1 176 1 184 1/1 10/tsxwslk.CommerceMod_MeatTastingPlatter/",
         "tsxwslk.CommerceMod_ChickenRoast": "tsxwslk.CommerceMod_ChickenMeat 1 247 1/1 10/tsxwslk.CommerceMod_ChickenRoast/",
         "tsxwslk.CommerceMod_BeefStew": "tsxwslk.CommerceMod_Beef 1 192 1/1 10/tsxwslk.CommerceMod_BeefStew/",
-        "tsxwslk.CommerceMod_PorkChop": "tsxwslk.CommerceMod_Pork 1 247 1/1 10/tsxwslk.CommerceMod_PorkChop/"
+        "tsxwslk.CommerceMod_PorkChop": "tsxwslk.CommerceMod_Pork 1 247 1/1 10/tsxwslk.CommerceMod_PorkChop/",
+        "tsxwslk.CommerceMod_ParsnipDuck": "tsxwslk.CommerceMod_DuckMeat 1 24 1/1 10/tsxwslk.CommerceMod_ParsnipDuck/",
+        "tsxwslk.CommerceMod_TomatoRabbit": "tsxwslk.CommerceMod_RabbitMeat 1 256 1/1 10/tsxwslk.CommerceMod_TomatoRabbit/",
+        "tsxwslk.CommerceMod_YamMutton": "tsxwslk.CommerceMod_Mutton 1 280 1/1 10/tsxwslk.CommerceMod_YamMutton/",
+        "tsxwslk.CommerceMod_CranberryGoose": "tsxwslk.CommerceMod_GooseMeat 1 282 1/1 10/tsxwslk.CommerceMod_CranberryGoose/",
+        "tsxwslk.CommerceMod_WinterRootVenison": "tsxwslk.CommerceMod_Venison 1 412 1/1 10/tsxwslk.CommerceMod_WinterRootVenison/"
       }
     },
     {
@@ -407,9 +427,49 @@
       "FromFile": "assets/FloristBouquets.png"
     },
     {
+      "Action": "Load",
+      "Target": "Mods/tsxwslk.CommerceMod/Kitchen",
+      "FromFile": "assets/Kitchen.png"
+    },
+    {
+      "Action": "EditData",
+      "Target": "Data/Shops",
+      "TargetField": ["Carpenter", "Items"],
+      "Entries": {
+        "tsxwslk.CommerceMod_CommercialStove": {
+          "Id": "tsxwslk.CommerceMod_CommercialStove",
+          "ItemId": "(BC)tsxwslk.CommerceMod_CommercialStove",
+          "Condition": "tsxwslk.CommerceMod_RestaurantUnlocked",
+          "Price": 3000
+        },
+        "tsxwslk.CommerceMod_CommercialFridge": {
+          "Id": "tsxwslk.CommerceMod_CommercialFridge",
+          "ItemId": "(BC)tsxwslk.CommerceMod_CommercialFridge",
+          "Condition": "tsxwslk.CommerceMod_RestaurantUnlocked",
+          "Price": 2000
+        }
+      }
+    },
+    {
       "Action": "EditData",
       "Target": "Data/BigCraftables",
       "Entries": {
+        "tsxwslk.CommerceMod_CommercialStove": {
+          "Name": "Commercial Stove",
+          "DisplayName": "{{i18n:kitchen-stove-name}}",
+          "Description": "{{i18n:kitchen-stove-description}}",
+          "Texture": "Mods/tsxwslk.CommerceMod/Kitchen",
+          "SpriteIndex": 0,
+          "CanBePlacedOutdoors": false
+        },
+        "tsxwslk.CommerceMod_CommercialFridge": {
+          "Name": "Commercial Fridge",
+          "DisplayName": "{{i18n:kitchen-fridge-name}}",
+          "Description": "{{i18n:kitchen-fridge-description}}",
+          "Texture": "Mods/tsxwslk.CommerceMod/Kitchen",
+          "SpriteIndex": 2,
+          "CanBePlacedOutdoors": false
+        },
         "tsxwslk.CommerceMod_BouquetWorkbench": {
           "Name": "Bouquet Workbench",
           "DisplayName": "{{i18n:bouquet-workbench-name}}",
@@ -1533,6 +1593,61 @@
           "Edibility": 56,
           "Texture": "Mods/tsxwslk.CommerceMod/MeatSupply",
           "SpriteIndex": 7
+        },
+        "tsxwslk.CommerceMod_ParsnipDuck": {
+          "Name": "Parsnip Duck Stew",
+          "DisplayName": "{{i18n:parsnip-duck-name}}",
+          "Description": "{{i18n:parsnip-duck-description}}",
+          "Type": "Cooking",
+          "Category": -7,
+          "Price": 480,
+          "Edibility": 54,
+          "Texture": "Mods/tsxwslk.CommerceMod/MeatDishes",
+          "SpriteIndex": 0
+        },
+        "tsxwslk.CommerceMod_TomatoRabbit": {
+          "Name": "Tomato-Braised Rabbit",
+          "DisplayName": "{{i18n:tomato-rabbit-name}}",
+          "Description": "{{i18n:tomato-rabbit-description}}",
+          "Type": "Cooking",
+          "Category": -7,
+          "Price": 540,
+          "Edibility": 56,
+          "Texture": "Mods/tsxwslk.CommerceMod/MeatDishes",
+          "SpriteIndex": 1
+        },
+        "tsxwslk.CommerceMod_YamMutton": {
+          "Name": "Mutton and Yam Stew",
+          "DisplayName": "{{i18n:yam-mutton-name}}",
+          "Description": "{{i18n:yam-mutton-description}}",
+          "Type": "Cooking",
+          "Category": -7,
+          "Price": 750,
+          "Edibility": 64,
+          "Texture": "Mods/tsxwslk.CommerceMod/MeatDishes",
+          "SpriteIndex": 2
+        },
+        "tsxwslk.CommerceMod_CranberryGoose": {
+          "Name": "Cranberry Roast Goose",
+          "DisplayName": "{{i18n:cranberry-goose-name}}",
+          "Description": "{{i18n:cranberry-goose-description}}",
+          "Type": "Cooking",
+          "Category": -7,
+          "Price": 700,
+          "Edibility": 62,
+          "Texture": "Mods/tsxwslk.CommerceMod/MeatDishes",
+          "SpriteIndex": 3
+        },
+        "tsxwslk.CommerceMod_WinterRootVenison": {
+          "Name": "Venison and Winter Root Stew",
+          "DisplayName": "{{i18n:winter-root-venison-name}}",
+          "Description": "{{i18n:winter-root-venison-description}}",
+          "Type": "Cooking",
+          "Category": -7,
+          "Price": 820,
+          "Edibility": 68,
+          "Texture": "Mods/tsxwslk.CommerceMod/MeatDishes",
+          "SpriteIndex": 4
         },
         "tsxwslk.CommerceMod_Purslane": {
           "Name": "Purslane",

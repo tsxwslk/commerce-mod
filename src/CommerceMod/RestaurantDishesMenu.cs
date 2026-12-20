@@ -24,7 +24,7 @@ internal sealed class RestaurantDishesMenu : IClickableMenu
     private static readonly Color ListedColor = new(204, 233, 166);
     private static readonly Color HoverColor = new(255, 237, 179);
 
-    private sealed record Dish(ParsedItemData Item, int Stock);
+    private sealed record Dish(ParsedItemData Item, int Stock, string? Quote);
 
     private readonly GameLocation room;
     private readonly ITranslationHelper translation;
@@ -45,8 +45,11 @@ internal sealed class RestaurantDishesMenu : IClickableMenu
         this.translation = translation;
         this.back = back;
         bar = FarmRestaurant.IsBar(room.ParentBuilding);
-        dishes = FarmRestaurant.CountServings(room).Where(entry => entry.Value > 0 && FarmRestaurant.CanServe(room, entry.Key))
-            .Select(entry => new Dish(ItemRegistry.GetDataOrErrorItem(entry.Key), entry.Value))
+        dishes = FarmRestaurant.PrepStock(room).Where(item => item.Stack > 0)
+            .GroupBy(item => item.QualifiedItemId)
+            .Where(group => FarmRestaurant.CanServe(room, group.Key))
+            .Select(group => new Dish(ItemRegistry.GetDataOrErrorItem(group.Key), group.Sum(item => item.Stack),
+                bar ? null : DishQuote(group)))
             .OrderBy(dish => dish.Item.DisplayName, StringComparer.CurrentCulture)
             .ThenBy(dish => dish.Item.QualifiedItemId, StringComparer.Ordinal)
             .ToArray();
@@ -54,6 +57,16 @@ internal sealed class RestaurantDishesMenu : IClickableMenu
         Game1.mouseCursorTransparency = 1f;
         if (Game1.options.SnappyMenus)
             snapToDefaultClickableComponent();
+    }
+
+    private string DishQuote(IGrouping<string, StardewValley.Object> stock)
+    {
+        // A single menu slot may draw from multiple qualities across prep chests.
+        int percent = MarketPrice.GetPercent(GardenProcessing.MarketId(stock.First()));
+        int[] prices = stock.Select(MarketPrice.GetSalePrice).ToArray();
+        int low = prices.Min(), high = prices.Max();
+        string price = low == high ? low.ToString() : $"{low}–{high}";
+        return translation.Get("restaurant.dish-price", new { percent, price });
     }
 
     public override void draw(SpriteBatch b)
@@ -83,7 +96,12 @@ internal sealed class RestaurantDishesMenu : IClickableMenu
             string status = translation.Get(listed ? "restaurant.dish-listed" : "restaurant.dish-unlisted", new { stock = dish.Stock });
             DrawText(b, status, box.Center.X, box.Top + 92, box.Width - 12, Game1.textColor * 0.8f);
             if (hovered || (Game1.options.gamepadControls && currentlySnappedComponent == slot))
-                tooltip = dish.Item.DisplayName;
+            {
+                if (dish.Quote is not null)
+                    tooltip = dish.Item.DisplayName + "\n" + dish.Quote;
+                else if (Game1.smallFont.MeasureString(dish.Item.DisplayName).X > CellSize - 12)
+                    tooltip = dish.Item.DisplayName;
+            }
         }
 
         DrawButton(b, backButton, "services.back", true, cursor);
@@ -95,7 +113,7 @@ internal sealed class RestaurantDishesMenu : IClickableMenu
                 nextButton.bounds.Center.Y, 56, Game1.textColor);
         }
         upperRightCloseButton.draw(b);
-        if (tooltip is not null && Game1.smallFont.MeasureString(tooltip).X > CellSize - 12)
+        if (tooltip is not null)
             drawHoverText(b, tooltip, Game1.smallFont);
         drawMouse(b);
     }
