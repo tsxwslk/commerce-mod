@@ -20,11 +20,11 @@ internal sealed class RestaurantGuests
     internal const string DinnerBuyerPrefix = "tsxwslk.CommerceMod_DinnerGuest";
     internal const string BarBuyerPrefix = "tsxwslk.CommerceMod_BarGuest";
     private const int ArrivalInterval = 10;
-    private const int EveningArrivalInterval = 2 * ArrivalInterval;
+    private const int DinnerArrivalInterval = 2 * ArrivalInterval;
+    private const int DrinkShopInterval = 2 * ArrivalInterval;
     private const int MealMinutes = 30;
     private const int LunchGuestLimit = 12;
     private const int DinnerGuestLimit = 10;
-    private const int BarGuestLimit = 12;
     private const int DinnerOutfitOffset = LunchGuestLimit;
     private const int BarOutfitOffset = LunchGuestLimit + DinnerGuestLimit + 2;
     private const float WalkingSpeed = 320f;
@@ -37,12 +37,15 @@ internal sealed class RestaurantGuests
     private Texture2D? placeSetting;
     private Texture2D? barDrinks;
     private readonly List<Guest> guests = new();
+    private readonly Dictionary<Guid, (int Minute, int Visits)> drinkVisits = new();
     private readonly MealService[] services =
     {
         new(12 * 60, 15 * 60, LunchBuyerPrefix, 0, LunchGuestLimit),
-        new(18 * 60, 21 * 60, DinnerBuyerPrefix, DinnerOutfitOffset, DinnerGuestLimit, DepartureInterval: EveningArrivalInterval),
-        new(18 * 60 + ArrivalInterval, 22 * 60, BarBuyerPrefix, BarOutfitOffset, BarGuestLimit, AtBar: true, DepartureInterval: EveningArrivalInterval)
+        new(18 * 60, 21 * 60, DinnerBuyerPrefix, DinnerOutfitOffset, DinnerGuestLimit, DepartureInterval: DinnerArrivalInterval),
+        new(Utility.ConvertTimeToMinutes(BusinessHours.Earliest), Utility.ConvertTimeToMinutes(BusinessHours.Latest) - ArrivalInterval,
+            BarBuyerPrefix, BarOutfitOffset, AtBar: true)
     };
+    private readonly MealService[] drinksFirst;
     private int lastObservedMinute = -1;
 
     private enum Stage { FromBus, ToDoor, Waiting, ToChair, Eating, ToExit, ToBus, Leaving }
@@ -99,7 +102,7 @@ internal sealed class RestaurantGuests
     }
     private sealed record Entrance(GameLocation Bus, Point BusStart, Point BusDoor, Farm Farm, Point FarmDoor);
 
-    private sealed record MealService(int FirstDeparture, int LastDeparture, string BuyerPrefix, int OutfitOffset, int GuestLimit,
+    private sealed record MealService(int FirstDeparture, int LastDeparture, string BuyerPrefix, int OutfitOffset, int GuestLimit = int.MaxValue,
         bool AtBar = false, int DepartureInterval = ArrivalInterval)
     {
         internal int Dispatched;
@@ -116,6 +119,7 @@ internal sealed class RestaurantGuests
     private sealed class Guest
     {
         internal int Index { get; }
+        internal int MenuOffset { get; init; }
         internal string Buyer { get; }
         internal Farmer Model { get; }
         internal Entrance Entrance { get; }
@@ -152,6 +156,8 @@ internal sealed class RestaurantGuests
 
     internal RestaurantGuests(IModHelper helper, MarketRetail retail, string modId)
     {
+        // Lunch and dinner never overlap. Reverse the order to give drinks alternating priority.
+        drinksFirst = services.Reverse().ToArray();
         ledger = retail.Ledger;
         instance = this;
         helper.Events.GameLoop.UpdateTicked += (_, _) =>
@@ -181,6 +187,7 @@ internal sealed class RestaurantGuests
         foreach (Guest guest in guests)
             guest.Model.unload();
         guests.Clear();
+        drinkVisits.Clear();
         foreach (MealService service in services)
         {
             service.Dispatched = 0;
@@ -197,6 +204,7 @@ internal sealed class RestaurantGuests
         int now = Utility.ConvertTimeToMinutes(Game1.timeOfDay);
         if (now < lastObservedMinute)
         {
+            drinkVisits.Clear();
             foreach (MealService service in services)
                 service.ResetDepartureTimes();
             foreach (Guest guest in guests)
@@ -206,23 +214,13 @@ internal sealed class RestaurantGuests
             }
         }
         lastObservedMinute = now;
-        foreach (MealService service in services)
+        if (!retailOnApproach && !guests.Any(guest => guest.Stage is Stage.FromBus or Stage.ToDoor))
         {
-            if (now < service.FirstDeparture || now > service.LastDeparture || now == service.LastAttempt
-                || (now - service.FirstDeparture) % service.DepartureInterval >= ArrivalInterval
-                || now - service.LastDispatch < service.DepartureInterval || service.Dispatched >= service.GuestLimit)
-                continue;
-
-            // Keep the shared approach clear, even if the previous guest is still walking in the next slot.
-            if (retailOnApproach || guests.Any(guest => guest.Stage is Stage.FromBus or Stage.ToDoor))
-                break;
-
-            service.LastAttempt = now;
-            int outfit = (Game1.dayOfMonth - 1 + service.OutfitOffset + service.Dispatched) % Outfits.Length;
-            if (MarketShopping.IsShoppingDay() && TryStartVisit(outfit, service))
+            var priority = now % DrinkShopInterval == ArrivalInterval ? drinksFirst : services;
+            foreach (MealService service in priority)
             {
-                service.Dispatched++;
-                service.LastDispatch = now;
+                if (TryDispatch(service, now))
+                    break;
             }
         }
 
@@ -239,9 +237,48 @@ internal sealed class RestaurantGuests
         }
     }
 
+    private bool TryDispatch(MealService service, int now)
+    {
+        if (now < service.FirstDeparture || now > service.LastDeparture || now == service.LastAttempt
+            || (now - service.FirstDeparture) % service.DepartureInterval >= ArrivalInterval
+            || now - service.LastDispatch < service.DepartureInterval || service.Dispatched >= service.GuestLimit)
+            return false;
+
+        service.LastAttempt = now;
+        if (!MarketShopping.IsShoppingDay())
+            return false;
+
+        int outfit = (Game1.dayOfMonth - 1 + service.OutfitOffset + service.Dispatched) % Outfits.Length;
+        // A full day of drinks can wrap the outfit list. Never reuse a model still on the map.
+        for (int i = 0; i < Outfits.Length; i++, outfit = (outfit + 1) % Outfits.Length)
+        {
+            if (guests.Any(guest => guest.Index == outfit))
+                continue;
+            if (!TryStartVisit(outfit, service))
+                return false;
+            service.Dispatched++;
+            service.LastDispatch = now;
+            return true;
+        }
+        return false;
+    }
+
     private bool TryStartVisit(int index, MealService service)
     {
         Farm farm = Game1.getFarm();
+        int now = Utility.ConvertTimeToMinutes(Game1.timeOfDay);
+        var buildings = FarmRestaurant.GetBuildings(farm).Where(building => FarmRestaurant.IsBar(building) == service.AtBar);
+        // A quiet branch gets the next turn even if everyone has already gone home.
+        var ordered = service.AtBar
+            ? buildings.Where(b => now - drinkVisits.GetValueOrDefault(b.id.Value).Minute >= DrinkShopInterval)
+                .OrderBy(b => drinkVisits.GetValueOrDefault(b.id.Value).Minute)
+            : buildings.OrderBy(b => guests.Count(guest => guest.Building == b));
+        var candidates = ordered.Select(b => (Building: b, Room: FarmRestaurant.GetRoom(b)))
+            .Where(pair => pair.Room is not null && FarmRestaurant.IsOpen(pair.Room) && FarmRestaurant.HasFood(pair.Room))
+            .ToArray();
+        if (candidates.Length == 0)
+            return false;
+
         if (Game1.getLocationFromName("BusStop") is not GameLocation bus
             || !farm.TryGetMapPropertyAs("BusStopEntry", out Point farmDoor, false)
             || !MarketRetail.IsWalkable(farm, farmDoor)
@@ -266,20 +303,26 @@ internal sealed class RestaurantGuests
             return false;
 
         var entrance = new Entrance(bus, busStart, busDoor, farm, farmDoor);
-        foreach (Building building in FarmRestaurant.GetBuildings(farm).Where(building => FarmRestaurant.IsBar(building) == service.AtBar)
-            .OrderBy(building => guests.Count(guest => guest.Building == building)))
+        foreach (var (building, room) in candidates)
         {
-            if (FarmRestaurant.GetRoom(building) is not GameLocation room || !FarmRestaurant.IsOpen(room)
-                || !FarmRestaurant.HasFood(room) || FarmShop.GetInsideDoor(room) is not Point inside
+            if (room is null || FarmShop.GetInsideDoor(room) is not Point inside
                 || !MarketRetail.IsWalkable(room, inside)
                 || !FindSeats(room).Any(seat => MarketRetail.FindRoute(room, inside, ApproachTiles(seat, inside), out _) is not null)
                 || MarketRetail.FindRoute(farm, farmDoor, new[] { FarmShop.GetOutsideDoor(building) }, out _) is null)
                 continue;
 
+            int menuOffset = index;
+            if (service.AtBar)
+            {
+                // Rotate each branch's menu independently of the shared outfit sequence.
+                int visits = drinkVisits.GetValueOrDefault(building.id.Value).Visits;
+                menuOffset = Game1.dayOfMonth - 1 + visits;
+                drinkVisits[building.id.Value] = (now, visits + 1);
+            }
             Farmer model = CreateModel(Outfits[index]);
             guests.Add(new Guest(index, service.BuyerPrefix + (service.Dispatched + 1), model, entrance, building, room)
             {
-                Stage = Stage.FromBus, Path = path, Destination = busDoor
+                MenuOffset = menuOffset, Stage = Stage.FromBus, Path = path, Destination = busDoor
             });
             return true;
         }
@@ -411,7 +454,7 @@ internal sealed class RestaurantGuests
         string[] dishes = FarmRestaurant.MenuDishes(guest.Room).ToArray();
         for (int i = 0; i < dishes.Length; i++)
         {
-            if (FarmRestaurant.TakeServing(guest.Room, dishes[(guest.Index + i) % dishes.Length]) is not Object food)
+            if (FarmRestaurant.TakeServing(guest.Room, dishes[(guest.MenuOffset + i) % dishes.Length]) is not Object food)
                 continue;
             guest.Food = food;
             guest.Stage = Stage.Eating;
@@ -648,15 +691,8 @@ internal sealed class RestaurantGuests
 
     private static bool DrawDrink(SpriteBatch b, Object drink, Seat seat, Vector2 center, float depth)
     {
-        int frame = drink.QualifiedItemId switch
-        {
-            "(O)348" => 0, // wine
-            "(O)459" => 1, // mead
-            "(O)346" => 2, // beer
-            "(O)303" => 3, // pale ale
-            _ => -1
-        };
-        if (frame < 0 || seat.Table is null || instance.barDrinks is not Texture2D atlas)
+        int frame = FarmRestaurant.DrinkFrame(drink.QualifiedItemId);
+        if (frame < 0 || seat.Table is null || instance.barDrinks is not Texture2D atlas || atlas.Width < (frame + 1) * 18)
             return false;
 
         int scale = seat.Spaced ? 4 : seat.Table.getTilesWide() >= 5 && seat.Table.getTilesHigh() == 2 ? 3 : 2;

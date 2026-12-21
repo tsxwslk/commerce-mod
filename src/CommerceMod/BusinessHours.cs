@@ -8,6 +8,7 @@ internal static class BusinessHours
 {
     internal const int Earliest = 600;
     internal const int Latest = 2600;
+    internal const int DrinkShopOpening = 900;
     private const string HoursKey = "tsxwslk.CommerceMod/BusinessHours";
     private const string AutomaticKey = "tsxwslk.CommerceMod/AutomaticHours";
 
@@ -26,7 +27,7 @@ internal static class BusinessHours
                 return new Window(opening, closing);
         }
 
-        return FarmRestaurant.IsBar(room.ParentBuilding) ? new Window(1810, 2200)
+        return FarmRestaurant.IsBar(room.ParentBuilding) ? new Window(DrinkShopOpening, 2200)
             : FarmRestaurant.IsDiningBuilding(room.ParentBuilding) ? new Window(1200, 2100)
             : new Window(1000, 2200);
     }

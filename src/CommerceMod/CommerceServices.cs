@@ -66,8 +66,23 @@ internal sealed class CommerceServices
         options.Add(Option("restaurant-prep-chests", () => OpenPrepChests(room, 0)));
         options.Add(Option(bar ? "bar-drinks" : "restaurant-dishes", () => OpenDiningDishes(room)));
         options.Add(Option("branch-ledger", () => OpenBranchLedger(building, false, reopen)));
+        if (bar)
+            options.Add(Option("bar-rename", () => RenameDrinkShop(room, building, reopen)));
         string venue = bar ? "bar" : "restaurant";
-        ShowDetailedMenu(Text(venue + "-menu"), translation.Get($"{venue}.dining-{(open ? "open" : "closed")}"), null, options.ToArray());
+        string title = FarmRestaurant.DrinkShopName(building) ?? Text(venue + "-menu");
+        ShowDetailedMenu(title, translation.Get($"{venue}.dining-{(open ? "open" : "closed")}"), null, options.ToArray());
+    }
+
+    private void RenameDrinkShop(GameLocation room, Building building, Action back)
+    {
+        var menu = new NamingMenu(name =>
+        {
+            if (FarmRestaurant.CurrentRoom() == room && room.ParentBuilding == building)
+                FarmRestaurant.RenameDrinkShop(building, name);
+            back();
+        }, translation.Get("bar.name-prompt"), FarmRestaurant.DrinkShopName(building) ?? "") { minLength = 0 };
+        menu.textBox.textLimit = FarmRestaurant.DrinkShopNameLimit;
+        Game1.activeClickableMenu = menu;
     }
 
     private void OpenDiningDishes(GameLocation room)
@@ -157,8 +172,14 @@ internal sealed class CommerceServices
                 back();
             }, open ? new Color(166, 222, 155) : new Color(244, 170, 159)));
         }
-        options.Add(new(Text("business-hours"), () => OpenBusinessHours(room, back),
-            Subtitle: automatic ? Text(open ? "business-auto-open" : "business-auto-closed") : null));
+        string? subtitle = null;
+        if (automatic)
+        {
+            var window = BusinessHours.GetWindow(room);
+            string hours = $"{BusinessHours.FormatTime(window.Opening)}–{BusinessHours.FormatTime(window.Closing)}";
+            subtitle = $"{Text(open ? "business-auto-open" : "business-auto-closed")} · {hours}";
+        }
+        options.Add(new(Text("business-hours"), () => OpenBusinessHours(room, back), Subtitle: subtitle));
         return options;
     }
 
@@ -169,7 +190,7 @@ internal sealed class CommerceServices
 
         bool automatic = BusinessHours.IsAutomatic(room);
         BusinessHours.Window window = BusinessHours.GetWindow(room);
-        string description = translation.Get("business-hours.summary", new
+        string description = translation.Get(FarmRestaurant.IsBar(room.ParentBuilding) ? "bar.hours-summary" : "business-hours.summary", new
         {
             mode = Text(automatic ? "business-automatic" : "business-manual"),
             opening = BusinessHours.FormatTime(window.Opening), closing = BusinessHours.FormatTime(window.Closing)
@@ -194,13 +215,19 @@ internal sealed class CommerceServices
             .SelectMany(hour => Enumerable.Range(0, 6).Select(slot => hour * 100 + slot * 10))
             .Where(time => (opening ? time >= first && time < last : time > first && time <= last)).ToArray();
         int[] hours = times.Select(time => time / 100 * 100).Distinct().ToArray();
-        int current = page ?? Array.IndexOf(hours, (opening ? window.Opening : window.Closing) / 100 * 100) / pageSize;
+        // Start drink shops at 09:00 even for saved evening schedules. Earlier hours stay on the previous page.
+        int anchor = opening && FarmRestaurant.IsBar(room.ParentBuilding)
+            ? Math.Max(0, Array.IndexOf(hours, BusinessHours.DrinkShopOpening)) : 0;
+        int selected = Array.IndexOf(hours, (opening ? window.Opening : window.Closing) / 100 * 100);
+        int current = page ?? (anchor > 0 ? 0 : selected / pageSize);
+        int start = Math.Max(0, anchor + current * pageSize);
+        int end = Math.Min(hours.Length, anchor + (current + 1) * pageSize);
         string title = opening ? "business-opening" : "business-closing";
-        var options = hours.Skip(current * pageSize).Take(pageSize).Select(hour => new CommerceServicesMenu.Option(
+        var options = hours[start..end].Select(hour => new CommerceServicesMenu.Option(
             translation.Get("business-hours.hour", new { hour = hour / 100 }), () => ChooseMinute(hour))).ToList();
-        if (current > 0)
+        if (start > 0)
             options.Add(Option("previous-page", () => OpenBusinessHourChoice(room, window, opening, back, current - 1)));
-        if ((current + 1) * pageSize < hours.Length)
+        if (end < hours.Length)
             options.Add(Option("next-page", () => OpenBusinessHourChoice(room, window, opening, back, current + 1)));
         ShowMenu(title, () => OpenBusinessHours(room, back), options.ToArray());
 
@@ -325,7 +352,8 @@ internal sealed class CommerceServices
 
     private string BranchName(Building building) => translation.Get("market-ledger.branch-name", new
     {
-        type = Text(FarmShop.IsShop(building) ? "farm-shop" : FarmRestaurant.IsBar(building) ? "branch-bar" : "branch-restaurant"),
+        type = FarmRestaurant.DrinkShopName(building)
+            ?? Text(FarmShop.IsShop(building) ? "farm-shop" : FarmRestaurant.IsBar(building) ? "branch-bar" : "branch-restaurant"),
         x = building.tileX.Value, y = building.tileY.Value
     });
 

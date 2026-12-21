@@ -335,7 +335,7 @@ internal sealed partial class ChestBrowser
 
     private string GetBuildingLabel(Building building, string fallback)
     {
-        string name = TokenParser.ParseText(building.GetData()?.Name) ?? fallback;
+        string name = FarmRestaurant.DrinkShopName(building) ?? TokenParser.ParseText(building.GetData()?.Name) ?? fallback;
         return translation.Get("chest-browser.building", new { name, x = building.tileX.Value, y = building.tileY.Value });
     }
 

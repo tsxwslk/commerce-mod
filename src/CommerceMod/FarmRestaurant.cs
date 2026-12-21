@@ -27,6 +27,8 @@ internal static class FarmRestaurant
     private const string OakChairId = "(F)0";
     private const string PrepKey = "tsxwslk.CommerceMod/RestaurantPrep";
     private const string MenuKey = "tsxwslk.CommerceMod/RestaurantMenu/";
+    private const string DrinkShopNameKey = "tsxwslk.CommerceMod/DrinkShopName";
+    internal const int DrinkShopNameLimit = 12;
     private const string CookingRecipesAsset = "Data/CookingRecipes";
     private static IGameContentHelper gameContent = null!;
     private static HashSet<string>? recipeDishes;
@@ -151,6 +153,23 @@ internal static class FarmRestaurant
     internal static bool IsUpgrade(string id) => id is LargeBuildingId or DeluxeBuildingId or LargeBarBuildingId or DeluxeBarBuildingId;
     internal static bool IsBar(Building? building) =>
         building?.buildingType.Value is BarBuildingId or LargeBarBuildingId or DeluxeBarBuildingId;
+
+    internal static string? DrinkShopName(Building building) => IsBar(building)
+        ? building.modData.GetValueOrDefault(DrinkShopNameKey) : null;
+
+    internal static void RenameDrinkShop(Building building, string name)
+    {
+        if (!IsBar(building))
+            return;
+
+        // SpriteText treats carets as line breaks. Blank restores the localized building label.
+        name = new string(name.Where(c => !char.IsControl(c) && c != '^').Take(DrinkShopNameLimit).ToArray()).Trim();
+        if (name.Length == 0)
+            building.modData.Remove(DrinkShopNameKey);
+        else
+            building.modData[DrinkShopNameKey] = name;
+    }
+
     internal static IEnumerable<Building> GetBuildings(Farm farm) => farm.buildings.Where(IsDiningBuilding);
     internal static GameLocation? GetRoom(Building building) =>
         !building.isMoving && !building.isUnderConstruction(ignoreUpgrades: false) ? building.GetIndoors() : null;
@@ -195,7 +214,22 @@ internal static class FarmRestaurant
     internal static bool CanServe(GameLocation room, string itemId) => IsBar(room.ParentBuilding)
         ? IsBarDrink(itemId) : RecipeDishes().Contains(itemId);
 
-    private static bool IsBarDrink(string itemId) => itemId is "(O)348" or "(O)459" or "(O)346" or "(O)303"
+    // Built-in drinks use matching coaster frames. Don't admit every IsDrink consumable (e.g. elixirs).
+    internal static int DrinkFrame(string itemId) => itemId switch
+    {
+        "(O)348" => 0, // wine
+        "(O)459" => 1, // mead
+        "(O)346" => 2, // beer
+        "(O)303" => 3, // pale ale
+        "(O)395" => 4, // coffee
+        "(O)253" => 5, // triple shot espresso
+        "(O)614" => 6, // green tea
+        "(O)350" => 7, // juice
+        "(O)tsxwslk.CommerceMod_JNBayberryJuice" => 8,
+        _ => -1
+    };
+
+    private static bool IsBarDrink(string itemId) => DrinkFrame(itemId) >= 0
         || (itemId.StartsWith("(O)Cornucopia_", StringComparison.Ordinal)
             && ItemRegistry.GetData(itemId)?.RawData is ObjectData { IsDrink: true, Edibility: > -300, Price: > 0 } drink
             && drink.ContextTags?.Contains("alcohol_item") == true);
