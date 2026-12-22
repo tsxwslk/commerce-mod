@@ -96,7 +96,7 @@ internal sealed class MarketLedger
     {
         if (!MarketStock.IsCommerceFarmHost() || __instance.TargetLocation != Game1.getFarm()
             || __instance.Blueprint is not CarpenterMenu.BlueprintEntry { BuildCost: > 0 } blueprint
-            || (!FarmShop.IsShopBlueprint(blueprint.Id) && !FarmRestaurant.IsDiningBlueprint(blueprint.Id)))
+            || (blueprint.Id != CompanionDrone.HangarId && !FarmShop.IsShopBlueprint(blueprint.Id) && !FarmRestaurant.IsDiningBlueprint(blueprint.Id)))
             return;
 
         Farm farm = Game1.getFarm();

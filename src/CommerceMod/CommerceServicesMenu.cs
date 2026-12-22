@@ -20,9 +20,10 @@ internal sealed class CommerceServicesMenu : IClickableMenu
     private const int TabHeight = 48;
 
     internal sealed record Option(string Label, Action Select, Color? Tint = null, bool Completed = false,
-        string? Subtitle = null, bool Enabled = true);
+        string? Subtitle = null, bool Enabled = true, Item? Icon = null);
 
     internal bool IsFarmStand { get; init; }
+    private readonly Action<SpriteBatch, Rectangle>? drawBanner;
     private readonly string title;
     private readonly string? description;
     private readonly bool fitDescription;
@@ -39,8 +40,10 @@ internal sealed class CommerceServicesMenu : IClickableMenu
     private readonly List<ClickableComponent> tabButtons = new();
 
     public CommerceServicesMenu(string title, string backLabel, Action? back, Option[] options, string? description = null,
-        Texture2D? portrait = null, Option[]? tabs = null, int selectedTab = 0, bool fitDescription = false)
+        Texture2D? portrait = null, Option[]? tabs = null, int selectedTab = 0, bool fitDescription = false,
+        Action<SpriteBatch, Rectangle>? drawBanner = null)
     {
+        this.drawBanner = drawBanner;
         this.title = title;
         this.description = description;
         this.fitDescription = fitDescription;
@@ -91,6 +94,7 @@ internal sealed class CommerceServicesMenu : IClickableMenu
         else if (description is not null)
             SpriteText.drawString(b, description, xPositionOnScreen + width - Margin - descriptionWidth,
                 yPositionOnScreen + ContentStart, width: descriptionWidth);
+        drawBanner?.Invoke(b, new Rectangle(xPositionOnScreen + Margin, yPositionOnScreen + Header, width - 2 * Margin, 88));
         if (portrait is not null)
             b.Draw(portrait, portraitBounds, Color.White);
 
@@ -115,6 +119,13 @@ internal sealed class CommerceServicesMenu : IClickableMenu
                 fill = tint.HasValue ? Color.Lerp(fill, highlight, 0.35f) : highlight;
             }
             drawTextureBox(b, Game1.menuTexture, new Rectangle(0, 256, 60, 60), box.X, box.Y, box.Width, box.Height, fill, 0.55f, drawShadow: false);
+            if (option.Icon is Item icon)
+            {
+                icon.drawInMenu(b, new Vector2(box.X + 4, box.Center.Y - 32), 0.75f, option.Enabled ? 1f : 0.55f,
+                    1f, StackDrawType.Hide, Color.White, drawShadow: false);
+                box.X += 60;
+                box.Width -= 60;
+            }
             int labelX = box.Center.X;
             if (option.Completed)
             {
@@ -210,7 +221,7 @@ internal sealed class CommerceServicesMenu : IClickableMenu
         initializeUpperRightCloseButton();
     }
 
-    private int ContentStart => Header + (tabs.Length > 0 ? TabHeight + Gap : 0);
+    private int ContentStart => Header + (drawBanner is null ? 0 : 88) + (tabs.Length > 0 ? TabHeight + Gap : 0);
 
     private void PositionButtons()
     {

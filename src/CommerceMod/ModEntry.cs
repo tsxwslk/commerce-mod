@@ -18,6 +18,7 @@ public sealed class ModEntry : Mod
         MapControlsConfig config = MapControlsConfig.Load(helper);
         config.RegisterMenu(helper, ModManifest);
         FarmShop.Register(helper, ModManifest.UniqueID);
+        CompanionDrone.Register(helper, ModManifest.UniqueID);
         FarmRestaurant.Register(helper);
         RestaurantKitchen.Register(ModManifest.UniqueID, helper.Translation);
         CommerceBoard.RegisterQueries();

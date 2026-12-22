@@ -2,6 +2,8 @@
   "Format": "2.9.0",
   "Changes": [
     { "Action": "Include", "FromFile": "assets/Jiangnan.json" },
+    { "Action": "Load", "Target": "Mods/tsxwslk.CommerceMod/DroneHangar", "FromFile": "assets/DroneHangar.png" },
+    { "Action": "Load", "Target": "Mods/tsxwslk.CommerceMod/CompanionDrone", "FromFile": "assets/CompanionDrone.png" },
     {
       "Action": "Load",
       "Target": "Mods/tsxwslk.CommerceMod/TexasPortrait",
@@ -205,6 +207,24 @@
       "Action": "EditData",
       "Target": "Data/Buildings",
       "Entries": {
+        "tsxwslk.CommerceMod_DroneHangar": {
+          "Name": "{{i18n:drone-name}}",
+          "Description": "{{i18n:drone-description}}",
+          "Texture": "Mods/tsxwslk.CommerceMod/DroneHangar",
+          "SourceRect": { "X": 0, "Y": 0, "Width": 64, "Height": 80 },
+          "Size": { "X": 4, "Y": 3 },
+          "Builder": "Robin",
+          "BuildCondition": "tsxwslk.CommerceMod_CanBuildDroneHangar",
+          "BuildDays": 3,
+          "BuildCost": 500000,
+          "BuildMaterials": [
+            { "ItemId": "(O)709", "Amount": 100 },
+            { "ItemId": "(O)337", "Amount": 10 },
+            { "ItemId": "(O)787", "Amount": 5 }
+          ],
+          "DefaultAction": "tsxwslk.CommerceMod_DroneHangar",
+          "Chests": [ { "Id": "Gems", "Type": "Load" } ]
+        },
         "tsxwslk.CommerceMod_Restaurant": {
           "Name": "{{i18n:restaurant-name}}",
           "Description": "{{i18n:restaurant-description}}",

@@ -115,7 +115,8 @@ internal sealed partial class ChestBrowser
         if (index <= 0)
             return;
         var exit = __instance.tabs[index];
-        int minX = __instance.tabs[index - 1].bounds.Right + exit.bounds.Width;
+        int slots = CompanionDrone.Hangar is null ? 1 : 2;
+        int minX = __instance.tabs[index - 1].bounds.Right + slots * exit.bounds.Width;
         exit.bounds.X = Math.Max(exit.bounds.X, minX);
     }
 
@@ -158,6 +159,8 @@ internal sealed partial class ChestBrowser
         return box.Contains(cursor);
     }
 
+    private static Rectangle DroneTab(Rectangle chestTab) => new(chestTab.X - chestTab.Width, chestTab.Y, chestTab.Width, chestTab.Height);
+
     private static void DrawButton(IClickableMenu __instance, SpriteBatch b)
     {
         if (!CanBrowse || Game1.activeClickableMenu != __instance || GetButton(__instance) is not Rectangle box)
@@ -169,6 +172,18 @@ internal sealed partial class ChestBrowser
             label = instance.translation.Get("chest-browser.gamepad", new { label });
         if (__instance is GameMenu)
         {
+            if (CompanionDrone.Hangar is not null)
+            {
+                Rectangle drone = DroneTab(box);
+                bool focus = ContainsButton(__instance, drone, Game1.getMousePosition(ui_scale: true));
+                b.Draw(Game1.mouseCursors, drone, new Rectangle(16, 368, 16, 16), Color.White);
+                CompanionDrone.DrawSprite(b, drone.Center.ToVector2(), 0, focus ? 2.4f : 2f, Color.White, 1f);
+                if (focus)
+                {
+                    IClickableMenu.drawHoverText(b, instance.translation.Get("drone.hint"), Game1.smallFont);
+                    __instance.drawMouse(b, ignore_transparency: true);
+                }
+            }
             // The skills tab supplies the empty frame behind the farmer portrait.
             b.Draw(Game1.mouseCursors, box, new Rectangle(16, 368, 16, 16), Color.White);
             DrawIcon(b, box, hovered, 0.95f);
@@ -190,8 +205,18 @@ internal sealed partial class ChestBrowser
 
     private static bool ClickButton(IClickableMenu __instance, int x, int y)
     {
-        if (!CanBrowse || Game1.activeClickableMenu != __instance || GetButton(__instance) is not Rectangle box
-            || !ContainsButton(__instance, box, new Point(x, y)))
+        if (!CanBrowse || Game1.activeClickableMenu != __instance || GetButton(__instance) is not Rectangle box)
+            return true;
+        if (__instance is GameMenu && CompanionDrone.Hangar is Building hangar && ContainsButton(__instance, DroneTab(box), new Point(x, y)))
+        {
+            if (__instance.readyToClose())
+            {
+                Game1.exitActiveMenu();
+                CompanionDrone.Open(hangar, false);
+            }
+            return false;
+        }
+        if (!ContainsButton(__instance, box, new Point(x, y)))
             return true;
 
         instance.OpenFrom(__instance);

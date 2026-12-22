@@ -1,4 +1,6 @@
 {
+  "drone-name": "Drone Hangar",
+  "drone-description": "Includes a fully charged companion for logging, mining and defense. Runs on gems. One per farm.",
   "kitchen-stove-name": "Commercial Stove",
   "kitchen-stove-description": "Batch cook in a restaurant. Each cook takes 10 minutes and sends the food to this restaurant's prep chests.",
   "kitchen-fridge-name": "Commercial Fridge",
