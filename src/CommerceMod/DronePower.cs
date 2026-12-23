@@ -13,28 +13,42 @@ namespace CommerceMod;
 
 internal static partial class CompanionDrone
 {
-    private const int Capacity = 1000;
+    private const int Capacity = 10000;
     private const string EnergyKey = Prefix + "Energy";
     private const string Wood = "wood", Mine = "mine", Guard = "guard";
     // Ordered lowest first. Only explicitly deposited gems go in the building's native chest.
     private static readonly (string Id, int Value)[] Gems =
     {
-        ("(O)68", 100), ("(O)66", 150), ("(O)62", 200), ("(O)70", 250),
-        ("(O)64", 300), ("(O)60", 300), ("(O)72", 750)
+        ("(O)86", 800), ("(O)68", 1000), ("(O)66", 1500), ("(O)84", 1500),
+        ("(O)62", 2000), ("(O)70", 2500), ("(O)82", 2500), ("(O)64", 3000),
+        ("(O)60", 3000), ("(O)72", 7500)
     };
 
-    private static int Energy(Building h) => int.TryParse(h.modData.GetValueOrDefault(EnergyKey), out int value)
-        ? Math.Clamp(value, 0, Capacity) : Capacity;
+    // A new hangar has no energy key. An existing v1 hangar stores units out of 1000.
+    private static int Energy(Building h)
+    {
+        bool stored = int.TryParse(h.modData.GetValueOrDefault(EnergyKey), out int value);
+        if (!h.modData.ContainsKey(Prefix + "BatteryV2"))
+        {
+            value = stored ? Math.Clamp(value, 0, 1000) * 10 : Capacity;
+            SetEnergy(h, value);
+        }
+        return Math.Clamp(stored ? value : Capacity, 0, Capacity);
+    }
 
-    private static void SetEnergy(Building h, int value) => h.modData[EnergyKey] = Math.Clamp(value, 0, Capacity).ToString();
-    private static bool Enabled(Building h, string ability) => h.modData.GetValueOrDefault(Prefix + ability) != "0";
+    private static void SetEnergy(Building h, int value)
+    {
+        if (!h.modData.ContainsKey(Prefix + "BatteryV2"))
+            h.modData[Prefix + "BatteryV2"] = "1";
+        h.modData[EnergyKey] = Math.Clamp(value, 0, Capacity).ToString();
+    }
 
     private static IEnumerable<Item> Stacks(IInventory items, string id) =>
         items.Where(item => item is StardewValley.Object { questItem.Value: false, Stack: > 0 } && item.QualifiedItemId == id).OrderBy(item => item.Quality);
 
     private static void RechargeOvernight(Building h)
     {
-        if (h.GetBuildingChest("Gems") is not Chest chest || chest.GetMutex().IsLocked())
+        if (!Enabled(h, "overnight") || h.GetBuildingChest("Gems") is not Chest chest || chest.GetMutex().IsLocked())
             return;
         int energy = Energy(h);
         foreach (var gem in Gems)
@@ -91,48 +105,6 @@ internal static partial class CompanionDrone
         return moved == count;
     }
 
-    internal static void Open(Building h, bool atHangar)
-    {
-        if (Hangar != h || h.GetBuildingChest("Gems") is not Chest chest)
-            return;
-        void Back() => Open(h, atHangar);
-        Option Switch(string key)
-        {
-            bool enabled = Enabled(h, key);
-            string detail = T(key + "-hint", new { radius = Radius, damage = GuardDamage, seconds = GuardInterval });
-            return new Option(T(key), () =>
-            {
-                if (Hangar == h)
-                {
-                    h.modData[Prefix + key] = enabled ? "0" : "1";
-                    if (key == Wood) markedTree = null;
-                    if (key == Mine) markedStone = null;
-                }
-                Back();
-            }, enabled ? new Color(197, 234, 170) : Color.White, Subtitle: $"{T(enabled ? "on" : "off")}  ·  {detail}");
-        }
-        var options = new List<Option>
-        {
-            new(T(Flying(h) ? "recall" : "launch"), () =>
-            {
-                ToggleFlight(h);
-                Game1.exitActiveMenu();
-                Game1.playSound("smallSelect");
-            }, new Color(162, 222, 237)),
-            new(T("charge"), () => OpenGems(h, false, Back)),
-            Switch(Wood), Switch(Mine), Switch(Guard)
-        };
-        if (atHangar)
-        {
-            options.Add(new(T("store"), () => OpenGems(h, true, Back), Subtitle: T("reserve", new { count = chest.Items.OfType<Item>().Sum(i => i.Stack) })));
-            bool safe = !Flying(h) && chest.isEmpty();
-            options.Add(new(T("permit"), () => ConfirmRemoval(h, Back), Enabled: safe,
-                Subtitle: !safe ? T("permit-hint") : demolitionPermit == h.id.Value ? T("permit-ready") : null));
-        }
-        Game1.activeClickableMenu = new CommerceServicesMenu(T("title"), text.Get("services.back"), null, options.ToArray(),
-            drawBanner: (b, box) => DrawStatus(b, box, h));
-    }
-
     private static void DrawStatus(SpriteBatch b, Rectangle box, Building h)
     {
         int energy = Energy(h);
@@ -141,14 +113,18 @@ internal static partial class CompanionDrone
         DrawSprite(b, new Vector2(box.Left + 58, box.Center.Y - 6 + (flying ? 4 * MathF.Sin(seconds * 4) : 0)),
             flying ? (int)(seconds * 18) % 4 : 0, 4, Color.White, 1);
         var bar = new Rectangle(box.Left + 128, box.Y + 46, box.Width - 148, 17);
-        string label = T("status", new { status = T(!flying ? "docked" : energy == 0 ? "empty" : "flying"), power = T("power", new { value = energy }) });
+        string state = !flying ? "docked" : energy == 0 ? "empty" : energy <= Reserve(h) ? "reserve-only" : "flying";
+        string label = T("status", new { status = T(state), power = T("power", new { value = energy }) });
         float scale = Math.Min(1f, bar.Width / Math.Max(1f, Game1.smallFont.MeasureString(label).X));
         b.DrawString(Game1.smallFont, label, new Vector2(bar.X, box.Y + 9), Game1.textColor, 0, Vector2.Zero, scale, SpriteEffects.None, 1);
         b.Draw(Game1.staminaRect, bar, new Color(86, 54, 51));
         bar.Inflate(-3, -3);
+        int reserveWidth = bar.Width * Reserve(h) / Capacity;
         bar.Width = bar.Width * energy / Capacity;
         if (bar.Width > 0)
-            b.Draw(Game1.staminaRect, bar, energy <= 100 ? Color.OrangeRed : Color.Turquoise);
+            b.Draw(Game1.staminaRect, bar, energy <= 1000 ? Color.OrangeRed : Color.Turquoise);
+        if (reserveWidth > 0)
+            b.Draw(Game1.staminaRect, new Rectangle(bar.X + reserveWidth - 1, bar.Y - 2, 3, bar.Height + 4), Color.Gold);
     }
 
     private static void ConfirmRemoval(Building h, Action back)

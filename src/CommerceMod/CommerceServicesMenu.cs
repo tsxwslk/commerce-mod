@@ -94,7 +94,7 @@ internal sealed class CommerceServicesMenu : IClickableMenu
         else if (description is not null)
             SpriteText.drawString(b, description, xPositionOnScreen + width - Margin - descriptionWidth,
                 yPositionOnScreen + ContentStart, width: descriptionWidth);
-        drawBanner?.Invoke(b, new Rectangle(xPositionOnScreen + Margin, yPositionOnScreen + Header, width - 2 * Margin, 88));
+        drawBanner?.Invoke(b, new Rectangle(xPositionOnScreen + Margin, yPositionOnScreen + ContentStart - 88, width - 2 * Margin, 88));
         if (portrait is not null)
             b.Draw(portrait, portraitBounds, Color.White);
 

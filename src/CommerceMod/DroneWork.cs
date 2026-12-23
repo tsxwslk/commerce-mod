@@ -1,11 +1,12 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using HarmonyLib;
 using Microsoft.Xna.Framework;
-using Microsoft.Xna.Framework.Graphics;
 using StardewValley;
 using StardewValley.Buildings;
 using StardewValley.Locations;
+using StardewValley.Objects;
 using StardewValley.TerrainFeatures;
 using StardewValley.Tools;
 using Object = StardewValley.Object;
@@ -14,169 +15,204 @@ namespace CommerceMod;
 
 internal static partial class CompanionDrone
 {
-    private const int Radius = 5;
-    private const float CooldownTolerance = 0.0001f;
-    private static (Tree Tree, Vector2 Tile, Axe Axe)? markedTree;
-    private static Object? markedStone;
+    private static Axe? axe;
     private static DronePickaxe? drill;
-    private static float workCooldown;
-    private static float beamTime;
-    private static Vector2 beamEnd;
-    private static Color beamColor;
+    private static Tool? workTool;
+    private static float workTimer;
+    private static int magnetRadius;
 
-    // Only used transiently on a validated stone. Keep vanilla drops, mining XP and ladders,
-    // but skip the tool's melee hit and never change the farmer's tool or stamina.
+    // Never call Axe.DoFunction over an area: that would also hit fruit trees and placed equipment.
     private sealed class DronePickaxe : Pickaxe
     {
-        public DronePickaxe() => isEfficient.Value = true;
+        public DronePickaxe()
+        {
+            isEfficient.Value = true;
+            PlayUseSounds = false;
+            additionalPower.Value = 10000;
+        }
         public override bool isHeavyHitter() => false;
     }
 
     private static void RegisterWork(Harmony harmony)
     {
-        harmony.Patch(AccessTools.DeclaredMethod(typeof(Tree), nameof(Tree.performToolAction)),
-            prefix: new HarmonyMethod(typeof(CompanionDrone), nameof(BeforeChop)),
-            postfix: new HarmonyMethod(typeof(CompanionDrone), nameof(AfterChop)));
-        harmony.Patch(AccessTools.DeclaredMethod(typeof(Pickaxe), nameof(Pickaxe.DoFunction)),
-            prefix: new HarmonyMethod(typeof(CompanionDrone), nameof(BeforeMining)),
-            postfix: new HarmonyMethod(typeof(CompanionDrone), nameof(AfterMining)));
+        harmony.Patch(AccessTools.DeclaredMethod(typeof(Debris), "playerInRange"),
+            postfix: new HarmonyMethod(typeof(CompanionDrone), nameof(Magnet)));
+        harmony.Patch(AccessTools.DeclaredMethod(typeof(Farmer), nameof(Farmer.takeDamage)),
+            transpiler: new HarmonyMethod(typeof(CompanionDrone), nameof(InterceptDamage)));
     }
 
-    private static void BeforeChop(Tree __instance, out float __state) => __state = __instance.health.Value;
-
-    private static void AfterChop(Tree __instance, Tool? t, int explosion, Vector2 tileLocation, float __state)
+    // Let vanilla handle flight, pickup delay, inventory space, collection and artifact rewards.
+    private static void Magnet(Debris __instance, Vector2 position, Farmer farmer, ref bool __result)
     {
-        if (t is Axe axe && explosion == 0 && __instance.health.Value < __state && axe.getLastFarmerToUse() == Game1.player
-            && axe == Game1.player.CurrentTool && flightMap != null && __instance.Location == flightMap
-            && Hangar is Building h && Enabled(h, Wood) && CanChop(flightMap, __instance, tileLocation))
-            markedTree = (__instance, tileLocation, axe);
+        if (!__result && magnetRadius > 0 && farmer == Game1.player && farmer.currentLocation == flightMap
+            && __instance.DroppedByPlayerID.Value != farmer.UniqueMultiplayerID && !Game1.eventUp)
+            __result = Vector2.DistanceSquared(position + new Vector2(32), farmer.StandingPixel.ToVector2()) <= magnetRadius * magnetRadius;
     }
 
-    private static bool CanChop(GameLocation map, Tree tree, Vector2 tile) =>
-        tree.treeType.Value is "1" or "2" or "3" && tree.growthStage.Value >= 5 && tree.health.Value > 0
-        && !tree.isTemporaryGreenRainTree.Value && !tree.tapped.Value && !tree.stump.Value && !tree.falling.Value
-        && !map.Objects.ContainsKey(tile) && map.terrainFeatures.TryGetValue(tile, out var current) && current == tree;
-
-    private static void BeforeMining(Pickaxe __instance, GameLocation location, int x, int y, Farmer who,
-        out (Object Stone, int Health)? __state)
+    private static void Spend(Building h, int cost, Job job, int count = 1)
     {
-        __state = null;
-        if (location is MineShaft && location == flightMap && who == Game1.player && __instance == who.CurrentTool
-            && location.Objects.TryGetValue(new Vector2(x / 64, y / 64), out var stone) && stone.IsBreakableStone())
-            __state = (stone, stone.MinutesUntilReady);
+        today[(int)job] += count;
+        int before = Energy(h);
+        SetEnergy(h, before - cost);
+        int reserve = Reserve(h);
+        if ((before > reserve && before - cost <= reserve) || before == cost)
+            Game1.addHUDMessage(new HUDMessage(T("low")));
     }
 
-    private static void AfterMining((Object Stone, int Health)? __state)
+    private static bool Due(ref float timer, float elapsed, float interval)
     {
-        if (__state is { } hit && hit.Stone.MinutesUntilReady < hit.Health && hit.Stone.MinutesUntilReady > 0
-            && Hangar is Building h && Enabled(h, Mine))
-            markedStone = hit.Stone;
+        timer -= elapsed;
+        if (timer > 0.0001f) return false;
+        timer += interval;
+        return true;
     }
 
     private static void Work(Building h, GameLocation map, Farmer player, float elapsed)
     {
-        beamTime -= elapsed;
-        workCooldown = Math.Max(0, workCooldown - elapsed);
+        Animate(elapsed);
+        Protect(h, map, player, elapsed);
+        magnetRadius = Energy(h) > 0 && Enabled(h, "magnet") ? Radius(h, "magnet") * 64 : 0;
+        // A switch cancels the previous job immediately. Wait a full interval before the
+        // first pulse so that scrolling past an axe or hoe never clears a patch by accident.
+        Tool? selected = player.CurrentTool;
+        if (selected is not (Axe or Pickaxe or WateringCan or Hoe or MeleeWeapon) || Available(h) <= 0 || Game1.IsChatting || player.isRidingHorse() || player.IsSitting())
+        {
+            workTool = null;
+            return;
+        }
         Vector2 origin = player.TilePoint.ToVector2();
-        if (markedTree is { } tree && (Vector2.DistanceSquared(origin, tree.Tile) > Radius * Radius || !CanChop(map, tree.Tree, tree.Tile)))
-            markedTree = null;
-        if (markedStone is { } stone && (Vector2.DistanceSquared(origin, stone.TileLocation) > Radius * Radius
-            || !map.Objects.TryGetValue(stone.TileLocation, out var current) || current != stone))
-            markedStone = null;
-
-        if (Protect(h, map, player, elapsed) || workCooldown > CooldownTolerance)
-            return;
-        workCooldown = 1;
-        if (Energy(h) < 2)
-            return;
-        if (markedTree is { } target && Enabled(h, Wood))
+        if (selected is Hoe && (!Farmland(map) || !Enabled(h, "hoe") || player.isMoving() || player.UsingTool
+            || !player.CanMove || Game1.fadeToBlack))
         {
-            if (!player.Items.Contains(target.Axe) || target.Axe.getLastFarmerToUse() != player)
-                markedTree = null;
-            else if (ClearPath(map, origin, target.Tile))
+            workTool = null;
+            return;
+        }
+        float interval = selected switch { Axe => 0.8f, Pickaxe => 0.6f, Hoe => 0.75f, _ => 0.5f };
+        if (workTool != selected || (selected is Hoe && plotCenter != origin))
+        {
+            workTool = selected;
+            workTimer = interval;
+            plotCenter = origin;
+        }
+        if (!Due(ref workTimer, elapsed, interval)) return;
+        switch (selected)
+        {
+            case Axe when Enabled(h, Wood):
+                string? woodArea = map switch
+                {
+                    Farm => "woodFarm", IslandWest => "woodIsland", Town => "town",
+                    Forest or Woods or Mountain or Railroad or MineShaft => "wild", _ => null
+                };
+                if (woodArea != null && Enabled(h, woodArea)) Cut(h, map, player, origin);
+                break;
+            case Pickaxe when Enabled(h, Mine):
+                string? mineArea = map switch
+                {
+                    Farm => "mineFarm", IslandWest => "mineIsland", VolcanoDungeon => "volcano",
+                    Mountain or MineShaft { mineLevel: MineShaft.quarryMineShaft } => "quarry",
+                    MineShaft { mineLevel: > 120 } => "skull", MineShaft => "mines", _ => null
+                };
+                if (mineArea != null && Enabled(h, mineArea)) Excavate(h, map, player, origin);
+                break;
+            case WateringCan when Farmland(map) && Enabled(h, "water"):
+                Water(h, map, origin);
+                break;
+            case Hoe:
+                Till(h, map, origin);
+                workTimer = float.PositiveInfinity; // one plot per stop, not a continuous dig loop
+                break;
+            case MeleeWeapon blade when blade.isScythe() && Enabled(h, "scythe"):
+                Reap(h, map, player, origin, blade);
+                break;
+        }
+    }
+
+    private static Vector2 Center(Vector2 tile) => tile * 64 + new Vector2(32);
+    private static bool Natural(Object item) => (item.GetType() == typeof(Object) || item.GetType() == typeof(ColoredObject))
+        && !item.bigCraftable.Value && !item.isTemporarilyInvisible
+        && !item.questItem.Value && !item.IsSpawnedObject && item.heldObject.Value == null;
+
+    private static bool AllowedTree(Building h, GameLocation map, Tree tree, Vector2 tile)
+    {
+        if (tree.GetType() != typeof(Tree) || tree.tapped.Value || tree.falling.Value || tree.health.Value <= 0
+            || map.Objects.ContainsKey(tile) || tree.isTemporaryGreenRainTree.Value || tree.Location != map || tree.Tile != tile
+            || (map is Town && tile.X < 100 && map.getTileIndexAt((int)tile.X, (int)tile.Y, "Paths") is 9 or 10 or 11))
+            return false;
+        string? species = tree.treeType.Value switch
+        {
+            "1" => "oak", "2" => "maple", "3" => "pine", "7" => "mushroom", "8" => "mahogany",
+            "13" => "mystic", "6" or "9" or "10" or "11" or "12" => "special", _ => null
+        };
+        return species != null && Enabled(h, species) && Enabled(h, tree.stump.Value ? "stump" :
+            tree.growthStage.Value switch { 0 => "seed", < 5 => "young", _ => "mature" });
+    }
+
+    private static bool NativeClump(ResourceClump c) => c.GetType() == typeof(ResourceClump)
+        && c.width.Value == 2 && c.height.Value == 2 && c.health.Value > 0
+        && (string.IsNullOrEmpty(c.textureName.Value) || (c.parentSheetIndex.Value == ResourceClump.quarryBoulderIndex
+            && c.textureName.Value is @"TileSheets\Objects_2" or "TileSheets/Objects_2"));
+
+    private static bool BreakClump(GameLocation map, ResourceClump c, Tool tool) =>
+        map.resourceClumps.Contains(c) && c.destroy(tool, map, c.Tile) && map.resourceClumps.Remove(c);
+
+    private static void Cut(Building h, GameLocation map, Farmer player, Vector2 origin)
+    {
+        int r = Radius(h, Wood), left = 10;
+        bool InRange(Vector2 t) => Vector2.DistanceSquared(t, origin) <= r * r;
+        axe ??= new Axe { lastUser = player, PlayUseSounds = false };
+        axe.UpgradeLevel = 9; // vanilla Tree's 10 damage tier, without changing the player's axe
+        void Done(Vector2 tile, int cost)
+        {
+            left--;
+            Spend(h, cost, Job.Wood);
+            Flash(h, Center(tile), Color.SpringGreen, 0, true);
+        }
+        foreach (var c in map.resourceClumps.ToArray())
+        {
+            if (left == 0) return;
+            if (!InRange(c.Tile) || !NativeClump(c)) continue;
+            int cost = c.parentSheetIndex.Value switch
             {
-                float before = target.Tree.health.Value;
-                target.Tree.performToolAction(target.Axe, 0, target.Tile);
-                if (target.Tree.health.Value < before || target.Tree.falling.Value)
-                    Spend(h, 2, target.Tile * 64 + new Vector2(32), Color.Gold);
-                return;
+                600 when Enabled(h, "bigStump") => 8,
+                602 when Enabled(h, "log") && !(map is Forest && c.Tile == new Vector2(1, 6)) => 10,
+                _ => 0
+            };
+            if (cost > 0 && Available(h) >= cost && BreakClump(map, c, axe)) Done(c.Tile, cost);
+        }
+        // Snapshot before calling any game code that can mutate the collection.
+        var trees = map.terrainFeatures.Pairs.Where(p => p.Value is Tree && InRange(p.Key))
+            .OrderBy(p => Vector2.DistanceSquared(p.Key, origin)).ToArray();
+        foreach (var (tile, feature) in trees)
+        {
+            if (left == 0) return;
+            if (feature is not Tree tree || !AllowedTree(h, map, tree, tile)) continue;
+            int cost = tree.stump.Value ? 2 : 5;
+            if (Available(h) < cost) continue;
+            float before = tree.health.Value;
+            bool remove = tree.performToolAction(axe, 0, tile);
+            if (remove) map.terrainFeatures.Remove(tile);
+            if (!remove && before == tree.health.Value && !tree.falling.Value) continue;
+            Done(tile, cost);
+            // The falling tree must stay in the map until vanilla spawns its wood.
+            if (tree.falling.Value && tree.stump.Value && Enabled(h, "stump") && Available(h) >= 2)
+            {
+                tree.performToolAction(axe, 0, tile);
+                if (tree.health.Value <= 0) Spend(h, 2, Job.Wood);
             }
         }
-        if (map is not MineShaft shaft || shaft.getMineArea() == MineShaft.quarryMineShaft || !Enabled(h, Mine)
-            || player.Items.OfType<Pickaxe>().FirstOrDefault() is not Pickaxe pick
-            || FindStone(shaft, origin) is not Object node)
-            return;
-
-        Vector2 tile = node.TileLocation;
-        int health = node.MinutesUntilReady;
-        drill ??= new DronePickaxe();
-        drill.UpgradeLevel = pick.UpgradeLevel;
-        drill.additionalPower.Value = pick.additionalPower.Value;
-        drill.DoFunction(map, (int)tile.X * 64 + 32, (int)tile.Y * 64 + 32, 0, player);
-        if (node.MinutesUntilReady < health || !map.Objects.ContainsKey(tile))
-            Spend(h, 2, tile * 64 + new Vector2(32), Color.Cyan);
-    }
-
-    private static Object? FindStone(MineShaft map, Vector2 origin)
-    {
-        Object? best = null;
-        int bestScore = int.MaxValue;
-        for (int y = -Radius; y <= Radius; y++)
-        for (int x = -Radius; x <= Radius; x++)
-        {
-            int distance = x * x + y * y;
-            Vector2 tile = origin + new Vector2(x, y);
-            if (distance > Radius * Radius || !map.Objects.TryGetValue(tile, out var node) || !node.IsBreakableStone()
-                || node.TileLocation != tile)
-                continue;
-            int score = node == markedStone ? -1 : distance + (IsOre(node.ItemId) ? 0 : Radius * Radius + 1);
-            if (score < bestScore && ClearPath(map, origin, tile))
+        if (Enabled(h, "twig"))
+            foreach (var (tile, item) in map.Objects.Pairs.Where(p => InRange(p.Key) && p.Value.IsTwig()).ToArray())
             {
-                best = node;
-                bestScore = score;
+                if (left == 0 || Available(h) < 1) break;
+                if (ClearLitter(map, tile, item, axe)) Done(tile, 1);
             }
-        }
-        return best;
     }
 
-    private static bool IsOre(string id) => id is "751" or "290" or "764" or "765" or "95" or "849" or "850"
-        or "2" or "4" or "6" or "8" or "10" or "12" or "14" or "25" or "44" or "46" or "75" or "76" or "77"
-        or "BasicCoalNode0" or "BasicCoalNode1";
-
-    private static bool ClearPath(GameLocation map, Vector2 from, Vector2 to)
+    private static bool ClearLitter(GameLocation map, Vector2 tile, Object item, Tool tool)
     {
-        int steps = (int)Math.Ceiling(Vector2.Distance(from, to) * 4);
-        for (int i = 1; i <= steps; i++)
-        {
-            Vector2 tile = Vector2.Lerp(from, to, (float)i / steps) + new Vector2(0.5f);
-            tile = tile.ToPoint().ToVector2();
-            if (!map.isTileOnMap(tile) || map.getTileIndexAt((int)tile.X, (int)tile.Y, "Back") < 0
-                || !map.isTilePassable(tile) || map.isWaterTile((int)tile.X, (int)tile.Y))
-                return false;
-        }
-        return true;
-    }
-
-    private static void Spend(Building h, int cost, Vector2 end, Color color)
-    {
-        int energy = Energy(h);
-        SetEnergy(h, energy - cost);
-        if (energy >= 2 && energy - cost < 2)
-            Game1.addHUDMessage(new HUDMessage(T("low")));
-        beamTime = 0.16f;
-        beamEnd = end;
-        beamColor = color;
-    }
-
-    private static void DrawBeam(SpriteBatch b, Vector2 start)
-    {
-        if (beamTime <= 0)
-            return;
-        Vector2 end = Game1.GlobalToLocal(Game1.viewport, beamEnd);
-        Vector2 delta = end - start;
-        float angle = MathF.Atan2(delta.Y, delta.X);
-        b.Draw(Game1.staminaRect, start, null, beamColor * 0.6f, angle, new Vector2(0, 0.5f), new Vector2(delta.Length(), 6), SpriteEffects.None, 1);
-        b.Draw(Game1.staminaRect, start, null, Color.White, angle, new Vector2(0, 0.5f), new Vector2(delta.Length(), 2), SpriteEffects.None, 1);
-        b.Draw(Game1.staminaRect, new Rectangle((int)end.X - 5, (int)end.Y - 5, 10, 10), beamColor);
+        if (!Natural(item) || item.TileLocation != tile || !map.Objects.TryGetValue(tile, out var current) || current != item
+            || !item.performToolAction(tool)) return false;
+        item.performRemoveAction();
+        return map.Objects.Remove(tile);
     }
 }

@@ -31,8 +31,16 @@ foreach ($locale in 'default','zh') {
     $names = Get-Content "$pack/i18n/$locale.json" -Raw | ConvertFrom-Json -AsHashtable
     $ui = Get-Content "$src/CommerceMod/i18n/$locale.json" -Raw | ConvertFrom-Json -AsHashtable
     if (!$names['drone-name'] -or !$names['drone-description']) { throw "Missing hangar text in $locale" }
-    foreach ($key in 'title','launch','recall','mine','wood','guard','status','low','charge','store','permit','permit-confirm','hint') {
+    foreach ($key in 'title','launch','recall','mine','wood','guard','status','low','charge','store','permit','permit-confirm','hint',
+        'overview','farm','battery','species','woodAreas','woodTypes','woodFarm','woodIsland','twig','bigStump','log',
+        'mineAreas','mineFarm','mineIsland','rocks','boulder','ores','strategy0','strategy1','strategy2',
+        'tool-help','scythe','crates','weeds','pasture','blueGrass','caveGrass','water','hoe','hoe-help','harvest','fruit','bees','laser','shield','emp','magnet','hold','overnight',
+        'guardRange','woodRange','mineRange','waterRange','harvestRange','magnetRange','preview','reserve-only') {
         if (!$ui["drone.$key"]) { throw "Missing drone.$key in $locale" }
+    }
+    if ($ui['drone.power'] -notmatch '\{\{value\}\} / 10000$') { throw "Stale energy capacity in $locale" }
+    foreach ($stat in 'hits','wood','rocks','soil','water','crops','mow') {
+        if (!$ui['drone.today'].Contains("{{$stat}}")) { throw "Missing daily counter $stat in $locale" }
     }
     if ($locale -eq 'default') { $english = $ui; continue }
     foreach ($key in $english.Keys -like 'drone.*') {

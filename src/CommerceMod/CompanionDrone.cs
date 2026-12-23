@@ -58,9 +58,9 @@ internal static partial class CompanionDrone
             if (MarketStock.IsCommerceFarmHost())
                 sprite = helper.GameContent.Load<Texture2D>("Mods/tsxwslk.CommerceMod/CompanionDrone");
         };
-        helper.Events.GameLoop.ReturnedToTitle += (_, _) => { sprite = null; ResetFlight(); demolitionPermit = null; };
+        helper.Events.GameLoop.ReturnedToTitle += (_, _) => { sprite = null; ResetDay(); demolitionPermit = null; };
         helper.Events.GameLoop.DayEnding += (_, _) => { if (Hangar is Building hangar) RechargeOvernight(hangar); };
-        helper.Events.GameLoop.DayStarted += (_, _) => { ResetFlight(); demolitionPermit = null; };
+        helper.Events.GameLoop.DayStarted += (_, _) => { ResetDay(); demolitionPermit = null; };
         helper.Events.Player.Warped += (_, e) => { if (e.IsLocalPlayer) ResetFlight(); };
         helper.Events.GameLoop.UpdateTicked += (_, _) => Update((float)Game1.currentGameTime.ElapsedGameTime.TotalSeconds);
         helper.Events.Display.RenderedWorld += (_, e) => DrawFlight(e.SpriteBatch);
@@ -79,12 +79,21 @@ internal static partial class CompanionDrone
     {
         flightMap = null;
         clock = 0;
-        markedTree = null;
-        markedStone = null;
+        axe = null;
         drill = null;
-        workCooldown = 1;
-        beamTime = 0;
-        guardCooldown = scanCooldown = 0;
+        workTool = null;
+        previewTime = 0;
+        magnetRadius = 0;
+        effects.Clear();
+        scythe = null;
+        guardTimer = 0;
+    }
+
+    private static void ResetDay()
+    {
+        ResetFlight();
+        empCooldown = shieldCooldown = shieldTime = 0;
+        Array.Clear(today);
     }
 
     private static void ToggleFlight(Building hangar)
@@ -93,6 +102,7 @@ internal static partial class CompanionDrone
             return;
         hangar.modData[FlyingKey] = Flying(hangar) ? "0" : "1";
         demolitionPermit = null;
+        shieldTime = 0;
         ResetFlight();
     }
 
@@ -110,7 +120,11 @@ internal static partial class CompanionDrone
         if (player.currentLocation is not GameLocation map || map != Game1.currentLocation || Game1.eventUp
             || player.health <= 0 || Game1.currentMinigame != null || Game1.dialogueUp || Game1.globalFade
             || Game1.isFestival() || Game1.activeClickableMenu != null || !Game1.shouldTimePass())
+        {
+            magnetRadius = 0;
+            workTool = null;
             return;
+        }
 
         elapsed = Math.Clamp(elapsed, 0, 0.1f);
         clock += elapsed;
@@ -128,8 +142,8 @@ internal static partial class CompanionDrone
             return;
         Vector2 center = Game1.GlobalToLocal(Game1.viewport, position);
         center.Y += MathF.Sin(clock * 3.4f) * 5;
-        DrawBeam(b, center);
-        DrawSprite(b, center, (int)(clock * 18) % 4, 3, Color.White, 1);
+        DrawEffects(b, center, hangar);
+        DrawSprite(b, center, (int)(clock * 18) % 4, 3, Energy(hangar) <= 1000 && MathF.Sin(clock * 6) > 0 ? Color.Salmon : Color.White, 1);
     }
 
     private static void DrawDock(Building __instance, SpriteBatch b)
