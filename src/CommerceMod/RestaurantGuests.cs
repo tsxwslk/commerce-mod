@@ -152,7 +152,14 @@ internal sealed class RestaurantGuests
         }
     }
 
-    internal static bool UsingFarmApproach => instance.guests.Any(guest => guest.Stage is Stage.FromBus or Stage.ToDoor or Stage.ToBus);
+    // A steady stream of café customers can keep the road busy all day. Yield to
+    // villagers once a guest is clear of the entrance, not only after reaching a shop.
+    internal static bool AtFarmEntrance => instance.guests.Any(guest => guest.Stage switch
+    {
+        Stage.FromBus => MarketRetail.NearEntrance(guest.Position, guest.Entrance.BusDoor),
+        Stage.ToDoor or Stage.ToBus => MarketRetail.NearEntrance(guest.Position, guest.Entrance.FarmDoor),
+        _ => false
+    });
 
     internal RestaurantGuests(IModHelper helper, MarketRetail retail, string modId)
     {
@@ -161,7 +168,7 @@ internal sealed class RestaurantGuests
         ledger = retail.Ledger;
         instance = this;
         helper.Events.GameLoop.UpdateTicked += (_, _) =>
-            Update((float)Game1.currentGameTime.ElapsedGameTime.TotalSeconds, retail.UsingFarmApproach);
+            Update((float)Game1.currentGameTime.ElapsedGameTime.TotalSeconds, retail.AtFarmEntrance);
         helper.Events.GameLoop.SaveLoaded += (_, _) =>
         {
             var content = helper.GameContent;
@@ -196,7 +203,7 @@ internal sealed class RestaurantGuests
         lastObservedMinute = -1;
     }
 
-    private void Update(float elapsed, bool retailOnApproach)
+    private void Update(float elapsed, bool retailAtEntrance)
     {
         if (!MarketStock.IsCommerceFarmHost() || Game1.eventUp || !Game1.shouldTimePass())
             return;
@@ -214,7 +221,7 @@ internal sealed class RestaurantGuests
             }
         }
         lastObservedMinute = now;
-        if (!retailOnApproach && !guests.Any(guest => guest.Stage is Stage.FromBus or Stage.ToDoor))
+        if (!retailAtEntrance && !guests.Any(guest => guest.Stage is Stage.FromBus or Stage.ToDoor))
         {
             var priority = now % DrinkShopInterval == ArrivalInterval ? drinksFirst : services;
             foreach (MealService service in priority)
@@ -227,7 +234,7 @@ internal sealed class RestaurantGuests
         elapsed = Math.Clamp(elapsed, 0, 0.1f);
         for (int i = 0; i < guests.Count;)
         {
-            if (Advance(guests[i], now, elapsed))
+            if (Advance(guests[i], now, elapsed, retailAtEntrance))
                 i++;
             else
             {
@@ -329,7 +336,7 @@ internal sealed class RestaurantGuests
         return false;
     }
 
-    private bool Advance(Guest guest, int now, float elapsed)
+    private bool Advance(Guest guest, int now, float elapsed, bool retailAtEntrance)
     {
         bool roomExists = guest.Entrance.Farm.buildings.Contains(guest.Building)
             && FarmRestaurant.GetRoom(guest.Building) == guest.Room;
@@ -354,6 +361,9 @@ internal sealed class RestaurantGuests
         switch (guest.Stage)
         {
             case Stage.FromBus:
+                // A shopper may have arrived while this guest was walking from the bus.
+                if (retailAtEntrance)
+                    return true;
                 if (!MarketRetail.IsWalkable(guest.Entrance.Farm, guest.Entrance.FarmDoor))
                     return Leave(guest);
                 Enter(guest, guest.Entrance.Farm, guest.Entrance.FarmDoor);

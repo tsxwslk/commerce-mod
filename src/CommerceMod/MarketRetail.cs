@@ -16,6 +16,7 @@ internal sealed class MarketRetail
 {
     private const string OpenKey = "tsxwslk.CommerceMod/StallOpen";
     private const int MinutesBetweenArrivals = 10;
+    private const int EntranceRadius = 2 * Game1.tileSize;
 
     private static readonly Point[] Steps = { new(0, 1), new(1, 0), new(0, -1), new(-1, 0) };
     private readonly ITranslationHelper translation;
@@ -28,7 +29,7 @@ internal sealed class MarketRetail
 
     private sealed record Visit(Farm Farm, NPC Buyer, GameLocation Origin, Vector2 OriginPosition, int OriginFacing, int OriginSpeed,
         float OriginAddedSpeed, bool OriginIgnoredSchedule, int DepartureTime, int ScheduleTime,
-        Point Entrance, int Deadline, GameLocation Location, Point Destination, VisitStage Stage,
+        Point FarmEntrance, Point ReturnTile, int Deadline, GameLocation Location, Point Destination, VisitStage Stage,
         PathFindController? Movement, Building? Shop, Offer? Offer, HashSet<Building> AttemptedShops,
         HashSet<Furniture> SkippedCounters, MarketShopping Shopping);
 
@@ -48,7 +49,14 @@ internal sealed class MarketRetail
         helper.Events.GameLoop.ReturnedToTitle += (_, _) => visits.Clear();
     }
 
-    internal bool UsingFarmApproach => visits.Values.Any(visit => visit.Location == visit.Farm);
+    // Real villagers use path controllers. Keep their outdoor walks serialized, but
+    // reserve only the shared doorway for the separately animated dining guests.
+    private bool UsingFarmApproach => visits.Values.Any(visit => visit.Location == visit.Farm);
+    internal bool AtFarmEntrance => visits.Values.Any(visit => visit.Location == visit.Farm
+        && NearEntrance(visit.Buyer.Position, visit.FarmEntrance));
+
+    internal static bool NearEntrance(Vector2 position, Point entrance) =>
+        Vector2.DistanceSquared(position, entrance.ToVector2() * Game1.tileSize) <= EntranceRadius * EntranceRadius;
 
     internal static bool IsOpen(Furniture table) => table.IsTable() &&
         (table.modData.TryGetValue(OpenKey, out string? value) ? value == "1" : MarketStock.IsMarketFurniture(table));
@@ -84,7 +92,7 @@ internal sealed class MarketRetail
             || Game1.eventUp || !Game1.shouldTimePass())
             return;
 
-        if (UsingFarmApproach || RestaurantGuests.UsingFarmApproach || !RetailVillagers.IsRetailDay)
+        if (UsingFarmApproach || RestaurantGuests.AtFarmEntrance || !RetailVillagers.IsRetailDay)
             return;
 
         lastCheckTime = Game1.timeOfDay;
@@ -143,7 +151,7 @@ internal sealed class MarketRetail
                 WarpBuyer(buyer, farm, start);
             Point destination = shopRoute?.Door ?? stall!.Counter;
             var arrival = new Visit(farm, buyer, origin, startPosition, startFacing, speed, addedSpeed,
-                ignoredSchedule, Game1.timeOfDay, scheduleTime, start, deadline, farm, destination,
+                ignoredSchedule, Game1.timeOfDay, scheduleTime, entrance, start, deadline, farm, destination,
                 shopRoute is null ? VisitStage.ToCounter : VisitStage.ToShop, null, shopRoute?.Shop, stall?.Offer, attempted, new(), shopping);
             Move(arrival, farm, route, destination, arrival.Stage, stall?.Offer);
             Ledger.RecordArrival(farm, buyer.Name, now, shopping);
@@ -187,7 +195,7 @@ internal sealed class MarketRetail
                     Move(active, active.Location, nearby.Path, nearby.Counter, VisitStage.ToCounter, nearby.Offer);
                 }
                 else if (active.Shop is null)
-                    WalkToExit(active, active.Farm, active.Entrance, VisitStage.ToFarmExit);
+                    WalkToExit(active, active.Farm, active.ReturnTile, VisitStage.ToFarmExit);
                 else if (FarmShop.GetInsideDoor(active.Location) is Point insideDoor)
                     WalkToExit(active, active.Location, insideDoor, VisitStage.ToShopExit);
                 else
@@ -244,7 +252,7 @@ internal sealed class MarketRetail
             Move(active with { Shop = next.Shop }, active.Farm, next.Path, next.Door, VisitStage.ToShop);
             return;
         }
-        WalkToExit(active, active.Farm, active.Entrance, VisitStage.ToFarmExit);
+        WalkToExit(active, active.Farm, active.ReturnTile, VisitStage.ToFarmExit);
     }
 
     private static bool HasTimeToShop(Visit active) => active.Deadline - Utility.ConvertTimeToMinutes(Game1.timeOfDay) >= 30;
