@@ -97,7 +97,7 @@
   "drone.fruit": "Pick tree fruit",
   "drone.forage": "Gather forage",
   "drone.weeds": "Weeds",
-  "drone.cleanup-info": "Grass and blue grass are protected by default. If enabled, hay uses your scythe's odds. Grass is cut even if silos are full.",
+  "drone.cleanup-info": "Mows nearest first, up to 20 tiles per 0.5s. Grass and blue grass are protected by default. If enabled, your scythe's hay odds apply. Full silos don't stop mowing.",
   "drone.hold": "Combat reserve",
   "drone.overnight": "Overnight recharge",
   "drone.dock-only": "Visit the hangar to transfer gems",

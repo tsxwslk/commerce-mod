@@ -65,37 +65,52 @@ internal static partial class CompanionDrone
         }
     }
 
+    private const string MowCue = "swordswipe";
+    private static int mowRadius;
+    private static Vector2[] mowOffsets = Array.Empty<Vector2>();
+
+    // Sort offsets only when the radius changes. Plot's row order breaks distance ties
+    // consistently, regardless of the insertion order of objects and terrain features.
+    private static Vector2[] MowOffsets(int radius)
+    {
+        if (mowRadius != radius)
+        {
+            mowOffsets = Plot(Vector2.Zero, 2 * radius + 1)
+                .Where(offset => offset.LengthSquared() <= radius * radius)
+                .OrderBy(offset => offset.LengthSquared()).ToArray();
+            mowRadius = radius;
+        }
+        return mowOffsets;
+    }
+
     private static void Reap(Building h, GameLocation map, Farmer player, Vector2 origin, MeleeWeapon held)
     {
         bool inMine = map is MineShaft or VolcanoDungeon;
         if (!inMine && !Farmland(map) && map is not (Forest or Mountain or Woods or Railroad or Beach or Town)) return;
         int n = 0, budget = Math.Min(20, Available(h)), r = Radius(h, "harvest");
-        bool Nearby(Vector2 tile) => Vector2.DistanceSquared(origin, tile) <= r * r;
         // Never change the selected weapon's lastUser or trigger a melee swing.
         if (scythe?.ItemId != held.ItemId)
             scythe = new MeleeWeapon(held.ItemId) { lastUser = player, PlayUseSounds = false };
-        if (Enabled(h, "weeds"))
+        bool weeds = Enabled(h, "weeds"), pasture = Enabled(h, "pasture"), blue = Enabled(h, "blueGrass");
+        bool cave = inMine && Enabled(h, "caveGrass");
+        bool cutGrass = pasture || blue || cave;
+        foreach (var offset in weeds || cutGrass ? MowOffsets(r) : Array.Empty<Vector2>())
         {
-            foreach (var (tile, item) in map.Objects.Pairs.Where(p => Nearby(p.Key) && p.Value.IsWeeds()).ToArray())
+            if (n >= budget) break;
+            Vector2 tile = origin + offset;
+            if (map.Objects.TryGetValue(tile, out var item))
             {
-                if (n >= budget) break;
-                if (!ClearLitter(map, tile, item, scythe)) continue;
-                n++;
-                Flash(h, Center(tile), Color.SpringGreen, 0.5f);
+                if (!weeds || !item.IsWeeds() || !ClearLitter(map, tile, item, scythe)) continue;
             }
-        }
-        bool pasture = Enabled(h, "pasture"), blue = Enabled(h, "blueGrass"), cave = Enabled(h, "caveGrass");
-        if (pasture || blue || (cave && inMine))
-        {
-            foreach (var (tile, feature) in map.terrainFeatures.Pairs.Where(p => p.Value is Grass && Nearby(p.Key)).ToArray())
+            else
             {
-                if (n >= budget) break;
-                if (feature is not Grass grass || grass.GetType() != typeof(Grass) || grass.Location != map
-                    || grass.numberOfWeeds.Value <= 0 || map.Objects.ContainsKey(tile)) continue;
+                if (!cutGrass || !map.terrainFeatures.TryGetValue(tile, out var feature)
+                    || feature is not Grass grass || grass.GetType() != typeof(Grass) || grass.Location != map
+                    || grass.numberOfWeeds.Value <= 0) continue;
                 bool allowed = grass.grassType.Value switch
                 {
                     Grass.springGrass => pasture, Grass.blueGrass => blue,
-                    Grass.caveGrass or Grass.frostGrass or Grass.lavaGrass or Grass.caveGrass2 => cave && inMine,
+                    Grass.caveGrass or Grass.frostGrass or Grass.lavaGrass or Grass.caveGrass2 => cave,
                     _ => false
                 };
                 if (!allowed) continue;
@@ -103,14 +118,14 @@ internal static partial class CompanionDrone
                 grass.numberOfWeeds.Value = 0;
                 if (!grass.TryDropItemsOnCut(scythe, addAnimation: false)) continue;
                 map.terrainFeatures.Remove(tile);
-                n++;
-                Flash(h, Center(tile), Color.SpringGreen, 0.5f);
             }
+            n++;
+            Flash(h, Center(tile), Color.SpringGreen, 0.5f);
         }
         if (n > 0)
         {
             Spend(h, n, Job.Mow, n);
-            Sound(h, "swordswipe");
+            Sound(h, MowCue);
         }
         if (!inMine && Enabled(h, "harvest")) Harvest(h, map, player, origin);
     }

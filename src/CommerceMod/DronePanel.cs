@@ -53,7 +53,8 @@ internal static partial class CompanionDrone
         {
             if (Hangar != h) return;
             h.modData[Prefix + key] = value.ToString();
-            Game1.playSound("smallSelect");
+            if (key == "sounds" && value == 1) Sound(h, MowCue);
+            else Game1.playSound("smallSelect");
             Panel(h, atHangar, tab, group);
         }
         void Toggles(params string[] keys)

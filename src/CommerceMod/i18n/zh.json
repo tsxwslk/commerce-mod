@@ -97,7 +97,7 @@
   "drone.fruit": "采摘成熟果实",
   "drone.forage": "采集野生物品",
   "drone.weeds": "普通杂草",
-  "drone.cleanup-info": "牧草和蓝色牧草默认保留。开启后按手持镰刀的干草概率结算；没有空余筒仓时割草仍会移除牧草。",
+  "drone.cleanup-info": "从脚下由近到远割草，每半秒最多 20 格。普通和蓝色牧草默认保留。开启后按所持镰刀的概率产出干草，筒仓满时仍会割草。",
   "drone.hold": "战斗预留电量",
   "drone.overnight": "夜间自动充能",
   "drone.dock-only": "请到无人机棚存取",
