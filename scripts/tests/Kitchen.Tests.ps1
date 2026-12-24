@@ -9,7 +9,11 @@ $texture = 'Mods/tsxwslk.CommerceMod/Kitchen'
 $png = [IO.File]::ReadAllBytes((Join-Path $pack ($changes | Where-Object Target -eq $texture).FromFile))
 if ([Net.IPAddress]::NetworkToHostOrder([BitConverter]::ToInt32($png,16)) -ne 80 -or
     [Net.IPAddress]::NetworkToHostOrder([BitConverter]::ToInt32($png,20)) -ne 32) { throw 'Expected five 16x32 kitchen frames' }
-$uiKeys = @('location','host','occupied','full','changed','stock','available','empty','batch','blocked','idle','running','hint','missing','capacity')
+$range = $changes | Where-Object Target -eq 'Mods/tsxwslk.CommerceMod/Range'
+$wide = [IO.File]::ReadAllBytes((Join-Path $pack $range.FromFile))
+if ([Net.IPAddress]::NetworkToHostOrder([BitConverter]::ToInt32($wide,16)) -ne 5 * 48 -or
+    [Net.IPAddress]::NetworkToHostOrder([BitConverter]::ToInt32($wide,20)) -ne 32) { throw 'Expected idle and four active 48x32 range frames' }
+$uiKeys = @('location','space','host','occupied','full','changed','stock','available','empty','batch','blocked','idle','running','hint','missing','capacity')
 foreach ($locale in 'default','zh') {
     $names = Get-Content "$pack/i18n/$locale.json" -Raw | ConvertFrom-Json -AsHashtable
     $ui = Get-Content "$src/CommerceMod/i18n/$locale.json" -Raw | ConvertFrom-Json -AsHashtable

@@ -574,6 +574,19 @@ icon(43, () => {
   ball(11, 11, 2, 3, amber);
   bud(10, 9, green);
 });
+// Yellow soybeans and a seed packet in the two unused slots after the drinks.
+icon(44, () => {
+  stamp(4, 1, '32.....32/132..3431/.1212211./..1121...', green);
+  const bean = { b: brown[1], w: snow, t: 'ffdf76', s: 'e8a33e' };
+  for (const [x, y] of [[3, 5], [8, 5], [1, 9], [10, 9], [5, 10]])
+    stamp(x, y, '.ttt./twttt/ttbst/.sssb/.bbb.', bean, x > 6);
+});
+icon(45, () => {
+  stamp(0, 2, packet, { A: '402538', B: 'fff4bf', C: 'ffe39b', D: 'e8af41', E: 'ae612f' });
+  stamp(4, 6, '.lg..gl/..gggg./.bbb.b./bwtbbtb/btsbbtb/.bb..b.', {
+    g: green[1], l: green[3], b: brown[0], w: snow, t: cream[3], s: amber[2],
+  });
+}, false);
 save('Items', items);
 const crops = canvas(256, 128);
 const field = {
@@ -601,6 +614,7 @@ const sowing = [
   ['...r/..s./.rtr/rwws/.rsr', '..r/.rt/rwh/.rr'],
   ['23..1/.1321/..10./..hr./..r..', '..21/321./.10./.hr.'],
   ['..b./.rs./rtbw/b.w.', 'b.../.sr./.btr/.w.b'],
+  ['.bb./bwtb/btsb/.bb.', '.b./btb/.b.'],
 ];
 function sow(i, alternate) {
   const [large, small] = sowing[i];
@@ -845,6 +859,22 @@ function celery(j) {
     stamp(x - 2, y, '..3../.343./3.213/43132/.122./..1..', field, x > 7);
   }
 }
+function soybean(j) {
+  const top = 34 - 5 * j;
+  stem(7, 28, 7, top + 1);
+  for (let y = top, k = 0; y < 26; y += 5, k++) {
+    const x = k % 2 ? 11 : 4;
+    stem(7, y + 4, x, y + 1);
+    stamp(x - 2, y, '2332./34221/22111/.111.', field, x > 7);
+    if (k === 0) stamp(7, y - 2, '...32/.2341/2321./11...', field);
+    if (j === 4) stamp(14 - x, y + 3, 'nw/mn', field);
+    if (j >= 4 && y < 24) stamp(x - 2, y + 4, '122./2342/1311/.11.', field, x > 7);
+  }
+  if (j === 5) {
+    for (const [x, y] of [[8, 12], [3, 15], [10, 19], [5, 21]])
+      stamp(x, y, '.1./sts/hts/str/hts/.sr/.r.', field, x < 7);
+  }
+}
 const plants = [
   chestnut,
   shield,
@@ -853,6 +883,7 @@ const plants = [
   arrowhead,
   celery,
   (j) => ricePlant(j, true),
+  soybean,
 ];
 // Catch duplicate silhouettes even if the palette changes. The two seed placements
 // share one phase, so compare height only from first sprout through harvest.

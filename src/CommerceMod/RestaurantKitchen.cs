@@ -15,12 +15,13 @@ internal static class RestaurantKitchen
 {
     internal const string Stove = "(BC)tsxwslk.CommerceMod_CommercialStove";
     internal const string Fridge = "(BC)tsxwslk.CommerceMod_CommercialFridge";
-    private static ITranslationHelper text = null!;
+    internal static ITranslationHelper Text { get; private set; } = null!;
 
     internal static void Register(string modId, ITranslationHelper translation)
     {
-        text = translation;
+        Text = translation;
         var harmony = new Harmony(modId);
+        StoveRange.Register(harmony);
         void Hook(string method, string prefix) => harmony.Patch(AccessTools.Method(typeof(Object), method),
             prefix: new HarmonyMethod(typeof(RestaurantKitchen), prefix));
         Hook(nameof(Object.placementAction), nameof(Place));
@@ -32,15 +33,14 @@ internal static class RestaurantKitchen
             postfix: new HarmonyMethod(typeof(RestaurantKitchen), nameof(WobbleWhileCooking)));
     }
 
-    // Use the game's machine animation without starting a second, vanilla production timer.
-    // The working sprite flag is synced by KitchenQueue, including on reload and between batches.
+    // Legacy compact stoves still use the original animation. The range draws its own frames.
     private static void WobbleWhileCooking(Object __instance, ref bool __result)
     {
         if (__instance.showNextIndex.Value && __instance.QualifiedItemId == Stove)
             __result = true;
     }
 
-    private static bool IsRestaurant(GameLocation room) => FarmRestaurant.IsDiningBuilding(room.ParentBuilding)
+    internal static bool IsRestaurant(GameLocation room) => FarmRestaurant.IsDiningBuilding(room.ParentBuilding)
         && !FarmRestaurant.IsBar(room.ParentBuilding);
 
     private static bool Place(Object __instance, GameLocation location, int x, int y, ref bool __result)
@@ -50,14 +50,17 @@ internal static class RestaurantKitchen
         __result = false;
         if (!IsRestaurant(location))
         {
-            Game1.showRedMessage(text.Get("kitchen.location"));
+            Game1.showRedMessage(Text.Get("kitchen.location"));
             return false;
         }
         var tile = new Vector2(x / Game1.tileSize, y / Game1.tileSize);
         if (location.objects.ContainsKey(tile))
             return false;
         if (__instance.QualifiedItemId == Stove)
-            return true;
+        {
+            __result = StoveRange.Place(location, tile);
+            return false;
+        }
 
         // A vanilla, serializable 70-slot chest. The fridge flag excludes it from prep selection.
         var fridge = new Chest(true, tile, __instance.ItemId) { SpecialChestType = Chest.SpecialChestTypes.BigChest };
@@ -77,20 +80,21 @@ internal static class RestaurantKitchen
         __result = true;
         if (!justCheckingForActivity && who.IsLocalPlayer)
         {
-            if (FarmRestaurant.CurrentRoom() is { } room && room == __instance.Location && IsRestaurant(room))
-                Game1.activeClickableMenu = new KitchenMenu(__instance, text);
+            if (FarmRestaurant.CurrentRoom() is { } room && room == __instance.Location && IsRestaurant(room)
+                && StoveRange.Center(__instance) is { } stove)
+                Game1.activeClickableMenu = new KitchenMenu(stove, Text);
             else
-                Game1.showRedMessage(text.Get("kitchen.host"));
+                Game1.showRedMessage(Text.Get("kitchen.host"));
         }
         return false;
     }
 
     private static bool Protect(Object __instance)
     {
-        if (__instance.QualifiedItemId != Stove || !__instance.modData.ContainsKey(KitchenQueue.Key))
+        if (__instance.QualifiedItemId != Stove || StoveRange.Center(__instance)?.modData.ContainsKey(KitchenQueue.Key) != true)
             return true;
         if (__instance.Location == Game1.currentLocation)
-            Game1.showRedMessage(text.Get("kitchen.occupied"));
+            Game1.showRedMessage(Text.Get("kitchen.occupied"));
         return false;
     }
 

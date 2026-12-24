@@ -52,11 +52,13 @@ $menu = @(
     @('CranberryGoose', 'GooseMeat', 282, 700, 'MeatDishes', 3),
     @('WinterRootVenison', 'Venison', 412, 820, 'MeatDishes', 4)
 )
+if ($shop["${prefix}MeatTrialPack"].AvailableStock -ne 3) { throw 'Trial packs should stay limited' }
 foreach ($row in $menu) {
     $dish, $cut, $side, $price, $atlas, $slot = $row
     $meat = $prefix + $cut
     $id = $prefix + $dish
     $item = $objects[$id]
+    if ($shop[$meat].ContainsKey('AvailableStock')) { throw "Expected unlimited meat: $cut" }
     if ($shop[$meat].ItemId -ne "(O)$meat" -or $shop[$meat].Condition -ne "${prefix}MeatSupplyUnlocked" -or $objects[$meat].Category -ne -14) { throw "Invalid meat: $cut" }
     if ($recipes[$id] -ne "$meat 1 $side 1/1 10/$id/") { throw "Invalid recipe: $dish" }
     if ($item.Type -ne 'Cooking' -or $item.Category -ne -7 -or $item.Price -ne $price -or

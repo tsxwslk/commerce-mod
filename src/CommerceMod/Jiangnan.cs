@@ -21,7 +21,7 @@ internal static class Jiangnan
         "BayberryJuice", "LoquatSyrup"
     };
     private static readonly string[] WaterCrops = { "WaterChestnut", "Watershield", "WildRice", "GorgonNut", "Arrowhead", "WaterCelery" };
-    internal static readonly string[] Vegetables = WaterCrops.Concat(new[] { "RiceStem", "Toon" }).ToArray();
+    internal static readonly string[] Vegetables = WaterCrops.Concat(new[] { "RiceStem", "Toon", "Soybean" }).ToArray();
     internal static readonly string[] Fruit = { "Loquat", "Bayberry" };
     internal static readonly string[] Forage = { "Malan", "Mugwort", "Caltrop" };
     internal static readonly string[] RewardIcons = Vegetables.Concat(Fruit).Concat(Forage)
@@ -54,6 +54,7 @@ internal static class Jiangnan
     internal static bool SeedAvailable(string seed, Season season, int day) => seed switch
     {
         "WaterChestnutSeeds" => season == Season.Spring,
+        "SoybeanSeeds" => season is Season.Spring or Season.Summer,
         "WatershieldSeeds" => season == Season.Spring && day >= 15 || season == Season.Summer,
         "WildRiceSeeds" => season is Season.Summer or Season.Fall,
         "GorgonNutSeeds" => season == Season.Summer && day >= 15 || season == Season.Fall,
@@ -84,7 +85,7 @@ internal static class Jiangnan
     internal static bool RewardsAvailable() => CraftingRecipe.craftingRecipes.ContainsKey(Prefix + "Culture")
         && Dishes.All(id => CraftingRecipe.cookingRecipes.ContainsKey(Prefix + id))
         && RewardIcons.All(id => ItemRegistry.GetData(id) is not null)
-        && WaterCrops.All(id => ItemRegistry.GetData(ObjectPrefix + id + "Seeds") is not null
+        && WaterCrops.Append("Soybean").All(id => ItemRegistry.GetData(ObjectPrefix + id + "Seeds") is not null
             && Crop.TryGetData(Prefix + id + "Seeds", out _))
         && new[] { "Toon", "Loquat", "Bayberry", "Osmanthus" }.All(id => ItemRegistry.GetData(ObjectPrefix + id + "Sapling") is not null
             && Game1.fruitTreeData.ContainsKey(Prefix + id + "Sapling"));

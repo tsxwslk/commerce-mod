@@ -26,6 +26,15 @@ internal static class JiangnanFarming
             e.Edit(asset =>
             {
                 var machines = asset.AsDictionary<string, MachineData>().Data;
+                if (machines.TryGetValue("(BC)16", out var press) && press.OutputRules is { } pressing)
+                    pressing.Add(new MachineOutputRule
+                    {
+                        Id = Jiangnan.Prefix + "PressTofu",
+                        Triggers = new() { new() { RequiredItemId = Jiangnan.ObjectPrefix + "Soybean",
+                            RequiredCount = 1, Condition = "tsxwslk.CommerceMod_JiangnanUnlocked" } },
+                        OutputItem = new() { new() { ItemId = Jiangnan.ObjectPrefix + "Tofu" } },
+                        MinutesUntilReady = 120
+                    });
                 if (machines.TryGetValue("(BC)Dehydrator", out var dryer) && dryer.OutputRules is { } rules)
                     rules.Insert(0, new MachineOutputRule
                     {

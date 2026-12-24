@@ -9,12 +9,12 @@ function Get-JiangnanEntries([string]$target, [int]$expected) {
     if ($entries.Count -ne $expected) { throw "Expected $expected entries for $target" }
     return $entries
 }
-$objects = Get-JiangnanEntries Objects 44
-$crops = Get-JiangnanEntries Crops 6
+$objects = Get-JiangnanEntries Objects 46
+$crops = Get-JiangnanEntries Crops 7
 $trees = Get-JiangnanEntries FruitTrees 4
 $recipes = Get-JiangnanEntries CookingRecipes 15
 $craft = Get-JiangnanEntries CraftingRecipes 1
-$shops = Get-JiangnanEntries Shops 12
+$shops = Get-JiangnanEntries Shops 13
 $mill = Get-JiangnanEntries Buildings 2
 $prefix = 'tsxwslk.CommerceMod_JN'
 $translations = foreach ($locale in 'default','zh') {
@@ -57,7 +57,11 @@ foreach ($id in $shops.Keys) {
 }
 foreach ($id in $crops.Keys) {
     $crop = $crops[$id]
-    if (!$crop.IsPaddyCrop -or !$objects[$crop.HarvestItemId] -or !$shops[$id] -or $shops[$id].Condition -ne "tsxwslk.CommerceMod_JiangnanUnlocked, tsxwslk.CommerceMod_JiangnanSeed $($id.Substring($prefix.Length))") { throw "Bad paddy $id" }
+    $soy = $id -eq "${prefix}SoybeanSeeds"
+    if ($soy -and ($crop.HarvestItemId -ne "${prefix}Soybean" -or ($crop.Seasons -join ',') -ne 'Spring,Summer' -or
+        ($crop.DaysInPhase | Measure-Object -Sum).Sum -ne 7 -or $crop.SpriteIndex -ne 7 -or $shops[$id].Price -ne 35 -or
+        $crop.HarvestMinStack -ne 2 -or $crop.HarvestMaxStack -ne 3)) { throw 'Invalid soybean crop' }
+    if ($crop.IsPaddyCrop -eq $soy -or !$objects[$crop.HarvestItemId] -or !$shops[$id] -or $shops[$id].Condition -ne "tsxwslk.CommerceMod_JiangnanUnlocked, tsxwslk.CommerceMod_JiangnanSeed $($id.Substring($prefix.Length))") { throw "Bad crop $id" }
     Test-JiangnanSprite $crop 256 ((1 + [Math]::Floor($crop.SpriteIndex / 2)) * 32)
 }
 Test-JiangnanSprite $crops["${prefix}WildRiceSeeds"] 128 128 # alternate water bamboo row
@@ -86,4 +90,4 @@ foreach ($id in 'WaterChestnut','WildRice','RiceStem','Watershield','GorgonNut',
 }
 if ($recipes["${prefix}MalanTofu"] -ne "${prefix}Malan 1 ${prefix}Tofu 1 247 1/1 10/${prefix}MalanTofu/" -or
     $translations[1]['jiangnan.MalanTofu'] -ne '香干马兰头' -or !$shops["${prefix}Tofu"] -or !$craft["${prefix}Culture"]) { throw 'Missing tofu salad or culture' }
-Write-Output 'PASS: 14 products, 15 dishes, 6 paddy crops, 4 trees, 12 shop entries, mills, sprites and translations.'
+Write-Output 'PASS: 15 products, 15 dishes, 6 paddy crops, soybeans, 4 trees, 13 shop entries, mills, sprites and translations.'

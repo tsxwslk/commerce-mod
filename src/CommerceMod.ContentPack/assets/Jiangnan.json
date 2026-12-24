@@ -19,6 +19,28 @@
       "Action": "EditData",
       "Target": "Data/Objects",
       "Entries": {
+        "tsxwslk.CommerceMod_JNSoybean": {
+          "Name": "Jiangnan Soybeans",
+          "DisplayName": "{{i18n:jiangnan.Soybean}}",
+          "Description": "{{i18n:jiangnan.Soybean.description}}",
+          "Type": "Basic",
+          "Category": -75,
+          "Price": 30,
+          "Edibility": 5,
+          "Texture": "Mods/tsxwslk.CommerceMod/JiangnanItems",
+          "SpriteIndex": 44
+        },
+        "tsxwslk.CommerceMod_JNSoybeanSeeds": {
+          "Name": "Jiangnan Soybean Seeds",
+          "DisplayName": "{{i18n:jiangnan.SoybeanSeeds}}",
+          "Description": "{{i18n:jiangnan.SoybeanSeeds.description}}",
+          "Type": "Seeds",
+          "Category": -74,
+          "Price": 35,
+          "Edibility": -300,
+          "Texture": "Mods/tsxwslk.CommerceMod/JiangnanItems",
+          "SpriteIndex": 45
+        },
         "tsxwslk.CommerceMod_JNWaterChestnut": {
           "Name": "Jiangnan Water Chestnut",
           "DisplayName": "{{i18n:jiangnan.WaterChestnut}}",
@@ -521,6 +543,25 @@
       "Action": "EditData",
       "Target": "Data/Crops",
       "Entries": {
+        "tsxwslk.CommerceMod_JNSoybeanSeeds": {
+          "Seasons": [
+            "Spring",
+            "Summer"
+          ],
+          "DaysInPhase": [
+            1,
+            2,
+            2,
+            2
+          ],
+          "RegrowDays": -1,
+          "IsPaddyCrop": false,
+          "HarvestItemId": "tsxwslk.CommerceMod_JNSoybean",
+          "Texture": "Mods/tsxwslk.CommerceMod/JiangnanCrops",
+          "SpriteIndex": 7,
+          "HarvestMinStack": 2,
+          "HarvestMaxStack": 3
+        },
         "tsxwslk.CommerceMod_JNWaterChestnutSeeds": {
           "Seasons": [
             "Spring"
@@ -727,6 +768,14 @@
         "Items"
       ],
       "Entries": {
+        "tsxwslk.CommerceMod_JNSoybeanSeeds": {
+          "Id": "tsxwslk.CommerceMod_JNSoybeanSeeds",
+          "ItemId": "(O)tsxwslk.CommerceMod_JNSoybeanSeeds",
+          "Condition": "tsxwslk.CommerceMod_JiangnanUnlocked, tsxwslk.CommerceMod_JiangnanSeed SoybeanSeeds",
+          "Price": 35,
+          "IgnoreShopPriceModifiers": true,
+          "ApplyProfitMargins": true
+        },
         "tsxwslk.CommerceMod_JNWaterChestnutSeeds": {
           "Id": "tsxwslk.CommerceMod_JNWaterChestnutSeeds",
           "ItemId": "(O)tsxwslk.CommerceMod_JNWaterChestnutSeeds",
